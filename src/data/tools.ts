@@ -1,5 +1,7 @@
 import type { CategoryId } from "./units";
 export interface Tool {
+  /** Height data uses decimal feet internally and separate feet/inches in the interface. */
+  presentation?: "height";
   seoName?: string;
   tableValues: number[];
   category: CategoryId;
@@ -671,6 +673,60 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "length",
+    slug: "cm-to-feet-and-inches",
+    name: "cm to feet and inches",
+    from: "cm",
+    to: "ft",
+    presentation: "height",
+    tableValues: [150, 160, 165, 170, 175, 180, 190.5],
+    description:
+      "Convert a height in centimeters to feet and inches together. Includes a live height calculator, inch-rounding controls, worked examples, and a common height table.",
+    formula:
+      "total inches = centimeters ÷ 2.54; whole feet = floor(total inches ÷ 12); remaining inches = total inches − whole feet × 12",
+    example:
+      "180 cm equals approximately 70.866142 total inches, giving 5 ft and 10.866142 in.",
+    note: "The decimal-place setting applies to the remaining inches. A rounded remainder of 12 inches carries into the next whole foot. The calculator handles nonnegative heights.",
+    faq: [
+      {
+        question: "What is 180 cm in feet and inches?",
+        answer:
+          "180 cm is approximately 5 ft 10.866142 in. Rounded to the nearest whole inch, it is 5 ft 11 in.",
+      },
+      {
+        question: "How is this different from a result in decimal feet?",
+        answer:
+          "A decimal-foot result expresses the fraction as part of a foot. For feet and inches, multiply that fractional foot by 12. For example, 5.5 decimal feet equals 5 ft 6 in.",
+      },
+    ],
+  },
+  {
+    category: "length",
+    slug: "feet-and-inches-to-cm",
+    name: "feet and inches to cm",
+    from: "ft",
+    to: "cm",
+    presentation: "height",
+    tableValues: [4.5, 5, 5.5, 5.75, 6, 6.25, 6.5],
+    description:
+      "Convert a height entered as separate feet and inches to centimeters. Supports decimal inches, instant results, unit swapping, worked examples, and a height reference table.",
+    formula: "centimeters = (whole feet × 30.48) + (inches × 2.54)",
+    example: "5 ft 6 in equals (5 × 30.48) + (6 × 2.54) = 167.64 cm.",
+    note: "Enter whole feet in the Feet field and decimal inches in the Inches field. A fraction such as ½ inch is entered as 0.5. Enter 0 in an unused field.",
+    faq: [
+      {
+        question: "What is 5 feet 6 inches in cm?",
+        answer:
+          "5 ft 6 in equals exactly 167.64 cm. The calculation is 5 × 30.48 + 6 × 2.54.",
+      },
+      {
+        question: "Can I enter more than 11 inches?",
+        answer:
+          "Yes. Additional inches are included in the total height. For example, 5 ft 15 in equals 6 ft 3 in, or 190.5 cm. Swapping to the combination display normalizes the result.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -696,9 +752,11 @@ const popularSlugs = [
   "acres-to-square-feet",
   "square-feet-to-acres",
   "kpa-to-psi",
+  "cm-to-feet-and-inches",
   "square-meters-to-square-feet",
   "cubic-feet-to-cubic-yards",
   "square-feet-to-square-meters",
+  "feet-and-inches-to-cm",
   "psi-to-bar",
   "psi-to-kpa",
   "cubic-yards-to-cubic-feet",

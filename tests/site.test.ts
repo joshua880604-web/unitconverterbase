@@ -4,6 +4,7 @@ import { informationPages, contactEmail } from "../src/data/site";
 import { categories } from "../src/data/units";
 import { tools, toolUrl } from "../src/data/tools";
 import { toolContent } from "../src/data/tool-content";
+import { formatToolNumber } from "../src/lib/tool-display";
 import { convert, formatResult } from "../src/lib/conversion";
 
 const base = process.env.TEST_BASE_URL ?? "http://localhost:3000";
@@ -76,7 +77,11 @@ try {
       );
       assert.deepEqual(
         await page.locator("table tbody tr td:first-child").allTextContents(),
-        tool.tableValues.map(String),
+        tool.tableValues.map((value) =>
+          tool.presentation === "height" && tool.from === "ft"
+            ? formatToolNumber(value, tool, tool.from, 6)
+            : String(value),
+        ),
       );
       const schema = JSON.parse(
         (await page
@@ -113,20 +118,52 @@ try {
       const initialUrl = page.url();
       const quickValue = content.quickValues[0];
       await page.locator("[data-quick-value]").first().click();
-      assert.equal(
-        await page.locator("[data-value]").inputValue(),
-        String(quickValue),
-      );
-      assert.equal(
-        await page.locator("[data-result]").textContent(),
-        formatResult(convert(quickValue, tool.category, tool.from, tool.to), 4),
-      );
+      if (tool.presentation === "height") {
+        if (tool.from === "cm")
+          assert.equal(
+            await page.locator("[data-cm]").inputValue(),
+            String(quickValue),
+          );
+        else {
+          assert.equal(
+            await page.locator("[data-feet]").inputValue(),
+            String(Math.floor(quickValue)),
+          );
+          assert.equal(
+            await page.locator("[data-inches]").inputValue(),
+            String((quickValue % 1) * 12),
+          );
+        }
+        const converted = convert(
+          quickValue,
+          tool.category,
+          tool.from,
+          tool.to,
+        );
+        assert.equal(
+          await page.locator("[data-result]").textContent(),
+          `${formatToolNumber(converted, tool, tool.to, 4)}${tool.to === "cm" ? " cm" : ""}`,
+        );
+      } else {
+        assert.equal(
+          await page.locator("[data-value]").inputValue(),
+          String(quickValue),
+        );
+        assert.equal(
+          await page.locator("[data-result]").textContent(),
+          formatResult(
+            convert(quickValue, tool.category, tool.from, tool.to),
+            4,
+          ),
+        );
+      }
       assert.equal(page.url(), initialUrl);
       const reverse = tools.find(
         (item) =>
           item.category === tool.category &&
           item.from === tool.to &&
-          item.to === tool.from,
+          item.to === tool.from &&
+          item.presentation === tool.presentation,
       );
       assert.equal(
         await page.locator(".reverse-link").count(),
@@ -139,6 +176,70 @@ try {
         );
     }
   }
+  await page.goto(base + "/length/cm-to-feet-and-inches/");
+  await page.locator("[data-cm]").fill("180");
+  assert.equal(
+    await page.locator("[data-result]").textContent(),
+    "5 ft 10.8661 in",
+  );
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "5 ft 10.8661 in",
+  );
+  await page.locator("[data-cm]").fill("0");
+  assert.equal(await page.locator("[data-result]").textContent(), "0 ft 0 in");
+  await page.locator("[data-cm]").fill("180");
+  await page.locator("[data-precision]").selectOption("0");
+  assert.equal(await page.locator("[data-result]").textContent(), "5 ft 11 in");
+  await page.locator("[data-cm]").fill("182.8799");
+  assert.equal(await page.locator("[data-result]").textContent(), "6 ft 0 in");
+  await page.locator("[data-cm]").fill("180");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "ft");
+  assert.equal(await page.locator("[data-result]").textContent(), "180 cm");
+  await page.locator("[data-precision]").selectOption("4");
+  await page.locator("[data-feet]").fill("5");
+  await page.locator("[data-inches]").fill("15");
+  assert.equal(await page.locator("[data-result]").textContent(), "190.5 cm");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-result]").textContent(), "6 ft 3 in");
+  await page.locator("[data-cm]").fill("-1");
+  assert.equal(await page.locator("[data-result]").textContent(), "—");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator("[data-cm]").fill("");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-result]").textContent(), "—");
+  await page.locator('[data-quick-value="180"]').click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "cm");
+  assert.equal(
+    await page.locator("[data-result]").textContent(),
+    "5 ft 10.8661 in",
+  );
+  await page.goto(base + "/length/feet-and-inches-to-cm/");
+  await page.locator("[data-feet]").fill("5");
+  await page.locator("[data-inches]").fill("6.5");
+  assert.equal(await page.locator("[data-result]").textContent(), "168.91 cm");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "168.91 cm",
+  );
+  await page.locator("[data-feet]").fill("5.5");
+  assert.match(
+    (await page.locator("[data-equation]").textContent()) ?? "",
+    /whole number of feet/,
+  );
+  await page.locator("[data-feet]").fill("5");
+  await page.locator("[data-inches]").fill("");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator('[data-quick-value="5.5"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "167.64 cm");
+  await page.locator("[data-to]").selectOption("ft");
+  assert.equal(await page.locator("[data-from]").inputValue(), "cm");
+  assert.equal(await page.locator("[data-result]").textContent(), "5 ft 6 in");
+  await page.locator("[data-from]").selectOption("ft");
+  assert.equal(await page.locator("[data-result]").textContent(), "167.64 cm");
   await page.goto(base + "/length/cm-to-inches/");
   await page.locator("[data-value]").fill("2.54");
   await page.waitForFunction(
@@ -215,6 +316,10 @@ try {
     ["psi to kpa", "/pressure/psi-to-kpa/"],
     ["km to miles", "/length/km-to-miles/"],
     ["miles to km", "/length/miles-to-km/"],
+    ["cm to feet and inches", "/length/cm-to-feet-and-inches/"],
+    ["feet and inches to cm", "/length/feet-and-inches-to-cm/"],
+    ["5 ft 6 in to cm", "/length/feet-and-inches-to-cm/"],
+    ["5 feet 6 inches to cm", "/length/feet-and-inches-to-cm/"],
     ["cubic yards to cubic feet", "/volume/cubic-yards-to-cubic-feet/"],
     [
       "Why are there 27 cubic feet in a cubic yard?",
@@ -461,6 +566,18 @@ try {
   await page.goto(base + "/volume/cubic-yards-to-cubic-feet/");
   await page.screenshot({
     path: "/tmp/unitconverterbase-cubic-yards-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/length/feet-and-inches-to-cm/");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-height-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/length/cm-to-feet-and-inches/");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-height-desktop.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

@@ -1,0 +1,301 @@
+---
+import type { Tool } from "../data/tools";
+import { formatToolNumber } from "../lib/tool-display";
+interface Props {
+  tool: Tool;
+  quickValues: number[];
+  reverseTool?: { href: string; label: string };
+}
+const { tool, quickValues, reverseTool } = Astro.props;
+const fromCentimeters = tool.from === "cm";
+---
+
+<section
+  class="converter height-converter"
+  data-height-converter
+  data-default-from={tool.from}
+  aria-label="Height conversion calculator"
+>
+  <div class="calculator-heading">
+    <span class="eyebrow">HEIGHT CALCULATOR</span>
+    <span class="local-label">
+      <span></span> Calculated on your device
+    </span>
+  </div>
+  <div class="quick-values" role="group" aria-label="Common input heights">
+    <span>Try a height</span>
+    {quickValues.map((value) => (
+      <button type="button" data-quick-value={value}>
+        {formatToolNumber(value, tool, tool.from)}
+        {fromCentimeters ? " cm" : ""}
+      </button>
+    ))}
+  </div>
+  <div class="height-mode-row">
+    <div class="field">
+      <label for="height-from">From</label>
+      <select id="height-from" data-from>
+        <option value="cm" selected={fromCentimeters}>
+          Centimeters (cm)
+        </option>
+        <option value="ft" selected={!fromCentimeters}>
+          Feet and inches
+        </option>
+      </select>
+    </div>
+    <button
+      type="button"
+      class="swap"
+      data-swap
+      aria-label="Swap units"
+      title="Swap units"
+    >
+      ⇄
+    </button>
+    <div class="field">
+      <label for="height-to">Convert to</label>
+      <select id="height-to" data-to>
+        <option value="ft" selected={fromCentimeters}>
+          Feet and inches
+        </option>
+        <option value="cm" selected={!fromCentimeters}>
+          Centimeters (cm)
+        </option>
+      </select>
+    </div>
+  </div>
+  <div class="height-input-row" data-cm-group hidden={!fromCentimeters}>
+    <div class="field">
+      <label for="height-cm">Centimeters</label>
+      <input
+        id="height-cm"
+        data-cm
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        value="180"
+        autocomplete="off"
+        aria-describedby="height-hint"
+      />
+    </div>
+  </div>
+  <div
+    class="height-input-row height-input-pair"
+    data-feet-group
+    hidden={fromCentimeters}
+  >
+    <div class="field">
+      <label for="height-feet">Feet</label>
+      <input
+        id="height-feet"
+        data-feet
+        type="number"
+        min="0"
+        step="1"
+        inputmode="numeric"
+        value="5"
+        autocomplete="off"
+        aria-describedby="height-hint"
+      />
+    </div>
+    <div class="field">
+      <label for="height-inches">Inches</label>
+      <input
+        id="height-inches"
+        data-inches
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        value="6"
+        autocomplete="off"
+        aria-describedby="height-hint"
+      />
+    </div>
+  </div>
+  <p id="height-hint" data-hint class="input-hint">
+    {fromCentimeters
+      ? "Enter a nonnegative height in centimeters."
+      : "Use whole feet and decimal inches. Enter 0 for an unused field. Inches of 12 or more are supported."}
+  </p>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">RESULT</span>
+    <div class="result-line">
+      <output data-result></output>
+      <button type="button" data-copy class="copy-button">
+        Copy result <span aria-hidden="true">⧉</span>
+      </button>
+    </div>
+    <p data-equation></p>
+  </div>
+  <div class="calculator-footer">
+    <label for="height-precision">
+      Decimal places{" "}
+      <select id="height-precision" data-precision>
+        {[0, 2, 4, 6, 8, 10].map((value) => (
+          <option value={value} selected={value === 4}>
+            {value}
+          </option>
+        ))}
+      </select>
+    </label>
+    <span data-status role="status">
+      Results update as you type
+    </span>
+  </div>
+  {reverseTool && (
+    <a class="reverse-link" href={reverseTool.href}>
+      Open {reverseTool.label} converter <span aria-hidden="true">→</span>
+    </a>
+  )}
+  <noscript>
+    <p class="notice">
+      Enable JavaScript for live conversion. The formulas and reference tables
+      below work without it.
+    </p>
+  </noscript>
+</section>
+<script>
+  import { convert, formatResult } from "../lib/conversion";
+  import {
+    feetAndInchesToCm,
+    cmToFeetAndInches,
+    formatHeight,
+  } from "../lib/height";
+
+  document
+    .querySelectorAll<HTMLElement>("[data-height-converter]")
+    .forEach((root) => {
+      const from = root.querySelector<HTMLSelectElement>("[data-from]")!;
+      const to = root.querySelector<HTMLSelectElement>("[data-to]")!;
+      const cm = root.querySelector<HTMLInputElement>("[data-cm]")!;
+      const feet = root.querySelector<HTMLInputElement>("[data-feet]")!;
+      const inches = root.querySelector<HTMLInputElement>("[data-inches]")!;
+      const cmGroup = root.querySelector<HTMLElement>("[data-cm-group]")!;
+      const feetGroup = root.querySelector<HTMLElement>("[data-feet-group]")!;
+      const precision =
+        root.querySelector<HTMLSelectElement>("[data-precision]")!;
+      const result = root.querySelector<HTMLOutputElement>("[data-result]")!;
+      const equation = root.querySelector<HTMLElement>("[data-equation]")!;
+      const hint = root.querySelector<HTMLElement>("[data-hint]")!;
+      const status = root.querySelector<HTMLElement>("[data-status]")!;
+      const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+      const defaultFrom = root.dataset.defaultFrom!;
+      let sourceUnit = from.value;
+      let copyText = "";
+
+      function readNumber(input: HTMLInputElement): number {
+        if (input.value.trim() === "" || input.validity.badInput)
+          throw new Error(
+            "Complete the height fields. Enter 0 for an unused field.",
+          );
+        return Number(input.value);
+      }
+      function readHeight(): number {
+        if (sourceUnit === "ft")
+          return feetAndInchesToCm(readNumber(feet), readNumber(inches));
+        const value = readNumber(cm);
+        cmToFeetAndInches(value);
+        return value;
+      }
+      function update() {
+        from.value = sourceUnit;
+        to.value = sourceUnit === "cm" ? "ft" : "cm";
+        cmGroup.hidden = sourceUnit !== "cm";
+        feetGroup.hidden = sourceUnit !== "ft";
+        hint.textContent =
+          sourceUnit === "cm"
+            ? "Enter a nonnegative height in centimeters."
+            : "Use whole feet and decimal inches. Enter 0 for an unused field. Inches of 12 or more are supported.";
+        status.textContent = "Results update as you type";
+        [cm, feet, inches].forEach((input) =>
+          input.removeAttribute("aria-invalid"),
+        );
+        try {
+          const value = readHeight();
+          const places = Number(precision.value);
+          copyText =
+            sourceUnit === "cm"
+              ? formatHeight(value, places)
+              : `${formatResult(value, places)} cm`;
+          result.textContent = copyText;
+          const original =
+            sourceUnit === "cm"
+              ? `${formatResult(value, places)} cm`
+              : `${feet.value} ft ${inches.value} in`;
+          equation.textContent = `${original} = ${copyText}`;
+          copy.disabled = false;
+        } catch (error) {
+          copyText = "";
+          result.textContent = "—";
+          equation.textContent =
+            error instanceof Error ? error.message : "Check the height fields.";
+          copy.disabled = true;
+          (sourceUnit === "cm" ? [cm] : [feet, inches]).forEach((input) =>
+            input.setAttribute("aria-invalid", "true"),
+          );
+        }
+      }
+      function fillHeight(value: number) {
+        if (sourceUnit === "cm") cm.value = String(value);
+        else {
+          const parts = cmToFeetAndInches(value);
+          feet.value = String(parts.feet);
+          inches.value = String(Number(parts.inches.toPrecision(15)));
+        }
+      }
+      function switchUnits(nextSource: string) {
+        let value: number | undefined;
+        try {
+          value = readHeight();
+        } catch {
+          /* Keep invalid or empty input visible after switching. */
+        }
+        sourceUnit = nextSource;
+        if (value !== undefined) fillHeight(value);
+        else {
+          cm.value = "";
+          feet.value = "";
+          inches.value = "";
+        }
+        update();
+      }
+      [cm, feet, inches, precision].forEach((input) =>
+        input.addEventListener("input", update),
+      );
+      from.addEventListener("change", () => switchUnits(from.value));
+      to.addEventListener("change", () =>
+        switchUnits(to.value === "cm" ? "ft" : "cm"),
+      );
+      root
+        .querySelector("[data-swap]")!
+        .addEventListener("click", () =>
+          switchUnits(sourceUnit === "cm" ? "ft" : "cm"),
+        );
+      root
+        .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
+        .forEach((button) =>
+          button.addEventListener("click", () => {
+            sourceUnit = defaultFrom;
+            const value = Number(button.dataset.quickValue);
+            fillHeight(
+              sourceUnit === "ft"
+                ? convert(value, "length", "ft", "cm")
+                : value,
+            );
+            update();
+          }),
+        );
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(copyText);
+          status.textContent = "Result copied to clipboard";
+        } catch {
+          status.textContent =
+            "Copy unavailable. Select the result to copy it manually.";
+        }
+      });
+      update();
+    });
+</script>

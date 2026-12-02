@@ -91,6 +91,8 @@ test("new directional tools have distinct keyword owners", () => {
     ["psi to kpa", "/pressure/psi-to-kpa/"],
     ["km to miles", "/length/km-to-miles/"],
     ["miles to km", "/length/miles-to-km/"],
+    ["cm to feet and inches", "/length/cm-to-feet-and-inches/"],
+    ["feet and inches to cm", "/length/feet-and-inches-to-cm/"],
     ["cubic yards to cubic feet", "/volume/cubic-yards-to-cubic-feet/"],
     ["bar to psi", "/pressure/bar-to-psi/"],
     ["ounces to grams", "/weight/ounces-to-grams/"],

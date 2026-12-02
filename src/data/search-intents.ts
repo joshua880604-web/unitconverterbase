@@ -1,3 +1,4 @@
+import { formatToolNumber } from "../lib/tool-display";
 import { informationPages } from "./site";
 import { categories } from "./units";
 import { tools, toolUrl } from "./tools";
@@ -56,7 +57,16 @@ export const pageIntents: PageIntent[] = [
         `how to convert ${content.primaryKeyword}`,
         ...tool.faq.map((faq) => faq.question),
         ...content.extraFaq.map((faq) => faq.question),
-        ...values.map((value) => `${value} ${content.primaryKeyword}`),
+        ...values.flatMap((value) => {
+          if (tool.presentation === "height" && tool.from === "ft") {
+            const height = formatToolNumber(value, tool, tool.from);
+            return [
+              `${height} to cm`,
+              `${height.replace(" ft ", " feet ").replace(" in", " inches")} to cm`,
+            ];
+          }
+          return [`${value} ${content.primaryKeyword}`];
+        }),
       ],
     };
   }),

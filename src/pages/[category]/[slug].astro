@@ -1,10 +1,12 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Converter from "../../components/Converter.astro";
+import HeightConverter from "../../components/HeightConverter.astro";
+import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
 import { toolContent } from "../../data/tool-content";
-import { convert, formatResult } from "../../lib/conversion";
+import { convert } from "../../lib/conversion";
 export function getStaticPaths() {
   return tools.map((tool) => ({
     params: { category: tool.category, slug: tool.slug },
@@ -20,11 +22,16 @@ const reverse = tools.find(
   (item) =>
     item.category === tool.category &&
     item.from === tool.to &&
-    item.to === tool.from,
+    item.to === tool.from &&
+    item.presentation === tool.presentation,
 );
 const related = tools.filter(
   (item) => item.category === tool.category && item.slug !== tool.slug,
 );
+const compoundSource = tool.presentation === "height" && tool.from === "ft";
+const compoundTarget = tool.presentation === "height" && tool.to === "ft";
+const sourceSymbol = compoundSource ? "" : from.symbol;
+const targetSymbol = compoundTarget ? "" : to.symbol;
 const faqs = [...tool.faq, ...content.extraFaq];
 const schema = {
   "@context": "https://schema.org",
@@ -54,16 +61,26 @@ const schema = {
       <h1>{tool.seoName ?? tool.name} converter</h1>
       <p>{tool.description}</p>
     </header>
-    <Converter
-      category={category.id}
-      from={tool.from}
-      to={tool.to}
-      quickValues={content.quickValues}
-      inputHint={content.inputHint}
-      reverseTool={
-        reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
-      }
-    />
+    {tool.presentation === "height" ? (
+      <HeightConverter
+        tool={tool}
+        quickValues={content.quickValues}
+        reverseTool={
+          reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
+        }
+      />
+    ) : (
+      <Converter
+        category={category.id}
+        from={tool.from}
+        to={tool.to}
+        quickValues={content.quickValues}
+        inputHint={content.inputHint}
+        reverseTool={
+          reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
+        }
+      />
+    )}
     <nav class="article-nav" aria-label="On this page">
       <a href="#instructions">How to use</a>
       <a href="#formula">Formula</a>
@@ -107,12 +124,17 @@ const schema = {
               <h3>{example.title}</h3>
               <p>{example.context}</p>
               <p class="case-result">
-                {example.value} {from.symbol} ={" "}
-                {formatResult(
+                {compoundSource
+                  ? formatToolNumber(example.value, tool, from.id, 6)
+                  : example.value}{" "}
+                {sourceSymbol} ={" "}
+                {formatToolNumber(
                   convert(example.value, tool.category, tool.from, tool.to),
+                  tool,
+                  to.id,
                   6,
                 )}{" "}
-                {to.symbol}
+                {targetSymbol}
               </p>
               <p>{example.explanation}</p>
             </article>
@@ -132,20 +154,34 @@ const schema = {
         <section id="conversion-table" class="table-card">
           <h2>Conversion table</h2>
           <table>
-            <caption>{`Common ${from.name.toLowerCase()} to ${to.name.toLowerCase()} values`}</caption>
+            <caption>
+              {tool.presentation === "height"
+                ? `Common ${tool.name} values`
+                : `Common ${from.name.toLowerCase()} to ${to.name.toLowerCase()} values`}
+            </caption>
             <thead>
               <tr>
-                <th scope="col">{from.symbol}</th>
-                <th scope="col">{to.symbol}</th>
+                <th scope="col">
+                  {compoundSource ? "Feet and inches" : from.symbol}
+                </th>
+                <th scope="col">
+                  {compoundTarget ? "Feet and inches" : to.symbol}
+                </th>
               </tr>
             </thead>
             <tbody>
               {tool.tableValues.map((value) => (
                 <tr>
-                  <td>{value}</td>
                   <td>
-                    {formatResult(
+                    {compoundSource
+                      ? formatToolNumber(value, tool, from.id, 6)
+                      : value}
+                  </td>
+                  <td>
+                    {formatToolNumber(
                       convert(value, category.id, tool.from, tool.to),
+                      tool,
+                      to.id,
                       6,
                     )}
                   </td>

@@ -1123,4 +1123,93 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "cm-to-feet-and-inches": {
+    primaryKeyword: "cm to feet and inches",
+    aliases: [
+      "centimeters to feet and inches",
+      "centimetres to feet and inches",
+      "cm to ft and in",
+      "convert cm to feet and inches",
+    ],
+    introduction:
+      "Read a centimeter height as a combination of whole feet and remaining inches. This calculator displays both parts together and carries a rounded 12-inch remainder into the next foot.",
+    inputHint:
+      "Enter a nonnegative height in centimeters. Results show whole feet and remaining inches.",
+    steps: [
+      "Enter the height in centimeters.",
+      "Keep Feet and inches as the destination and read both parts of the result.",
+      "Choose 0 decimal places for the nearest whole inch or more places for decimal inches. Swap units to carry the same height into the feet-and-inches input fields.",
+    ],
+    quickValues: [150, 160, 170, 175, 180, 190.5],
+    cases: [
+      {
+        title: "A height recorded as 180 cm",
+        value: 180,
+        context:
+          "A height record gives 180 cm. Divide by 2.54 to find the total inches, then separate the whole feet.",
+        explanation:
+          "The result is approximately 5 ft 10.866142 in. At whole-inch precision, the displayed measurement rounds to 5 ft 11 in.",
+      },
+      {
+        title: "A height recorded as 190.5 cm",
+        value: 190.5,
+        context:
+          "A measurement is 190.5 cm. Express it in whole feet and remaining inches.",
+        explanation:
+          "The measurement equals 75 total inches, which is 6 ft 3 in. The remaining inches stay below 12 in a normalized combination.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does changing inch precision change the underlying height?",
+        answer:
+          "The precision control rounds the displayed inches. When swapping units, the calculator carries the height from the input values, so display rounding is kept separate from the conversion.",
+      },
+    ],
+  },
+  "feet-and-inches-to-cm": {
+    primaryKeyword: "feet and inches to cm",
+    aliases: [
+      "feet and inches to centimeters",
+      "feet and inches to centimetres",
+      "ft and in to cm",
+      "feet inches to cm",
+      "convert feet and inches to cm",
+    ],
+    introduction:
+      "Enter a height using separate whole-foot and inch values to obtain centimeters. The inch field accepts decimals, so measurements such as 5 ft 6.5 in can be converted directly.",
+    inputHint:
+      "Use whole feet and decimal inches. Enter 0 for an unused field.",
+    steps: [
+      "Enter the whole number of feet in the Feet field.",
+      "Enter the additional inches, using a decimal for a fraction. Enter 0 in either field when that part is unused.",
+      "Read the centimeter result. Adjust decimal places, copy the result, or swap units to display the same height in normalized feet and inches.",
+    ],
+    quickValues: [4.5, 5, 5.5, 5.75, 6, 6.25],
+    cases: [
+      {
+        title: "A 5 ft 6 in height",
+        value: 5.5,
+        context:
+          "Enter 5 in the Feet field and 6 in the Inches field. Each foot contributes 30.48 cm and each inch contributes 2.54 cm.",
+        explanation:
+          "The resulting height is 167.64 cm. The table expresses the source measurement as a feet-and-inches combination.",
+      },
+      {
+        title: "A 6 ft 3 in height",
+        value: 6.25,
+        context:
+          "Enter 6 whole feet and 3 additional inches. The total is 75 inches.",
+        explanation:
+          "Multiplying 75 by 2.54 gives 190.5 cm. Entering 6.3 as a decimal-foot value would describe a different height.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How do I enter half an inch?",
+        answer:
+          "Enter 0.5 in the Inches field. For a height of 5 ft 6½ in, enter 5 feet and 6.5 inches to get 168.91 cm.",
+      },
+    ],
+  },
 };

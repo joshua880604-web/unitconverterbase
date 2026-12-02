@@ -1237,3 +1237,43 @@ p {
   gap: 20px;
   flex-wrap: wrap;
 }
+
+.height-mode-row {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 16px;
+  align-items: end;
+}
+.height-mode-row .swap {
+  margin: 0;
+}
+.height-converter .field select {
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+}
+.height-input-row {
+  margin-top: 20px;
+}
+.height-input-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.height-converter .field input {
+  border-radius: 7px;
+}
+.height-converter .result-line output {
+  font-size: 30px;
+}
+@media (max-width: 600px) {
+  .height-mode-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .height-mode-row .swap {
+    justify-self: center;
+  }
+  .height-converter .result-line output {
+    font-size: 27px;
+  }
+}

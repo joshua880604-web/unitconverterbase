@@ -67,8 +67,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all twenty-six dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 26);
+test("all twenty-eight dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 28);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });

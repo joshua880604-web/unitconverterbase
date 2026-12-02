@@ -31,12 +31,12 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 36 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 38 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
 - `src/data/units.ts` defines six categories and standard unit factors and offsets.
-- `src/data/tools.ts` contains the twenty-six dedicated conversions, formulas, reference values, and FAQs.
+- `src/data/tools.ts` contains the twenty-eight dedicated conversions, formulas, reference values, and FAQs.
 - `src/data/tool-content.ts` supplies intent-specific instructions, quick values, practical cases, and additional FAQs.
 - `src/data/search-intents.ts` assigns homepage, category, and tool keywords to their canonical URLs. Search uses the same assignments.
 - `src/lib/conversion.ts` handles conversion, validation, and display rounding.
@@ -74,3 +74,9 @@ When editing a tool, update its own `tool-content.ts` entry, reference values, a
 Public contact details and the About, Contact, and Privacy page metadata live in `src/data/site.ts`. Keep privacy statements aligned with the implemented hosting, email, analytics, and advertising behavior whenever those services change.
 
 Canonical URLs use `https://unitconverterbase.com`. Configure a Cloudflare zone-level redirect rule for the www hostname to the HTTPS apex hostname, preserving the request path and query string. Pages `_redirects` supports path matching. Hostname conditions belong in Cloudflare Redirect Rules or Bulk Redirects. Verify both a root request and a tool-page request after applying that rule.
+
+## Compound height measurements
+
+The two height tools use `presentation: "height"` to display centimeters and separate feet/inches inputs. Editorial values for the feet source are stored as decimal feet. `src/lib/height.ts` validates whole feet and nonnegative decimal inches, decomposes centimeters into normalized feet/inches, and carries rounded 12-inch results into a whole foot. Display formatting is shared between the calculator and static examples through `src/lib/tool-display.ts`.
+
+Height-unit swapping preserves the current measurement from the inputs, independently of display rounding. The compound tools support nonnegative heights. Extra inches of 12 or more are accepted and normalized when converted back to a combination.
