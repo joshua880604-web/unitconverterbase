@@ -129,3 +129,23 @@ test("cubic-yard definition question has a single reverse-direction owner", () =
     ["/volume/cubic-yards-to-cubic-feet/"],
   );
 });
+
+test("fluid-ounce synonyms belong to one directional volume page", () => {
+  for (const [keyword, expected] of [
+    ["ml to oz", "/volume/ml-to-us-fl-oz/"],
+    ["ml to ounces", "/volume/ml-to-us-fl-oz/"],
+    ["fl oz to ml", "/volume/us-fl-oz-to-ml/"],
+    ["oz to ml", "/volume/us-fl-oz-to-ml/"],
+    ["500 ml to us fl oz", "/volume/ml-to-us-fl-oz/"],
+    ["12 us fl oz to ml", "/volume/us-fl-oz-to-ml/"],
+  ]) {
+    const owners = pageIntents.filter((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+    );
+    assert.deepEqual(
+      owners.map((page) => page.url),
+      [expected],
+      keyword,
+    );
+  }
+});

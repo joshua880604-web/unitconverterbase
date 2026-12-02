@@ -1212,4 +1212,101 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "ml-to-us-fl-oz": {
+    primaryKeyword: "ml to us fl oz",
+    aliases: [
+      "ml to oz",
+      "ml to ounces",
+      "ml to fl oz",
+      "milliliters to fluid ounces",
+      "millilitres to fluid ounces",
+      "convert ml to oz",
+      "ml to oz conversion",
+      "ml to us fluid ounces",
+    ],
+    introduction:
+      "Read a metric liquid volume in US fluid ounces when comparing drink containers, travel bottles, or recipe quantities. The result uses the US liquid definition. Check the label before converting a product that may use Imperial measures.",
+    inputHint:
+      "Enter milliliters. The default result uses US fluid ounces, a unit of volume.",
+    steps: [
+      "Enter the liquid volume in milliliters, such as 500 for a 500 mL bottle.",
+      "Keep Milliliters as the source and US fluid ounces as the destination. Choose Imperial fluid ounces if that is the definition on your label.",
+      "Read the volume result and choose the decimal places you need. Copy the result together with its unit.",
+    ],
+    quickValues: [5, 30, 100, 150, 250, 500],
+    cases: [
+      {
+        title: "A 500 mL drink bottle",
+        value: 500,
+        context:
+          "A bottle lists its capacity as 500 mL. Convert that capacity to compare it with US drink sizes.",
+        explanation:
+          "The capacity is about 16.907 US fl oz. It is larger than 16 US fl oz, which equals 473.176473 mL.",
+      },
+      {
+        title: "A 100 mL travel container",
+        value: 100,
+        context:
+          "A small container is labeled 100 mL. Express its nominal volume in US fluid ounces.",
+        explanation:
+          "The result is about 3.3814 US fl oz. Travel rules may publish rounded equivalents and their own container limits. Use the limit stated by the relevant authority.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "Why do some 500 mL labels say 16.9 fl oz and others 17.6 fl oz?",
+        answer:
+          "500 mL is about 16.907 US fl oz or 17.598 Imperial fl oz. Those rounded labels use different fluid-ounce definitions. Select the matching system before comparing values.",
+      },
+    ],
+  },
+  "us-fl-oz-to-ml": {
+    primaryKeyword: "us fl oz to ml",
+    aliases: [
+      "oz to ml",
+      "ounces to ml",
+      "fl oz to ml",
+      "fluid ounces to milliliters",
+      "fluid ounces to millilitres",
+      "us fluid ounces to ml",
+      "convert oz to ml",
+    ],
+    introduction:
+      "Express a US fluid-ounce volume in milliliters for a beverage, a liquid ingredient, or a container specification. Use the fl oz marking to confirm the amount is a volume. A plain oz weight label requires a mass conversion instead.",
+    inputHint:
+      "Enter US fluid ounces. For an Imperial label, change the source unit to Imperial fluid ounces.",
+    steps: [
+      "Confirm that the quantity is in US fluid ounces. Select the separate Imperial option for a British fluid-ounce measurement.",
+      "Enter the volume as a number. For half a US fluid ounce, enter 0.5.",
+      "Keep Milliliters as the destination, then read or copy the result. Round the final amount to the resolution of your measuring vessel.",
+    ],
+    quickValues: [1, 2, 4, 8, 12, 16],
+    cases: [
+      {
+        title: "A 12 US fl oz drink can",
+        value: 12,
+        context:
+          "A drink can is labeled 12 US fl oz. Find the equivalent capacity in milliliters.",
+        explanation:
+          "The exact conversion is 354.88235475 mL. A package may show 355 mL because its metric label is rounded.",
+      },
+      {
+        title: "2 US fl oz of a liquid ingredient",
+        value: 2,
+        context:
+          "A recipe calls for 2 US fl oz of a liquid. Convert the volume before measuring it in a graduated metric vessel.",
+        explanation:
+          "The volume is 59.147059125 mL. If the recipe lists 2 oz by weight, use mass units or a scale. Ingredient density connects mass with volume.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "Why does a 16 fl oz container have different mL values in the US and UK?",
+        answer:
+          "16 US fl oz equals 473.176473 mL. The same number of Imperial fluid ounces equals 454.609 mL. US and Imperial fluid ounces are different units, so the numerical ounce count alone does not identify the volume.",
+      },
+    ],
+  },
 };

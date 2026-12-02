@@ -76,6 +76,12 @@ export const categories: Category[] = [
         symbol: "US fl oz",
         factor: 0.0295735295625,
       },
+      {
+        id: "impfloz",
+        name: "Imperial fluid ounces",
+        symbol: "Imp fl oz",
+        factor: 0.0284130625,
+      },
       { id: "m3", name: "Cubic meters", symbol: "m³", factor: 1000 },
       { id: "ft3", name: "Cubic feet", symbol: "ft³", factor: 28.316846592 },
       { id: "yd3", name: "Cubic yards", symbol: "yd³", factor: 764.554857984 },

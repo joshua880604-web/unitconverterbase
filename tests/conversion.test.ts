@@ -24,6 +24,9 @@ const cases: [string, string, string, number, number][] = [
   ["volume", "usgal", "l", 10, 37.85411784],
   ["volume", "ft3", "yd3", 27, 1],
   ["volume", "impgal", "l", 1, 4.54609],
+  ["volume", "ml", "floz", 29.5735295625, 1],
+  ["volume", "floz", "ml", 12, 354.88235475],
+  ["volume", "impfloz", "ml", 20, 568.26125],
   ["area", "ft2", "m2", 1, 0.09290304],
   ["area", "ft2", "m2", 100, 9.290304],
   ["area", "m2", "ft2", 1, 10.763910416709722],
@@ -67,8 +70,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all twenty-eight dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 28);
+test("all thirty dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 30);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });
@@ -108,4 +111,16 @@ test("absolute zero converts exactly and values below it are rejected", () => {
   assert.equal(convert(-459.67, "temperature", "f", "k"), 0);
   assert.equal(convert(-273.15, "temperature", "c", "k"), 0);
   assert.throws(() => convert(-1e-12, "temperature", "k", "c"));
+});
+
+test("US and Imperial fluid ounces preserve their distinct gallon relationships", () => {
+  close(convert(128, "volume", "floz", "usgal"), 1);
+  close(convert(160, "volume", "impfloz", "impgal"), 1);
+  close(convert(1, "volume", "impfloz", "ml"), 28.4130625);
+  assert.notEqual(
+    convert(1, "volume", "floz", "ml"),
+    convert(1, "volume", "impfloz", "ml"),
+  );
+  assert.throws(() => convert(1, "volume", "oz", "ml"));
+  assert.throws(() => convert(1, "weight", "floz", "g"));
 });

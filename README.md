@@ -31,12 +31,12 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 38 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 40 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
 - `src/data/units.ts` defines six categories and standard unit factors and offsets.
-- `src/data/tools.ts` contains the twenty-eight dedicated conversions, formulas, reference values, and FAQs.
+- `src/data/tools.ts` contains the thirty dedicated conversions, formulas, reference values, and FAQs.
 - `src/data/tool-content.ts` supplies intent-specific instructions, quick values, practical cases, and additional FAQs.
 - `src/data/search-intents.ts` assigns homepage, category, and tool keywords to their canonical URLs. Search uses the same assignments.
 - `src/lib/conversion.ts` handles conversion, validation, and display rounding.
@@ -47,13 +47,13 @@ Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to anothe
 
 Add units to their category and add a tool entry to publish a dedicated conversion route. Content should address the specific measurement and include useful examples. Each dedicated page receives its own title, description, canonical, formula, reference table, FAQ, and related links.
 
-The engine uses IEEE 754 double precision with full conversion factors before display rounding. Decimal-place controls affect display only. Very small and large values use scientific notation. Temperature inputs are absolute readings and cannot be below absolute zero. Gallons are explicitly US liquid or Imperial. Weight ounces use the avoirdupois definition.
+The engine uses IEEE 754 double precision with full conversion factors before display rounding. Decimal-place controls affect display only. Very small and large values use scientific notation. Temperature inputs are absolute readings and cannot be below absolute zero. Gallons are explicitly US liquid or Imperial. Weight ounces use the avoirdupois definition. US fluid ounces and Imperial fluid ounces have separate volume definitions and unit labels.
 
 ## Cloudflare Pages
 
 The project produces a static `dist/` directory and needs no runtime adapter or API credentials. When deployment is approved, Cloudflare Pages can use build command `npm run build`, output directory `dist`, and Node 24. The canonical site is configured as `https://unitconverterbase.com`.
 
-Production deployment, DNS configuration, and AdSense integration are pending separate approval.
+Cloudflare Pages is connected to GitHub main. The user has authorized automatic publishing after successful validation. AdSense integration still requires separate approval.
 
 ## Keyword ownership and tool content
 

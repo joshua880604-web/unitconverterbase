@@ -283,6 +283,53 @@ try {
     (await page.locator("[data-equation]").textContent()) ?? "",
     /absolute zero/,
   );
+  await page.goto(base + "/volume/ml-to-us-fl-oz/");
+  await page.locator("[data-value]").fill("500");
+  assert.equal(await page.locator("[data-result]").textContent(), "16.907");
+  assert.equal(
+    await page.locator("[data-result-unit]").textContent(),
+    "US fl oz",
+  );
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "16.907 US fl oz",
+  );
+  await page.locator("[data-precision]").selectOption("6");
+  assert.equal(await page.locator("[data-result]").textContent(), "16.907011");
+  await page.locator("[data-to]").selectOption("impfloz");
+  assert.equal(await page.locator("[data-result]").textContent(), "17.59754");
+  assert.equal(
+    await page.locator("[data-result-unit]").textContent(),
+    "Imp fl oz",
+  );
+  await page.locator('[data-quick-value="30"]').click();
+  assert.equal(await page.locator("[data-to]").inputValue(), "floz");
+  assert.equal(await page.locator("[data-result]").textContent(), "1.014421");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "floz");
+  await page.locator("[data-value]").fill("1");
+  assert.equal(await page.locator("[data-result]").textContent(), "29.57353");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/volume/us-fl-oz-to-ml/");
+  await page.locator("[data-value]").fill("12");
+  assert.equal(await page.locator("[data-result]").textContent(), "354.8824");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "354.8824 mL",
+  );
+  await page.locator("[data-from]").selectOption("impfloz");
+  await page.locator("[data-value]").fill("20");
+  await page.locator("[data-precision]").selectOption("6");
+  assert.equal(await page.locator("[data-result]").textContent(), "568.26125");
+  assert.equal(await page.locator('[data-from] option[value="oz"]').count(), 0);
+  await page.locator("[data-value]").fill("");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator('[data-quick-value="8"]').click();
+  await page.locator("[data-precision]").selectOption("4");
+  assert.equal(await page.locator("[data-from]").inputValue(), "floz");
+  assert.equal(await page.locator("[data-result]").textContent(), "236.5882");
   await page.goto(base + "/volume/liters-to-us-gallons/");
   await page.locator("[data-value]").fill("4.54609");
   await page.locator("[data-to]").selectOption("impgal");
@@ -310,6 +357,11 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["ml to oz", "/volume/ml-to-us-fl-oz/"],
+    ["ml to ounces", "/volume/ml-to-us-fl-oz/"],
+    ["oz to ml", "/volume/us-fl-oz-to-ml/"],
+    ["12 us fl oz to ml", "/volume/us-fl-oz-to-ml/"],
+    ["500 ml to us fl oz", "/volume/ml-to-us-fl-oz/"],
     ["meters to feet", "/length/meters-to-feet/"],
     ["psi to bar", "/pressure/psi-to-bar/"],
     ["kpa to psi", "/pressure/kpa-to-psi/"],
@@ -578,6 +630,20 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "/tmp/unitconverterbase-height-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/volume/ml-to-us-fl-oz/");
+  await page.locator('[data-quick-value="500"]').click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-fluid-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/volume/us-fl-oz-to-ml/");
+  await page.locator('[data-quick-value="12"]').click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-fluid-desktop.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);
