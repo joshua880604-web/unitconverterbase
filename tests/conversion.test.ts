@@ -25,6 +25,10 @@ const cases: [string, string, string, number, number][] = [
   ["volume", "ft3", "yd3", 27, 1],
   ["volume", "impgal", "l", 1, 4.54609],
   ["area", "ft2", "m2", 1, 0.09290304],
+  ["area", "ft2", "m2", 100, 9.290304],
+  ["area", "m2", "ft2", 1, 10.763910416709722],
+  ["area", "acre", "ft2", 1, 43560],
+  ["area", "ft2", "acre", 10890, 0.25],
   ["pressure", "psi", "bar", 1, 0.06894757293168361],
   ["pressure", "atm", "pa", 1, 101325],
   ["temperature", "c", "f", -40, -40],
@@ -32,6 +36,10 @@ const cases: [string, string, string, number, number][] = [
   ["temperature", "f", "k", -459.67, 0],
   ["temperature", "k", "f", 273.15, 32],
   ["length", "m", "ft", 1, 3.280839895013123],
+  ["length", "km", "mi", 1, 0.621371192237334],
+  ["pressure", "bar", "psi", 2.5, 36.2594344325523],
+  ["weight", "oz", "g", 8, 226.796185],
+  ["length", "inch", "mm", 0.125, 3.175],
   ["pressure", "psi", "bar", 35, 2.413165052608926],
   ["pressure", "kpa", "psi", 200, 29.00754754604185],
   ["pressure", "psi", "kpa", 32, 220.63223338138755],
@@ -57,8 +65,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all sixteen dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 16);
+test("all twenty-four dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 24);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });

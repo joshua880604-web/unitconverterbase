@@ -89,9 +89,28 @@ test("new directional tools have distinct keyword owners", () => {
     ["psi to bar", "/pressure/psi-to-bar/"],
     ["kpa to psi", "/pressure/kpa-to-psi/"],
     ["psi to kpa", "/pressure/psi-to-kpa/"],
+    ["km to miles", "/length/km-to-miles/"],
+    ["bar to psi", "/pressure/bar-to-psi/"],
+    ["ounces to grams", "/weight/ounces-to-grams/"],
+    ["inches to mm", "/length/inches-to-mm/"],
+    ["square feet to square meters", "/area/square-feet-to-square-meters/"],
+    ["square meters to square feet", "/area/square-meters-to-square-feet/"],
+    ["acres to square feet", "/area/acres-to-square-feet/"],
+    ["square feet to acres", "/area/square-feet-to-acres/"],
   ])
     assert.equal(
       pageIntents.find((page) => page.primaryKeyword === keyword)?.url,
       url,
     );
+});
+
+test("ounce-definition question belongs to the ounces-to-grams page", () => {
+  const question = "How many grams are in an ounce?";
+  const owners = pageIntents.filter((page) =>
+    page.supportingKeywords.includes(question),
+  );
+  assert.deepEqual(
+    owners.map((page) => page.url),
+    ["/weight/ounces-to-grams/"],
+  );
 });

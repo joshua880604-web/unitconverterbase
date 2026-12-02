@@ -677,4 +677,361 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "km-to-miles": {
+    primaryKeyword: "km to miles",
+    aliases: [
+      "kilometers to miles",
+      "kilometres to miles",
+      "kilometer to mile",
+      "convert km to miles",
+    ],
+    introduction:
+      "Express a metric route or recorded distance in international miles. Use the distance already measured along the route. A change of distance units preserves the route length and its original measurement uncertainty.",
+    inputHint:
+      "Enter kilometers, such as 5 for a 5K route. The result uses statute miles.",
+    steps: [
+      "Enter the distance in kilometers. Decimal distances such as 42.195 are supported.",
+      "Keep Kilometers as the source and Miles as the destination.",
+      "Read the mile result. Adjust decimal places to match the precision needed for the distance record.",
+    ],
+    quickValues: [1, 5, 10, 20, 42.195, 100],
+    cases: [
+      {
+        title: "A 5 km running route",
+        value: 5,
+        context:
+          "A measured running route is 5 km long. Express the distance in miles for a training record.",
+        explanation:
+          "The converted distance is approximately 3.106856 miles. Time and pace require additional information about the run.",
+      },
+      {
+        title: "A 100 km road distance",
+        value: 100,
+        context:
+          "A road itinerary lists a distance of 100 km. Convert that value to international miles.",
+        explanation:
+          "The result is approximately 62.137119 miles. The distance supplied by a route planner may already be rounded.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does this result use nautical miles?",
+        answer:
+          "The Miles option uses international statute miles. For nautical miles, divide kilometers by 1.852. Check the unit definition when reading marine or aviation distances.",
+      },
+    ],
+  },
+  "bar-to-psi": {
+    primaryKeyword: "bar to psi",
+    aliases: [
+      "bars to psi",
+      "bar to pounds per square inch",
+      "convert bar to psi",
+    ],
+    introduction:
+      "Express a bar pressure value in pounds per square inch when comparing a metric pressure label with a psi gauge. Preserve the gauge or absolute reference when carrying a converted value into a specification.",
+    inputHint:
+      "Enter a pressure in bar, such as 2.5. The pressure reference stays the same.",
+    steps: [
+      "Read the numerical bar value from the label, gauge, or specification.",
+      "Enter the value with Bar as the source and Pounds per square inch as the destination.",
+      "Read or copy the psi result, then select display precision appropriate to the original measurement.",
+    ],
+    quickValues: [1, 2, 2.2, 2.5, 3, 6],
+    cases: [
+      {
+        title: "A 2.5 bar pressure label",
+        value: 2.5,
+        context:
+          "A label specifies a pressure of 2.5 bar. Express that value in psi for a gauge display.",
+        explanation:
+          "The equivalent pressure is approximately 36.259434 psi. Follow the manufacturer’s specified measurement and operating conditions when applying the result.",
+      },
+      {
+        title: "A 6 bar compressed-air value",
+        value: 6,
+        context:
+          "A compressed-air specification lists a pressure of 6 bar. Convert its numerical value to psi.",
+        explanation:
+          "The equivalent value is approximately 87.022643 psi. Check that the equipment ratings use the same pressure reference and operating conditions.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "How do I convert an absolute bar value to an absolute psi value?",
+        answer:
+          "Select Bar to Pounds per square inch and enter the absolute pressure value. The converted value remains absolute. A separate gauge-to-absolute calculation requires the applicable atmospheric pressure.",
+      },
+    ],
+  },
+  "ounces-to-grams": {
+    primaryKeyword: "ounces to grams",
+    aliases: [
+      "oz to grams",
+      "oz to g",
+      "ounce to gram",
+      "convert ounces to grams",
+    ],
+    introduction:
+      "Express an avoirdupois ounce mass in grams when using a metric kitchen scale, reading product weights, or preparing a package record. Confirm that the original label describes mass before entering the number.",
+    inputHint:
+      "Enter weight ounces, such as 8. Fluid ounces require a volume-to-mass calculation.",
+    steps: [
+      "Check that the source unit is an avoirdupois ounce of mass.",
+      "Enter the number of ounces and keep Grams as the destination.",
+      "Read the gram result. Use a display precision supported by your scale or specification.",
+    ],
+    quickValues: [0.5, 1, 2, 4, 8, 16],
+    cases: [
+      {
+        title: "An 8 oz ingredient weight",
+        value: 8,
+        context:
+          "A recipe lists an ingredient mass of 8 oz. Express the amount in grams for a metric scale.",
+        explanation:
+          "The exact converted mass is 226.796185 g. Round to a practical scale reading after completing any recipe scaling.",
+      },
+      {
+        title: "A 16 oz package mass",
+        value: 16,
+        context:
+          "A package has a stated mass of 16 avoirdupois ounces. Convert that mass to grams.",
+        explanation:
+          "Sixteen avoirdupois ounces equal one pound, so the converted mass is exactly 453.59237 g. Include packaging when the task requires gross parcel mass.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How can I handle a package marked in pounds and ounces?",
+        answer:
+          "Multiply the whole pounds by 16 and add the additional ounces before using this tool. A mass of 1 lb 8 oz is 24 oz, which equals 680.388555 g.",
+      },
+    ],
+  },
+  "inches-to-mm": {
+    primaryKeyword: "inches to mm",
+    aliases: [
+      "inch to mm",
+      "inches to millimeters",
+      "inches to millimetres",
+      "in to mm",
+      "convert inches to mm",
+    ],
+    introduction:
+      "Read an inch-based drawing or material dimension in millimeters. Fractional inch inputs need to be expressed as decimals, and the output precision should reflect the tolerance of the original dimension.",
+    inputHint: "Enter decimal inches. For example, enter 0.125 for ⅛ inch.",
+    steps: [
+      "For a fraction, divide the numerator by the denominator to obtain decimal inches.",
+      "Enter the decimal value and keep Millimeters as the destination.",
+      "Read the millimeter result. Check the original tolerance before rounding a technical dimension.",
+    ],
+    quickValues: [0.125, 0.25, 0.5, 1, 2, 12],
+    cases: [
+      {
+        title: "A ½-inch material thickness",
+        value: 0.5,
+        context:
+          "A material specification gives a thickness of ½ inch. Divide 1 by 2 and enter 0.5.",
+        explanation:
+          "The exact equivalent dimension is 12.7 mm. Actual material thickness can vary according to its stated tolerance and manufacturing process.",
+      },
+      {
+        title: "A ⅛-inch drawing dimension",
+        value: 0.125,
+        context:
+          "A drawing calls for a ⅛-inch dimension. Divide 1 by 8 to obtain an input of 0.125.",
+        explanation:
+          "The exact converted dimension is 3.175 mm. Rounding that to 3 mm changes the stated dimension by 0.175 mm.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "Will every fraction of an inch give a whole number of millimeters?",
+        answer:
+          "Many common fractions produce fractional millimeters. For example, ¼ inch equals 6.35 mm and ⅜ inch equals 9.525 mm. Preserve those decimal digits when the dimensional tolerance requires them.",
+      },
+    ],
+  },
+  "square-feet-to-square-meters": {
+    primaryKeyword: "square feet to square meters",
+    aliases: [
+      "sq ft to sq m",
+      "sqft to sqm",
+      "ft2 to m2",
+      "ft² to m²",
+      "square feet to square metres",
+      "convert square feet to square meters",
+    ],
+    introduction:
+      "Express a floor or land area recorded in square feet in square meters. If your starting information is a room’s length and width, find the square-foot area first using dimensions measured in feet.",
+    inputHint:
+      "Enter an area in square feet, such as 100. Length × width gives a rectangular area.",
+    steps: [
+      "Confirm the source measurement is an area in square feet. For a rectangle, multiply its length and width in feet.",
+      "Enter the square-foot value and keep Square meters as the destination.",
+      "Read the metric area. Match the display precision to the original measurements.",
+    ],
+    quickValues: [10, 100, 250, 500, 1000, 2000],
+    cases: [
+      {
+        title: "A 10 ft by 10 ft floor",
+        value: 100,
+        context:
+          "A rectangular floor measures 10 ft along each side. Its area is 10 × 10 = 100 ft².",
+        explanation:
+          "The exact converted area is 9.290304 m². Any flooring purchase allowance is a separate calculation based on the installation plan.",
+      },
+      {
+        title: "A 1,000 ft² area record",
+        value: 1000,
+        context:
+          "A property record lists an area of 1,000 ft². Express the same stated area in square meters.",
+        explanation:
+          "The conversion gives 92.90304 m². Keep the record’s definition of measured area when comparing it with another document.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I convert an irregular floor with this tool?",
+        answer:
+          "Enter its area in square feet after calculating it. For a shape made from rectangles, calculate each section’s length times width and add the section areas before converting.",
+      },
+    ],
+  },
+  "square-meters-to-square-feet": {
+    primaryKeyword: "square meters to square feet",
+    aliases: [
+      "square metres to square feet",
+      "sq m to sq ft",
+      "sqm to sqft",
+      "m2 to ft2",
+      "m² to ft²",
+      "convert square meters to square feet",
+    ],
+    introduction:
+      "Read a metric floor-area measurement in square feet for apartment listings, room plans, or space comparisons. The calculator accepts the total area, so length and width measurements need to be multiplied first.",
+    inputHint:
+      "Enter an area in square meters, such as 20 for a 4 m × 5 m room.",
+    steps: [
+      "Obtain the area in square meters. Multiply length by width for a rectangle measured in meters.",
+      "Enter the area with Square meters as the source and Square feet as the destination.",
+      "Read the square-foot result and choose a display precision suitable for the source measurement.",
+    ],
+    quickValues: [1, 5, 10, 20, 50, 100],
+    cases: [
+      {
+        title: "A 4 m by 5 m room",
+        value: 20,
+        context:
+          "A rectangular room measures 4 m by 5 m, giving an area of 20 m².",
+        explanation:
+          "The equivalent area is approximately 215.278208 ft². The converted area alone does not specify the room’s length or width in feet.",
+      },
+      {
+        title: "A 50 m² floor plan",
+        value: 50,
+        context:
+          "A floor plan states that its measured area is 50 m². Convert that recorded area to square feet.",
+        explanation:
+          "The result is approximately 538.195521 ft². Compare floor-area records that use the same measurement convention.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How should I round a converted floor area?",
+        answer:
+          "Keep the full result while calculating totals, then round to the precision needed for the final record. Displaying additional decimal places does not improve the accuracy of the original room measurements.",
+      },
+    ],
+  },
+  "acres-to-square-feet": {
+    primaryKeyword: "acres to square feet",
+    aliases: [
+      "acre to square feet",
+      "acres to sq ft",
+      "acres to sqft",
+      "ac to ft2",
+      "convert acres to square feet",
+    ],
+    introduction:
+      "Express a land area recorded in acres in square feet. Enter fractional acres as decimal values, such as 0.25 for a quarter acre or 0.5 for half an acre.",
+    inputHint: "Enter decimal acres, such as 0.25 for a quarter acre.",
+    steps: [
+      "Write a fractional-acre measurement as a decimal. For example, divide 1 by 4 to get 0.25.",
+      "Enter that value with Acres as the source and Square feet as the destination.",
+      "Read the square-foot area. Retain the source record’s measurement precision and unit definition.",
+    ],
+    quickValues: [0.1, 0.25, 0.5, 1, 2, 5],
+    cases: [
+      {
+        title: "A quarter-acre lot area",
+        value: 0.25,
+        context:
+          "A record gives a lot area as ¼ acre. Enter 0.25 to express the same area in square feet.",
+        explanation:
+          "The area is exactly 10,890 ft² under the international-acre definition. Different parcel shapes can have this same area.",
+      },
+      {
+        title: "A 2.5-acre land record",
+        value: 2.5,
+        context:
+          "A land-area record states 2.5 acres. Multiply that value by 43,560.",
+        explanation:
+          "The resulting area is 108,900 ft². Check the original record’s unit definition when working with historical survey data.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does an acre have a fixed side length?",
+        answer:
+          "An acre specifies area. A rectangle 66 ft by 660 ft has an area of one acre, and many other dimensions produce the same 43,560 ft² area.",
+      },
+    ],
+  },
+  "square-feet-to-acres": {
+    primaryKeyword: "square feet to acres",
+    aliases: [
+      "sq ft to acres",
+      "sqft to acres",
+      "ft2 to acres",
+      "ft² to acres",
+      "convert square feet to acres",
+    ],
+    introduction:
+      "Express a measured square-foot area as a fraction or multiple of an international acre. Use the total area from the source measurement before applying the division by 43,560.",
+    inputHint: "Enter an area in square feet, such as 10,890 written as 10890.",
+    steps: [
+      "Find the total area in square feet. Calculate each section separately if your shape is made of several rectangles.",
+      "Enter the total with Square feet as the source and Acres as the destination.",
+      "Read the acreage. Choose enough decimal places to represent a small fraction of an acre.",
+    ],
+    quickValues: [1000, 5000, 10000, 10890, 21780, 43560],
+    cases: [
+      {
+        title: "A 10,890 ft² lot area",
+        value: 10890,
+        context:
+          "A recorded lot area is 10,890 ft². Divide it by the acre factor of 43,560.",
+        explanation:
+          "The converted value is exactly 0.25 acre. This is an area conversion of the supplied record.",
+      },
+      {
+        title: "A 5,000 ft² measured area",
+        value: 5000,
+        context:
+          "A measured area totals 5,000 ft². Express that area as decimal acres.",
+        explanation:
+          "The result is approximately 0.114784 acre. Preserve the unrounded value when adding it to other converted areas.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How does the tool display a very small acreage?",
+        answer:
+          "If the selected decimal-place setting would round a nonzero acreage to zero, the calculator uses scientific notation. For example, one square foot is approximately 2.2957e-5 acre at the default precision. Increase the precision setting when you need additional digits.",
+      },
+    ],
+  },
 };

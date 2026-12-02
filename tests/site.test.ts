@@ -213,6 +213,15 @@ try {
     ["psi to bar", "/pressure/psi-to-bar/"],
     ["kpa to psi", "/pressure/kpa-to-psi/"],
     ["psi to kpa", "/pressure/psi-to-kpa/"],
+    ["km to miles", "/length/km-to-miles/"],
+    ["bar to psi", "/pressure/bar-to-psi/"],
+    ["ounces to grams", "/weight/ounces-to-grams/"],
+    ["How many grams are in an ounce?", "/weight/ounces-to-grams/"],
+    ["inches to mm", "/length/inches-to-mm/"],
+    ["square feet to square meters", "/area/square-feet-to-square-meters/"],
+    ["square meters to square feet", "/area/square-meters-to-square-feet/"],
+    ["acres to square feet", "/area/acres-to-square-feet/"],
+    ["square feet to acres", "/area/square-feet-to-acres/"],
   ]) {
     await page.goto(base);
     await page.locator("#tool-search").fill(query);
@@ -222,6 +231,47 @@ try {
       query,
     );
   }
+  for (const [route, input, expected] of [
+    ["/length/km-to-miles/", "5", "3.1069"],
+    ["/pressure/bar-to-psi/", "2.5", "36.2594"],
+    ["/weight/ounces-to-grams/", "8", "226.7962"],
+    ["/length/inches-to-mm/", "0.125", "3.175"],
+  ]) {
+    await page.goto(base + route);
+    await page.locator("[data-value]").fill(input);
+    assert.equal(
+      await page.locator("[data-result]").textContent(),
+      expected,
+      route,
+    );
+  }
+  await page.goto(base + "/weight/grams-to-ounces/");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/weight/ounces-to-grams/");
+  await page.goto(base + "/length/mm-to-inches/");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/length/inches-to-mm/");
+  for (const [route, input, expected] of [
+    ["/area/square-feet-to-square-meters/", "100", "9.2903"],
+    ["/area/square-meters-to-square-feet/", "20", "215.2782"],
+    ["/area/acres-to-square-feet/", "0.25", "10,890"],
+    ["/area/square-feet-to-acres/", "10890", "0.25"],
+  ]) {
+    await page.goto(base + route);
+    await page.locator("[data-value]").fill(input);
+    assert.equal(
+      await page.locator("[data-result]").textContent(),
+      expected,
+      route,
+    );
+  }
+  await page.locator("[data-value]").fill("1");
+  assert.equal(await page.locator("[data-result]").textContent(), "2.2957e-5");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/area/acres-to-square-feet/");
+  await page.goto(base + "/area/square-feet-to-square-meters/");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/area/square-meters-to-square-feet/");
   await page.goto(base + "/pressure/psi-to-bar/");
   await page.locator("[data-value]").fill("35");
   assert.equal(await page.locator("[data-result]").textContent(), "2.4132");
@@ -347,6 +397,45 @@ try {
   await page.goto(base + "/contact/");
   await page.screenshot({
     path: "/tmp/unitconverterbase-contact-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/weight/ounces-to-grams/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-ounces-grams-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/length/inches-to-mm/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-inches-mm-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(base + "/length/km-to-miles/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-km-miles-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/area/");
+  for (const tool of tools.filter((tool) => tool.category === "area")) {
+    assert.equal(
+      await page.locator(`.popular-grid a[href="${toolUrl(tool)}"]`).count(),
+      1,
+    );
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(base + "/area/acres-to-square-feet/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-acre-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/area/square-feet-to-square-meters/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-area-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-area-desktop.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

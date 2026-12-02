@@ -181,9 +181,9 @@ export const tools: Tool[] = [
           "No. An ounce measures mass here. A fluid ounce measures volume. Converting between them requires the density of the substance.",
       },
       {
-        question: "How many grams are in an ounce?",
+        question: "Can I scale a recipe after converting grams to ounces?",
         answer:
-          "One avoirdupois ounce equals exactly 28.349523125 grams. One troy ounce equals 31.1034768 grams.",
+          "Yes. Multiply the converted mass by the same recipe scaling factor. Keep the unrounded value during scaling, then round for the final measurement. Doubling the ingredient amount doubles its converted mass.",
       },
     ],
   },
@@ -418,6 +418,209 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "length",
+    slug: "km-to-miles",
+    name: "km to miles",
+    from: "km",
+    to: "mi",
+    tableValues: [1, 5, 10, 20, 42.195, 50, 100],
+    description:
+      "Convert kilometers to miles for road distances, running routes, and travel records. Includes the exact mile definition, worked examples, and a common conversion table.",
+    formula: "miles = kilometers ÷ 1.609344",
+    example:
+      "A 5 km route measures 5 ÷ 1.609344 = approximately 3.106856 miles.",
+    note: "This tool uses the international statute mile, defined as exactly 1.609344 km. Nautical miles use a different definition of exactly 1.852 km.",
+    faq: [
+      {
+        question: "How many miles are in one kilometer?",
+        answer:
+          "One kilometer is approximately 0.6213711922 international miles. Divide the kilometer value by 1.609344 for the conversion.",
+      },
+      {
+        question: "Is a 5K race exactly 3 miles?",
+        answer:
+          "A 5K distance is 5 kilometers, which is approximately 3.106856 miles. A distance of exactly 3 international miles is 4.828032 km.",
+      },
+    ],
+  },
+  {
+    category: "pressure",
+    slug: "bar-to-psi",
+    name: "bar to psi",
+    from: "bar",
+    to: "psi",
+    tableValues: [1, 1.5, 2, 2.2, 2.5, 3, 6, 10],
+    description:
+      "Convert bar to psi for pressure gauges, tire labels, and compressed-air specifications. Includes a clear formula, useful reference values, and practical pressure examples.",
+    formula: "psi ≈ bar × 14.5037737730",
+    example:
+      "A pressure of 2.5 bar is approximately 2.5 × 14.5037737730 = 36.259434 psi.",
+    note: "A bar is exactly 100,000 pascals. The displayed formula rounds the psi factor for readability. Calculations retain the stored unit factors and preserve the source pressure reference.",
+    faq: [
+      {
+        question: "What is 2.2 bar in psi?",
+        answer:
+          "2.2 bar equals approximately 31.908302 psi. At one decimal place, the displayed result is 31.9 psi.",
+      },
+      {
+        question: "Is bar the same unit as a standard atmosphere?",
+        answer:
+          "A bar equals exactly 100,000 Pa. A standard atmosphere equals exactly 101,325 Pa, or 1.01325 bar. The two units have slightly different magnitudes.",
+      },
+    ],
+  },
+  {
+    category: "weight",
+    slug: "ounces-to-grams",
+    name: "ounces to grams",
+    from: "oz",
+    to: "g",
+    tableValues: [0.5, 1, 2, 4, 8, 12, 16],
+    description:
+      "Convert weight ounces to grams for recipes, product labels, and package measurements. Uses the avoirdupois ounce with examples, a reference table, and ounce-system guidance.",
+    formula: "grams = ounces × 28.349523125",
+    example: "An 8 oz mass equals 8 × 28.349523125 = 226.796185 g.",
+    note: "Ounces here are avoirdupois units of mass. A fluid ounce measures volume and requires the substance’s density to convert to grams. Precious-metal weights may use troy ounces.",
+    faq: [
+      {
+        question: "How many grams are in an ounce?",
+        answer:
+          "One avoirdupois ounce equals exactly 28.349523125 grams. One troy ounce equals 31.1034768 grams.",
+      },
+      {
+        question: "Can I use a fluid-ounce label as the input?",
+        answer:
+          "The source must be a mass in ounces. A label marked fl oz gives volume. To obtain grams from that volume, identify the fluid-ounce system and the density of the substance.",
+      },
+    ],
+  },
+  {
+    category: "length",
+    slug: "inches-to-mm",
+    name: "inches to mm",
+    from: "inch",
+    to: "mm",
+    tableValues: [0.125, 0.25, 0.5, 1, 2, 6, 12],
+    description:
+      "Convert decimal inches to millimeters for drawings, materials, and component dimensions. Includes fractional-inch input guidance, exact formulas, and a reference table.",
+    formula: "millimeters = inches × 25.4",
+    example: "A 0.5 inch thickness equals 0.5 × 25.4 = 12.7 mm.",
+    note: "One international inch is exactly 25.4 millimeters. Convert a fractional-inch dimension to a decimal before entering it, and retain sufficient precision for the specified tolerance.",
+    faq: [
+      {
+        question: "How many millimeters are in one inch?",
+        answer:
+          "One international inch equals exactly 25.4 mm. Multiply any inch dimension by 25.4 to express the same length in millimeters.",
+      },
+      {
+        question: "What is ⅛ inch in millimeters?",
+        answer:
+          "⅛ inch is 0.125 inch. Multiplying 0.125 by 25.4 gives exactly 3.175 mm.",
+      },
+    ],
+  },
+  {
+    category: "area",
+    slug: "square-feet-to-square-meters",
+    name: "square feet to square meters",
+    from: "ft2",
+    to: "m2",
+    tableValues: [1, 10, 100, 250, 500, 1000, 2000],
+    description:
+      "Convert square feet to square meters for floor plans, room areas, and property records. Includes the exact area factor, practical examples, and a conversion table.",
+    formula: "square meters = square feet × 0.09290304",
+    example: "An area of 100 ft² equals 100 × 0.09290304 = 9.290304 m².",
+    note: "The factor is the square of the international foot-to-meter factor, 0.3048. For a rectangular room, first multiply its length and width in feet to obtain square feet.",
+    faq: [
+      {
+        question: "How many square meters are in one square foot?",
+        answer:
+          "One square foot equals exactly 0.09290304 square meters using the international foot definition.",
+      },
+      {
+        question: "Why does this use 0.09290304 instead of 0.3048?",
+        answer:
+          "Area has two length dimensions. Squaring 0.3048 gives 0.09290304, so a square-foot area needs the squared factor. The factor 0.3048 applies to a single length in feet.",
+      },
+    ],
+  },
+  {
+    category: "area",
+    slug: "square-meters-to-square-feet",
+    name: "square meters to square feet",
+    from: "m2",
+    to: "ft2",
+    tableValues: [1, 5, 10, 20, 50, 100, 200],
+    description:
+      "Convert square meters to square feet for apartment sizes, room plans, and floor-area records. Get instant results with clear examples, a formula, and a reference table.",
+    formula: "square feet = square meters ÷ 0.09290304",
+    example:
+      "A 20 m² room has an area of 20 ÷ 0.09290304 = approximately 215.278208 ft².",
+    note: "This converts an area already measured in square meters. To find a rectangular room’s area from dimensions in meters, multiply its length by its width before converting.",
+    faq: [
+      {
+        question: "How many square feet are in one square meter?",
+        answer:
+          "One square meter is approximately 10.7639104167 square feet. Divide square meters by the exact factor 0.09290304.",
+      },
+      {
+        question: "Does 10 square meters mean a room is 10 meters long?",
+        answer:
+          "Square meters describe area. A 2 m by 5 m rectangle has an area of 10 m². Many different lengths and widths can produce the same area.",
+      },
+    ],
+  },
+  {
+    category: "area",
+    slug: "acres-to-square-feet",
+    name: "acres to square feet",
+    from: "acre",
+    to: "ft2",
+    tableValues: [0.1, 0.25, 0.5, 1, 2, 2.5, 5],
+    description:
+      "Convert acres to square feet for lot sizes and land-area comparisons. Use the exact 43,560 ft² per acre definition with fractional-acre examples and a reference table.",
+    formula: "square feet = acres × 43,560",
+    example: "A quarter-acre area equals 0.25 × 43,560 = 10,890 ft².",
+    note: "The acre used here is defined through the international foot. This unit conversion preserves the area supplied by the source record and does not determine a parcel’s shape or boundaries.",
+    faq: [
+      {
+        question: "How many square feet are in one acre?",
+        answer:
+          "One international acre equals exactly 43,560 square feet. Multiply the number of acres by 43,560 to get square feet.",
+      },
+      {
+        question: "How many square feet are in half an acre?",
+        answer:
+          "Half an acre is 0.5 acre. Multiplying 0.5 by 43,560 gives exactly 21,780 square feet.",
+      },
+    ],
+  },
+  {
+    category: "area",
+    slug: "square-feet-to-acres",
+    name: "square feet to acres",
+    from: "ft2",
+    to: "acre",
+    tableValues: [1000, 5000, 10000, 10890, 21780, 43560, 87120],
+    description:
+      "Convert square feet to acres for land and lot-area records. Includes the exact divide-by-43,560 formula, practical examples, and useful fractional-acre values.",
+    formula: "acres = square feet ÷ 43,560",
+    example: "An area of 10,890 ft² equals 10,890 ÷ 43,560 = 0.25 acre.",
+    note: "Use an area in square feet as the input. A boundary length or perimeter in feet needs additional shape information before it can be used to calculate an area.",
+    faq: [
+      {
+        question: "How many acres are 10,000 square feet?",
+        answer:
+          "10,000 square feet is approximately 0.2295684114 acre. Divide 10,000 by 43,560, then round the final result to the required precision.",
+      },
+      {
+        question: "Can I use the length of a lot boundary as the input?",
+        answer:
+          "A boundary length measures one dimension. You need an area in square feet. For a rectangle, multiply length by width in feet, then divide that square-foot area by 43,560.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -429,15 +632,23 @@ const popularSlugs = [
   "celsius-to-fahrenheit",
   "fahrenheit-to-celsius",
   "lbs-to-kg",
+  "meters-to-feet",
   "inches-to-cm",
+  "km-to-miles",
   "grams-to-ounces",
+  "inches-to-mm",
   "feet-to-meters",
   "liters-to-us-gallons",
   "us-gallons-to-liters",
-  "cubic-feet-to-cubic-yards",
-  "meters-to-feet",
-  "psi-to-bar",
+  "bar-to-psi",
+  "ounces-to-grams",
+  "acres-to-square-feet",
+  "square-feet-to-acres",
   "kpa-to-psi",
+  "square-meters-to-square-feet",
+  "cubic-feet-to-cubic-yards",
+  "square-feet-to-square-meters",
+  "psi-to-bar",
   "psi-to-kpa",
 ];
 export const popularTools = popularSlugs.map((slug) =>
