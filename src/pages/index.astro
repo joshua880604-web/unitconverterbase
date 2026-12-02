@@ -1,0 +1,144 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Converter from "../components/Converter.astro";
+import Search from "../components/Search.astro";
+import { categories } from "../data/units";
+import { popularTools, toolUrl } from "../data/tools";
+---
+
+<Layout
+  title="Unit Converter & Unit Conversion Calculator | Unit Converter Base"
+  description="Convert length, weight, volume, temperature, area, and pressure with free, instant calculators. Clear formulas and practical conversion tables for everyday use."
+>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow blue">YOUR EVERYDAY CONVERSION TOOLKIT</span>
+        <h1>
+          Every Conversion.
+          <br />
+          <span>Made Simple.</span>
+        </h1>
+        <p>
+          From everyday measurements to engineering units.
+          <br class="desktop-link" /> Get the answer you need, without the extra
+          steps.
+        </p>
+        <Search />
+        <div class="hero-notes">
+          <span>✓ Free to use</span>
+          <span>✓ Instant results</span>
+          <span>✓ No sign-up</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="floating-unit unit-cm">
+          cm <span>→</span>
+        </div>
+        <div class="art-center">⇄</div>
+        <div class="floating-unit unit-inch">
+          <span>→</span> in
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="container main-content">
+    <Converter showCategories />
+    <section id="categories" class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow blue">FIND YOUR MEASUREMENT</span>
+          <h2>One place. Every essential unit.</h2>
+        </div>
+        <p>Explore converters by category.</p>
+      </div>
+      <div class="category-grid">
+        {categories.map((category) => (
+          <a class="category-card" href={`/${category.id}/`}>
+            <span
+              class={`category-icon icon-${category.id}`}
+              aria-hidden="true"
+            >
+              {category.icon}
+            </span>
+            <h3>
+              {category.name}
+              <span aria-hidden="true">→</span>
+            </h3>
+            <p>{category.description}</p>
+            <span class="card-link">
+              Explore {category.name.toLowerCase()} converters{" "}
+              <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section id="popular" class="section popular-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow blue">QUICK ACCESS</span>
+          <h2>Popular conversions</h2>
+        </div>
+        <p>The answers people look for every day.</p>
+      </div>
+      <div class="popular-grid">
+        {popularTools.map((tool) => (
+          <a href={toolUrl(tool)}>
+            <span>{tool.name}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section id="about" class="about-section">
+      <div>
+        <span class="eyebrow blue">SMALL DETAILS. PRECISE ANSWERS.</span>
+        <h2>
+          A simpler way to
+          <br />
+          make sense of measurements.
+        </h2>
+        <p>
+          Unit Converter Base brings common conversions together with the
+          context to use them. Check a result, understand the formula, and get
+          on with your day.
+        </p>
+      </div>
+      <div class="benefits">
+        <article>
+          <span aria-hidden="true">◎</span>
+          <div>
+            <h3>Defined units. Clear formulas.</h3>
+            <p>
+              Conversions use standard unit definitions, with formulas and
+              rounding controls so you can check the math.
+            </p>
+          </div>
+        </article>
+        <article>
+          <span aria-hidden="true">⚡</span>
+          <div>
+            <h3>Answers as you type.</h3>
+            <p>
+              Calculations run directly in your browser for immediate results.
+            </p>
+          </div>
+        </article>
+        <article>
+          <span aria-hidden="true">▤</span>
+          <div>
+            <h3>More than a number.</h3>
+            <p>
+              Practical examples and reference tables help you put each
+              conversion to use.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</Layout>

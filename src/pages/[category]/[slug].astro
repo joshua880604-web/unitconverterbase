@@ -1,0 +1,180 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Converter from "../../components/Converter.astro";
+import { getCategory } from "../../data/units";
+import { tools, toolUrl } from "../../data/tools";
+import { toolContent } from "../../data/tool-content";
+import { convert, formatResult } from "../../lib/conversion";
+export function getStaticPaths() {
+  return tools.map((tool) => ({
+    params: { category: tool.category, slug: tool.slug },
+    props: { tool },
+  }));
+}
+const { tool } = Astro.props;
+const category = getCategory(tool.category);
+const content = toolContent[tool.slug];
+const from = category.units.find((unit) => unit.id === tool.from)!;
+const to = category.units.find((unit) => unit.id === tool.to)!;
+const reverse = tools.find(
+  (item) =>
+    item.category === tool.category &&
+    item.from === tool.to &&
+    item.to === tool.from,
+);
+const related = tools.filter(
+  (item) => item.category === tool.category && item.slug !== tool.slug,
+);
+const faqs = [...tool.faq, ...content.extraFaq];
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+---
+
+<Layout
+  title={`${tool.seoName ?? tool.name} Converter | Unit Converter Base`}
+  description={tool.description}
+>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href={`/${category.id}/`}>{category.name}</a>
+      <span>/</span>
+      <span>{tool.name}</span>
+    </nav>
+    <header class="page-heading">
+      <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
+      <h1>{tool.seoName ?? tool.name} converter</h1>
+      <p>{tool.description}</p>
+    </header>
+    <Converter
+      category={category.id}
+      from={tool.from}
+      to={tool.to}
+      quickValues={content.quickValues}
+      inputHint={content.inputHint}
+      reverseTool={
+        reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
+      }
+    />
+    <nav class="article-nav" aria-label="On this page">
+      <a href="#instructions">How to use</a>
+      <a href="#formula">Formula</a>
+      <a href="#examples">Examples</a>
+      <a href="#conversion-table">Conversion table</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="article-grid">
+      <article class="prose">
+        <section id="instructions">
+          <h2>How to use this converter</h2>
+          <p>{content.introduction}</p>
+          <ol class="instruction-list">
+            {content.steps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+          <p>
+            Calculations run in your browser. Decimal places controls display
+            rounding, while the calculation uses the full conversion factor.
+          </p>
+        </section>
+        <section id="formula" class="section">
+          <h2>How to convert {content.primaryKeyword}</h2>
+          <div class="formula">{tool.formula}</div>
+          <h3>Worked example</h3>
+          <p>{tool.example}</p>
+          <p>{tool.note}</p>
+          <p class="definition-source">
+            Unit definitions reference the{" "}
+            <a href="https://www.nist.gov/pml/special-publication-811">
+              NIST Guide for the Use of the International System of Units
+            </a>
+            .
+          </p>
+        </section>
+        <section id="examples" class="section">
+          <h2>Practical examples</h2>
+          {content.cases.map((example) => (
+            <article class="case-study">
+              <h3>{example.title}</h3>
+              <p>{example.context}</p>
+              <p class="case-result">
+                {example.value} {from.symbol} ={" "}
+                {formatResult(
+                  convert(example.value, tool.category, tool.from, tool.to),
+                  6,
+                )}{" "}
+                {to.symbol}
+              </p>
+              <p>{example.explanation}</p>
+            </article>
+          ))}
+        </section>
+        <section id="faq" class="section">
+          <h2>Frequently asked questions</h2>
+          {faqs.map((faq) => (
+            <details open>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </section>
+      </article>
+      <aside>
+        <section id="conversion-table" class="table-card">
+          <h2>Conversion table</h2>
+          <table>
+            <caption>{`Common ${from.name.toLowerCase()} to ${to.name.toLowerCase()} values`}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{from.symbol}</th>
+                <th scope="col">{to.symbol}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tool.tableValues.map((value) => (
+                <tr>
+                  <td>{value}</td>
+                  <td>
+                    {formatResult(
+                      convert(value, category.id, tool.from, tool.to),
+                      6,
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>Rounded to 6 decimal places where needed.</p>
+        </section>
+      </aside>
+    </div>
+    <section class="section">
+      <h2>Related {category.name.toLowerCase()} converters</h2>
+      <div class="popular-grid">
+        {related.map((item) => (
+          <a href={toolUrl(item)}>
+            {item.name}
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+        <a href={`/${category.id}/`}>
+          All {category.name.toLowerCase()} units
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </div>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+  />
+</Layout>

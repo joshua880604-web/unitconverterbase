@@ -1,0 +1,43 @@
+import { getCategory } from "../data/units";
+
+/** Convert through the category's base unit. Temperature offsets apply to absolute readings. */
+export function convert(
+  value: number,
+  categoryId: string,
+  fromId: string,
+  toId: string,
+): number {
+  if (!Number.isFinite(value)) throw new Error("Enter a finite number.");
+  const category = getCategory(categoryId);
+  const from = category.units.find((unit) => unit.id === fromId);
+  const to = category.units.find((unit) => unit.id === toId);
+  if (!from || !to) throw new Error("Choose units in the same category.");
+  if (from.minimum !== undefined && value < from.minimum) {
+    throw new Error("Temperature cannot be below absolute zero.");
+  }
+  // Exact physical boundary avoids floating-point residue at zero kelvin.
+  if (from.minimum !== undefined && value === from.minimum) return to.minimum!;
+  const result =
+    fromId === toId
+      ? value
+      : (value * from.factor + (from.offset ?? 0) - (to.offset ?? 0)) /
+        to.factor;
+  if (!Number.isFinite(result))
+    throw new Error("This value is too large to convert.");
+  return Object.is(result, -0) ? 0 : result;
+}
+
+export function formatResult(value: number, precision = 4): string {
+  if (!Number.isFinite(value)) throw new Error("Result must be finite.");
+  if (!Number.isInteger(precision) || precision < 0 || precision > 10)
+    throw new Error("Invalid precision.");
+  if (
+    value !== 0 &&
+    (Math.abs(value) >= 1e15 || Number(value.toFixed(precision)) === 0)
+  ) {
+    return value.toExponential(precision);
+  }
+  return Number(value.toFixed(precision)).toLocaleString("en-US", {
+    maximumFractionDigits: precision,
+  });
+}

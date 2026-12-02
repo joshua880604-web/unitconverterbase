@@ -1,0 +1,99 @@
+---
+import { pageIntents } from "../data/search-intents";
+const entries = pageIntents
+  .filter((page) => page.kind !== "home")
+  .map((page) => ({
+    name: page.label,
+    url: page.url,
+    keywords: [page.primaryKeyword, ...page.supportingKeywords].map((keyword) =>
+      keyword.toLowerCase(),
+    ),
+    text: [page.label, page.primaryKeyword, ...page.supportingKeywords].join(
+      " ",
+    ),
+  }));
+---
+
+<div class="search-wrap" data-search data-entries={JSON.stringify(entries)}>
+  <label for="tool-search" class="sr-only">
+    Search conversion tools
+  </label>
+  <span class="search-icon" aria-hidden="true">
+    ⌕
+  </span>
+  <input
+    id="tool-search"
+    type="search"
+    placeholder="Search a conversion, e.g. kg to lbs"
+    autocomplete="off"
+    aria-controls="search-results"
+    aria-expanded="false"
+  />
+  <div id="search-results" class="search-results" hidden>
+    <ul></ul>
+    <p role="status"></p>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-search]");
+  if (root) {
+    const entries: {
+      name: string;
+      url: string;
+      text: string;
+      keywords: string[];
+    }[] = JSON.parse(root.dataset.entries!);
+    const input = root.querySelector<HTMLInputElement>("input")!;
+    const results = root.querySelector<HTMLElement>(".search-results")!;
+    const list = results.querySelector("ul")!;
+    const status = results.querySelector("p")!;
+    function search() {
+      const query = input.value.trim().toLowerCase();
+      const words = query.split(/\s+/);
+      const matches = entries
+        .filter((entry) =>
+          words.every((word) => entry.text.toLowerCase().includes(word)),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.keywords.includes(query)) -
+            Number(a.keywords.includes(query)),
+        )
+        .slice(0, 8);
+      list.replaceChildren(
+        ...matches.map((entry) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = entry.url;
+          link.textContent = entry.name;
+          item.append(link);
+          return item;
+        }),
+      );
+      results.hidden = !query;
+      input.setAttribute("aria-expanded", String(Boolean(query)));
+      status.textContent = matches.length
+        ? `${matches.length} matching tools`
+        : "No matching tools. Try a unit name such as liters.";
+    }
+    input.addEventListener("input", search);
+    input.addEventListener("focus", search);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        results.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        list.querySelector("a")?.focus();
+      }
+      if (event.key === "Enter") list.querySelector("a")?.click();
+    });
+    document.addEventListener("click", (event) => {
+      if (!root.contains(event.target as Node)) {
+        results.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+</script>

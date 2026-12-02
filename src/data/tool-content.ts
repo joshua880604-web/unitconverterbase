@@ -1,0 +1,513 @@
+export interface ToolContent {
+  primaryKeyword: string;
+  aliases: string[];
+  introduction: string;
+  inputHint: string;
+  steps: string[];
+  quickValues: number[];
+  cases: {
+    title: string;
+    value: number;
+    context: string;
+    explanation: string;
+  }[];
+  extraFaq: { question: string; answer: string }[];
+}
+
+// Each entry owns one directional conversion intent. Questions and numeric examples
+// are published on that tool's existing URL.
+export const toolContent: Record<string, ToolContent> = {
+  "cm-to-inches": {
+    primaryKeyword: "cm to inches",
+    aliases: [
+      "cm to inch",
+      "centimeters to inches",
+      "centimetres to inches",
+      "convert cm to inches",
+      "cm to inches conversion",
+    ],
+    introduction:
+      "Use this calculator to read a metric product dimension in decimal inches. It works for a single length such as a shelf width, a package edge, or a clothing measurement. Convert each dimension separately when a product lists length, width, and height.",
+    inputHint:
+      "Enter a length in centimeters, such as 40. Decimal values are supported.",
+    steps: [
+      "Enter the centimeter measurement in Value to convert.",
+      "Keep Centimeters as the source and Inches as the destination.",
+      "Read the decimal-inch result. Adjust decimal places for your measurement, then copy it if needed.",
+    ],
+    quickValues: [10, 15, 18, 30, 40, 50],
+    cases: [
+      {
+        title: "A 40 cm shelf",
+        value: 40,
+        context:
+          "A shelf is listed as 40 cm wide. Convert that width to compare it with a space measured in inches.",
+        explanation:
+          "Measure the available clearance separately. A rounded product dimension can hide a small but important fit difference.",
+      },
+      {
+        title: "A 15 cm package edge",
+        value: 15,
+        context:
+          "One side of a package measures 15 cm. Convert this side before recording its dimensions in inches.",
+        explanation:
+          "Repeat the conversion for the other sides. A length conversion alone does not calculate package volume.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How many decimal places should I keep?",
+        answer:
+          "Choose precision based on the original measurement and the tolerance you need. A ruler marked in whole centimeters does not become more accurate when the inch result shows six decimal places. Keep extra digits during calculation and round the final result.",
+      },
+    ],
+  },
+  "inches-to-cm": {
+    primaryKeyword: "inches to cm",
+    aliases: [
+      "inch to cm",
+      "inches to centimeters",
+      "inches to centimetres",
+      "convert inches to cm",
+    ],
+    introduction:
+      "Convert an inch measurement into centimeters for product specifications, fabric lengths, or screen diagonals. The calculator accepts decimal inches. Convert mixed fractions to decimals before entering them.",
+    inputHint: "Enter decimal inches. For example, enter 5.5 for 5½ inches.",
+    steps: [
+      "Write the inch measurement as a decimal if it contains a fraction.",
+      "Enter that number with Inches selected as the source and Centimeters as the destination.",
+      "Read the centimeter result and choose the display precision you need.",
+    ],
+    quickValues: [1, 5.5, 12, 24, 36],
+    cases: [
+      {
+        title: "A 5½-inch piece of fabric",
+        value: 5.5,
+        context:
+          "A pattern specifies a length of 5½ inches. Enter 5.5 to express the same length in centimeters.",
+        explanation:
+          "The decimal portion 0.5 represents half an inch. Entering 5.05 would describe a different measurement.",
+      },
+      {
+        title: "A 24-inch screen diagonal",
+        value: 24,
+        context:
+          "A screen is advertised with a 24-inch diagonal. Convert its diagonal to centimeters.",
+        explanation:
+          "Screen width and height also depend on the aspect ratio. Use the manufacturer’s dimensions when checking desk clearance.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "Does converting to centimeters improve measurement accuracy?",
+        answer:
+          "The factor of 2.54 is exact, but the original measurement still has its own uncertainty. A rounded inch dimension remains a rounded measurement after conversion. Match the final precision to the source measurement.",
+      },
+    ],
+  },
+  "mm-to-inches": {
+    primaryKeyword: "mm to inches",
+    aliases: [
+      "mm to inch",
+      "millimeters to inches",
+      "millimetres to inches",
+      "convert mm to inches",
+    ],
+    introduction:
+      "Read small metric dimensions in decimal inches when comparing drawings, sheet thicknesses, or component sizes. Keep enough decimal places to preserve the resolution of the original measurement.",
+    inputHint:
+      "Enter millimeters, such as 6 or 25.4. The result is in decimal inches.",
+    steps: [
+      "Enter the millimeter dimension from your drawing or measurement.",
+      "Select Millimeters to Inches and read the result.",
+      "For small dimensions, choose 6 or more decimal places. Check the specified tolerance before rounding.",
+    ],
+    quickValues: [1, 3, 6, 10, 12, 25.4],
+    cases: [
+      {
+        title: "A 6 mm sheet thickness",
+        value: 6,
+        context:
+          "A sheet is specified as 6 mm thick. Convert the nominal thickness to compare it with an inch-based specification.",
+        explanation:
+          "Nominal thickness and manufacturing tolerance are separate. This calculation converts the stated dimension.",
+      },
+      {
+        title: "A 25.4 mm reference length",
+        value: 25.4,
+        context: "A drawing gives a reference dimension of 25.4 mm.",
+        explanation:
+          "This is exactly one international inch. It is a useful check when switching the unit setting of measurement equipment.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I replace a 6 mm part with a ¼-inch part?",
+        answer:
+          "A ¼-inch dimension is 6.35 mm, so it differs from 6 mm by 0.35 mm. Whether it fits depends on the part specification and allowable tolerance.",
+      },
+    ],
+  },
+  "feet-to-meters": {
+    primaryKeyword: "feet to meters",
+    aliases: ["ft to m", "feet to metres", "convert feet to meters"],
+    introduction:
+      "Convert a distance or dimension expressed in international feet to meters. For a measurement containing feet and inches, first express the entire length as decimal feet.",
+    inputHint: "Use decimal feet. A length of 5 ft 6 in is entered as 5.5.",
+    steps: [
+      "If inches are included, divide them by 12 and add that amount to the feet.",
+      "Enter the resulting decimal-foot value.",
+      "Read the meter result. Use the formula below to check the calculation.",
+    ],
+    quickValues: [1, 3, 5.5, 6, 10],
+    cases: [
+      {
+        title: "A 6 ft clearance",
+        value: 6,
+        context:
+          "A clearance is marked as 6 ft. Convert it to meters for a metric drawing.",
+        explanation:
+          "For a clearance requirement, retain the full result when comparing it with a measured height.",
+      },
+      {
+        title: "A 5 ft 6 in measurement",
+        value: 5.5,
+        context:
+          "Convert 6 inches to 0.5 ft, then add 5 ft to get an input of 5.5.",
+        explanation:
+          "Feet and inches use a base of 12. The notation 5.6 ft does not represent 5 ft 6 in.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I use this for old US survey-foot measurements?",
+        answer:
+          "This calculator uses the international foot. Historical US survey feet equal 1200/3937 meters per foot. Check the definition used by the original survey before converting its coordinates or distances.",
+      },
+    ],
+  },
+  "kg-to-lbs": {
+    primaryKeyword: "kg to lbs",
+    aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs"],
+    introduction:
+      "Express a kilogram mass in avoirdupois pounds for luggage, equipment specifications, or personal weight records. The calculator applies the full pound definition before rounding the displayed result.",
+    inputHint:
+      "Enter kilograms, such as 23 for a bag or 80 for a weight record.",
+    steps: [
+      "Enter the kilogram value with Kilograms selected as the source.",
+      "Keep Pounds as the destination and read the result.",
+      "Adjust decimal places for display. For a stated limit, compare values before rounding.",
+    ],
+    quickValues: [10, 23, 32, 60, 80, 100],
+    cases: [
+      {
+        title: "A 23 kg checked bag",
+        value: 23,
+        context:
+          "A bag has a measured mass of 23 kg. Express that reading in pounds.",
+        explanation:
+          "Airlines set their own limits and weighing procedures. Check the stated limit in its original unit.",
+      },
+      {
+        title: "An 80 kg weight record",
+        value: 80,
+        context:
+          "A weight record is given as 80 kg. Convert it to pounds to compare records written in the other unit.",
+        explanation:
+          "Use the same display precision across records. Converting units does not increase the accuracy of the original scale.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Should I round a luggage weight before comparing a limit?",
+        answer:
+          "Compare the unrounded converted value with the stated limit. For example, 23 kg is about 50.7063 lb, which is above a 50 lb limit even though both values may appear close when rounded. Check the carrier’s published allowance.",
+      },
+    ],
+  },
+  "lbs-to-kg": {
+    primaryKeyword: "lbs to kg",
+    aliases: ["lb to kg", "pounds to kilograms", "convert lbs to kg"],
+    introduction:
+      "Express an avoirdupois pound measurement in kilograms for travel, fitness records, or package specifications. Both lb and lbs refer to the same source unit in this tool.",
+    inputHint:
+      "Enter decimal pounds. A weight of 10 lb 8 oz is entered as 10.5.",
+    steps: [
+      "Convert any additional ounces to pounds by dividing them by 16.",
+      "Enter the total decimal pounds and keep Kilograms as the destination.",
+      "Read the kilogram result, then adjust decimal places or copy it.",
+    ],
+    quickValues: [10.5, 50, 100, 150, 165, 200],
+    cases: [
+      {
+        title: "A 150 lb weight record",
+        value: 150,
+        context:
+          "A record lists a mass of 150 lb. Convert it to kilograms for a metric form.",
+        explanation:
+          "The underlying conversion uses 0.45359237 kg per pound. Round the result to the precision requested by the form.",
+      },
+      {
+        title: "A 10 lb 8 oz parcel",
+        value: 10.5,
+        context:
+          "Divide 8 ounces by 16 to get 0.5 lb, then enter a total of 10.5 lb.",
+        explanation:
+          "Entering 10.8 lb would treat the ounces as tenths of a pound and give a different result.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I enter pound-force in this calculator?",
+        answer:
+          "This tool converts avoirdupois pounds of mass. Pound-force is a force unit. To calculate mass from force, you also need gravitational acceleration and a force-to-mass calculation.",
+      },
+    ],
+  },
+  "grams-to-ounces": {
+    primaryKeyword: "grams to ounces",
+    aliases: ["g to oz", "grams to oz", "convert grams to ounces"],
+    introduction:
+      "Convert a gram mass to avoirdupois ounces for ingredient weights or package measurements. This tool works with mass, so the same factor applies to every material weighed in these units.",
+    inputHint:
+      "Enter a mass in grams, such as 100 or 250. Results use weight ounces.",
+    steps: [
+      "Check that the source measurement is a mass in grams.",
+      "Enter the value and keep Ounces as the destination.",
+      "Read the decimal-ounce result. For a recipe, use the precision supported by your scale.",
+    ],
+    quickValues: [10, 28.349523125, 100, 250, 500],
+    cases: [
+      {
+        title: "A 250 g ingredient weight",
+        value: 250,
+        context:
+          "A recipe specifies 250 g of an ingredient weighed on a scale.",
+        explanation:
+          "This mass conversion works for flour, butter, and other ingredients. Measuring cups or fluid ounces requires volume information.",
+      },
+      {
+        title: "A 100 g package",
+        value: 100,
+        context:
+          "A product has a labeled net mass of 100 g. Express that mass in ounces.",
+        explanation:
+          "Net product mass excludes packaging. Use the total measured parcel mass when preparing shipping information.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How should I round ounces for a kitchen scale?",
+        answer:
+          "Use a display precision that your scale can measure. For example, a scale reading in 0.1 oz increments cannot reproduce a result to 0.001 oz. Keep the full converted value until the final weighing or recipe adjustment.",
+      },
+    ],
+  },
+  "celsius-to-fahrenheit": {
+    primaryKeyword: "celsius to fahrenheit",
+    aliases: ["c to f", "°c to °f", "convert celsius to fahrenheit"],
+    introduction:
+      "Convert an absolute Celsius temperature reading to Fahrenheit for weather, cooking, or measurement records. The scales have different zero points, so the formula includes both multiplication and an offset.",
+    inputHint:
+      "Enter a Celsius reading, such as 20. Negative temperatures are supported.",
+    steps: [
+      "Enter the Celsius temperature reading.",
+      "Keep Celsius as the source and Fahrenheit as the destination.",
+      "Read the Fahrenheit result. Use decimal places to control display rounding.",
+    ],
+    quickValues: [0, 20, 24, 30, 37, 180],
+    cases: [
+      {
+        title: "A 30 °C weather reading",
+        value: 30,
+        context:
+          "A forecast gives an air temperature of 30 °C. Convert the reading to Fahrenheit.",
+        explanation:
+          "Multiply 30 by 1.8, then add 32. Temperature alone does not account for humidity or wind effects.",
+      },
+      {
+        title: "A 180 °C oven setting",
+        value: 180,
+        context: "A recipe gives an oven temperature of 180 °C.",
+        explanation:
+          "The result is 356 °F. Available oven settings, calibration, and fan adjustments are separate from the unit conversion.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I use the same formula for a temperature increase?",
+        answer:
+          "For a temperature change, multiply the Celsius difference by 1.8 without adding 32. An increase of 10 °C is an increase of 18 °F. The calculator on this page converts absolute temperature readings.",
+      },
+    ],
+  },
+  "fahrenheit-to-celsius": {
+    primaryKeyword: "fahrenheit to celsius",
+    aliases: ["f to c", "°f to °c", "convert fahrenheit to celsius"],
+    introduction:
+      "Convert a Fahrenheit temperature reading into Celsius for forecasts, recipes, and recorded measurements. Subtract the Fahrenheit offset before applying the scale factor.",
+    inputHint: "Enter a Fahrenheit reading, such as 80 or 98.6.",
+    steps: [
+      "Enter the Fahrenheit reading in Value to convert.",
+      "Keep Fahrenheit as the source and Celsius as the destination.",
+      "Read the Celsius result. Check that the input is an absolute reading when using this formula.",
+    ],
+    quickValues: [32, 68, 77, 80, 98.6, 212],
+    cases: [
+      {
+        title: "An 80 °F forecast",
+        value: 80,
+        context:
+          "A forecast displays 80 °F. Express the air temperature in Celsius.",
+        explanation:
+          "Subtract 32 to get 48, then multiply by 5/9. Rounding to one or two decimal places is usually sufficient for reading a forecast.",
+      },
+      {
+        title: "A 350 °F oven setting",
+        value: 350,
+        context: "An oven recipe specifies a temperature of 350 °F.",
+        explanation:
+          "The converted reading is approximately 176.666667 °C. Choose an available oven setting according to the recipe and appliance instructions.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "What is the lowest Fahrenheit reading this tool accepts?",
+        answer:
+          "Absolute zero is −459.67 °F, equal to −273.15 °C or 0 K. The calculator accepts that boundary and rejects lower absolute temperature readings.",
+      },
+    ],
+  },
+  "liters-to-us-gallons": {
+    primaryKeyword: "liters to gallons",
+    aliases: [
+      "liters to US gallons",
+      "liters to gallon",
+      "litres to gallons",
+      "l to gal",
+      "convert liters to gallons",
+    ],
+    introduction:
+      "Convert a liquid volume in liters into US liquid gallons for fuel or container capacity. The default result uses the US definition. Select Imperial gallons when your source specification uses that system.",
+    inputHint: "Enter liters. The default destination is US liquid gallons.",
+    steps: [
+      "Enter the volume in liters.",
+      "Confirm that the destination is US liquid gallons. Change it to Imperial gallons only when that is the required system.",
+      "Read the gallon result and adjust decimal places as needed.",
+    ],
+    quickValues: [2, 3, 5, 10, 20, 50],
+    cases: [
+      {
+        title: "A 50 L fuel volume",
+        value: 50,
+        context:
+          "A fuel receipt lists 50 L. Express the purchased volume in US liquid gallons.",
+        explanation:
+          "This converts volume. A comparison of fuel costs also needs the price and, where applicable, a currency conversion.",
+      },
+      {
+        title: "A 10 L container",
+        value: 10,
+        context: "A container has a nominal capacity of 10 L.",
+        explanation:
+          "Confirm whether its usable capacity differs from the nominal label. Always specify US or Imperial when communicating a gallon result.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Why does another calculator give a different gallon result?",
+        answer:
+          "Check which gallon definition is selected. Divide liters by 3.785411784 for US liquid gallons or by 4.54609 for Imperial gallons. A 20 L volume is approximately 5.283441 US gallons or 4.399385 Imperial gallons.",
+      },
+    ],
+  },
+  "us-gallons-to-liters": {
+    primaryKeyword: "gallons to liters",
+    aliases: [
+      "US gallons to liters",
+      "gallon to liter",
+      "gallons to litres",
+      "gal to l",
+      "convert gallons to liters",
+    ],
+    introduction:
+      "Convert a US liquid gallon volume to liters for fuel, aquarium specifications, and storage containers. Check the gallon system on the original label before using the result.",
+    inputHint:
+      "Enter US liquid gallons. Select Imperial gallons if your label uses that definition.",
+    steps: [
+      "Check whether the original measurement uses US liquid or Imperial gallons.",
+      "Enter the gallon value with the matching source unit selected.",
+      "Keep Liters as the destination and read or copy the result.",
+    ],
+    quickValues: [1, 2, 5, 10, 20, 50],
+    cases: [
+      {
+        title: "A 5 US gallon fuel purchase",
+        value: 5,
+        context: "A fuel purchase is measured as 5 US liquid gallons.",
+        explanation:
+          "Multiply by 3.785411784 to express the same liquid volume in liters. Fuel grade does not change this unit factor.",
+      },
+      {
+        title: "A 20 US gallon aquarium label",
+        value: 20,
+        context:
+          "An aquarium is labeled with a nominal capacity of 20 US gallons.",
+        explanation:
+          "Actual water volume may be lower because of the fill level, substrate, and decorations. Use measured water volume when a task depends on the amount of water present.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How many liters are in an Imperial gallon?",
+        answer:
+          "An Imperial gallon equals exactly 4.54609 liters. A US liquid gallon equals exactly 3.785411784 liters. Select the appropriate source unit before converting.",
+      },
+    ],
+  },
+  "cubic-feet-to-cubic-yards": {
+    primaryKeyword: "cubic feet to cubic yards",
+    aliases: [
+      "cubic feet to cubic yard",
+      "ft3 to yd3",
+      "ft³ to yd³",
+      "convert cubic feet to cubic yards",
+    ],
+    introduction:
+      "Convert a volume already measured in cubic feet into cubic yards for soil, mulch, or concrete estimates. If you only have dimensions, calculate length × width × depth in feet first.",
+    inputHint:
+      "Enter a volume in cubic feet. Convert any depth in inches to feet before finding volume.",
+    steps: [
+      "Find the volume in cubic feet. For a rectangular space, multiply length, width, and depth in feet.",
+      "Enter that cubic-foot value and keep Cubic yards as the destination.",
+      "Read the result, then consider any separate waste, compaction, or ordering allowance for your material.",
+    ],
+    quickValues: [9, 27, 30, 54, 81, 100],
+    cases: [
+      {
+        title: "A 10 ft by 6 ft bed, 6 inches deep",
+        value: 30,
+        context:
+          "Convert 6 inches to 0.5 ft. The rectangular volume is 10 × 6 × 0.5 = 30 ft³.",
+        explanation:
+          "Divide 30 by 27 to express the geometric volume in cubic yards. Settling and material loss require separate allowances.",
+      },
+      {
+        title: "Three 3 ft³ bags of material",
+        value: 9,
+        context:
+          "Three bags each contain a labeled volume of 3 ft³, giving a combined labeled volume of 9 ft³.",
+        explanation:
+          "The result compares labeled bag volume with cubic-yard ordering units. Coverage depends on the depth at which the material is spread.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does this tell me how much extra material to order?",
+        answer:
+          "The result is the equivalent geometric volume. Waste, compaction, settling, and supplier order increments are separate considerations. Apply a project-specific allowance after calculating the volume.",
+      },
+    ],
+  },
+};

@@ -1,0 +1,259 @@
+---
+import { categories, getCategory } from "../data/units";
+interface Props {
+  category?: string;
+  from?: string;
+  to?: string;
+  showCategories?: boolean;
+  quickValues?: number[];
+  inputHint?: string;
+  reverseTool?: { href: string; label: string };
+}
+const {
+  category = "length",
+  from,
+  to,
+  showCategories = false,
+  quickValues = [],
+  inputHint,
+  reverseTool,
+} = Astro.props;
+const selected = getCategory(category);
+const fromId = from ?? selected.defaults[0];
+const toId = to ?? selected.defaults[1];
+---
+
+<section
+  class="converter"
+  data-converter
+  data-category={category}
+  aria-label="Unit conversion calculator"
+>
+  <div class="calculator-heading">
+    <span class="eyebrow">
+      {showCategories ? "QUICK CONVERTER" : "CONVERSION CALCULATOR"}
+    </span>
+    <span class="local-label">
+      <span></span> Calculated on your device
+    </span>
+  </div>
+  {showCategories && (
+    <div class="category-tabs" role="group" aria-label="Conversion category">
+      {categories.map((item) => (
+        <button
+          type="button"
+          class:list={{ active: item.id === category }}
+          data-category-tab={item.id}
+          aria-pressed={item.id === category}
+        >
+          {item.name}
+        </button>
+      ))}
+    </div>
+  )}
+  {quickValues.length > 0 && (
+    <div class="quick-values" role="group" aria-label="Common input values">
+      <span>Try a value</span>
+      {quickValues.map((value) => (
+        <button
+          type="button"
+          data-quick-value={value}
+          aria-label={`Convert ${value} ${selected.units.find((unit) => unit.id === fromId)!.symbol}`}
+        >
+          {value}
+        </button>
+      ))}
+    </div>
+  )}
+  <div class="input-grid">
+    <div class="field">
+      <label for="value">Value to convert</label>
+      <input
+        id="value"
+        data-value
+        type="number"
+        step="any"
+        value="1"
+        inputmode="decimal"
+        autocomplete="off"
+        aria-describedby={inputHint ? "value-hint" : undefined}
+      />
+      <label for="from" class="sr-only">
+        From unit
+      </label>
+      <select id="from" data-from>
+        {selected.units.map((unit) => (
+          <option value={unit.id} selected={unit.id === fromId}>
+            {unit.name} ({unit.symbol})
+          </option>
+        ))}
+      </select>
+    </div>
+    <button
+      class="swap"
+      data-swap
+      type="button"
+      aria-label="Swap units"
+      title="Swap units"
+    >
+      ⇄
+    </button>
+    <div class="field">
+      <label for="to">Convert to</label>
+      <div class="target-label">Choose your unit</div>
+      <select id="to" data-to>
+        {selected.units.map((unit) => (
+          <option value={unit.id} selected={unit.id === toId}>
+            {unit.name} ({unit.symbol})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+  {inputHint && (
+    <p id="value-hint" class="input-hint">
+      {inputHint}
+    </p>
+  )}
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">RESULT</span>
+    <div class="result-line">
+      <output data-result></output>
+      <span data-result-unit></span>
+      <button type="button" data-copy class="copy-button">
+        Copy result <span aria-hidden="true">⧉</span>
+      </button>
+    </div>
+    <p data-equation></p>
+  </div>
+  <div class="calculator-footer">
+    <label for="precision">
+      Decimal places{" "}
+      <select id="precision" data-precision>
+        {[0, 2, 4, 6, 8, 10].map((value) => (
+          <option selected={value === 4} value={value}>
+            {value}
+          </option>
+        ))}
+      </select>
+    </label>
+    <span data-status role="status">
+      Results update as you type
+    </span>
+  </div>
+  {reverseTool && (
+    <a class="reverse-link" href={reverseTool.href}>
+      Open {reverseTool.label} converter <span aria-hidden="true">→</span>
+    </a>
+  )}
+  <noscript>
+    <p class="notice">
+      Enable JavaScript for live conversion. The formulas and reference tables
+      below work without it.
+    </p>
+  </noscript>
+</section>
+<script>
+  import { categories, getCategory } from "../data/units";
+  import { convert, formatResult } from "../lib/conversion";
+  document.querySelectorAll<HTMLElement>("[data-converter]").forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>("[data-value]")!;
+    const from = root.querySelector<HTMLSelectElement>("[data-from]")!;
+    const to = root.querySelector<HTMLSelectElement>("[data-to]")!;
+    const precision =
+      root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    const output = root.querySelector<HTMLOutputElement>("[data-result]")!;
+    const symbol = root.querySelector<HTMLElement>("[data-result-unit]")!;
+    const equation = root.querySelector<HTMLElement>("[data-equation]")!;
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    let category = getCategory(root.dataset.category!);
+    let copyText = "";
+    const defaultFrom = from.value;
+    const defaultTo = to.value;
+    const hint = root.querySelector<HTMLElement>("#value-hint");
+    const defaultHint = hint?.textContent ?? "";
+    function update() {
+      status.textContent = "Results update as you type";
+      if (hint)
+        hint.textContent =
+          from.value === defaultFrom && to.value === defaultTo
+            ? defaultHint
+            : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
+      try {
+        if (input.value.trim() === "" || input.validity.badInput)
+          throw new Error("Enter a number to convert.");
+        const value = Number(input.value);
+        const result = convert(value, category.id, from.value, to.value);
+        const formatted = formatResult(result, Number(precision.value));
+        const fromUnit = category.units.find((unit) => unit.id === from.value)!;
+        const toUnit = category.units.find((unit) => unit.id === to.value)!;
+        output.textContent = formatted;
+        symbol.textContent = toUnit.symbol;
+        equation.textContent = `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
+        copyText = `${formatted} ${toUnit.symbol}`;
+        copy.disabled = false;
+        input.removeAttribute("aria-invalid");
+      } catch (error) {
+        output.textContent = "—";
+        symbol.textContent = "";
+        equation.textContent =
+          error instanceof Error ? error.message : "Check your input.";
+        copyText = "";
+        copy.disabled = true;
+        if (input.value) input.setAttribute("aria-invalid", "true");
+      }
+    }
+    root
+      .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          from.value = defaultFrom;
+          to.value = defaultTo;
+          input.value = button.dataset.quickValue!;
+          update();
+        });
+      });
+    [input, from, to, precision].forEach((element) =>
+      element.addEventListener("input", update),
+    );
+    root.querySelector("[data-swap]")!.addEventListener("click", () => {
+      const previousFrom = from.value;
+      from.value = to.value;
+      to.value = previousFrom;
+      update();
+    });
+    root
+      .querySelectorAll<HTMLButtonElement>("[data-category-tab]")
+      .forEach((button) =>
+        button.addEventListener("click", () => {
+          category = categories.find(
+            (item) => item.id === button.dataset.categoryTab,
+          )!;
+          [from, to].forEach((select, index) => {
+            select.replaceChildren(
+              ...category.units.map(
+                (unit) => new Option(`${unit.name} (${unit.symbol})`, unit.id),
+              ),
+            );
+            select.value = category.defaults[index];
+          });
+          root.querySelectorAll("[data-category-tab]").forEach((tab) => {
+            tab.classList.toggle("active", tab === button);
+            tab.setAttribute("aria-pressed", String(tab === button));
+          });
+          update();
+        }),
+      );
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        status.textContent = "Result copied to clipboard";
+      } catch {
+        status.textContent =
+          "Copy unavailable. Select the result to copy it manually.";
+      }
+    });
+    update();
+  });
+</script>

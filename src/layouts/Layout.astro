@@ -1,0 +1,79 @@
+---
+import "../styles/global.css";
+import { categories } from "../data/units";
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Unit Converter Base" />
+    <meta name="theme-color" content="#155ce7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="Unit Converter Base home">
+          <span class="brand-mark" aria-hidden="true">
+            ⇄
+          </span>
+          <span>
+            Unit Converter <strong>Base</strong>
+          </span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="/#categories">All converters</a>
+          <a href="/#popular">Popular tools</a>
+          <a href="/#about" class="desktop-link">
+            About
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div>
+          <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">
+              ⇄
+            </span>
+            <span>
+              Unit Converter <strong>Base</strong>
+            </span>
+          </a>
+          <p>Every Conversion. Made Simple.</p>
+        </div>
+        <nav aria-label="Footer categories">
+          {categories.map((category) => (
+            <a href={`/${category.id}/`}>{category.name}</a>
+          ))}
+        </nav>
+      </div>
+      <div class="container footer-bottom">
+        <span>© {new Date().getUTCFullYear()} Unit Converter Base</span>
+        <span>Built for everyday answers.</span>
+      </div>
+    </footer>
+  </body>
+</html>

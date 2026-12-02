@@ -1,0 +1,89 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Converter from "../../components/Converter.astro";
+import { categories } from "../../data/units";
+import { tools, toolUrl } from "../../data/tools";
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { category: category.id },
+    props: { category },
+  }));
+}
+const { category } = Astro.props;
+const related = tools.filter((tool) => tool.category === category.id);
+const guidance = {
+  length:
+    "Length units describe a single dimension. The international inch equals exactly 25.4 mm, and a foot equals exactly 0.3048 m. Enter decimal feet when combining feet and inches.",
+  weight:
+    "These units convert mass using the international avoirdupois system. A pound equals exactly 0.45359237 kg. Ounces here measure mass, while fluid ounces belong in the volume converter.",
+  volume:
+    "Choose the gallon system carefully. A US liquid gallon equals 3.785411784 L, while an Imperial gallon equals 4.54609 L. Cubic dimensions must use the same length unit before you multiply them.",
+  temperature:
+    "Temperature readings need both a scale factor and an offset. This calculator converts absolute readings and rejects values below absolute zero. Temperature differences use scale factors without offsets.",
+  area: "Area conversions square the corresponding length factor. A square foot equals exactly 0.09290304 m². To measure a rectangular floor, multiply its length by its width in the same unit before converting.",
+  pressure:
+    "Pressure is force per unit area. One bar equals exactly 100,000 Pa, and one standard atmosphere equals 101,325 Pa. Use the same reference basis when comparing gauge and absolute readings.",
+};
+---
+
+<Layout
+  title={`${category.name} Converter — Free Calculator | Unit Converter Base`}
+  description={`Convert ${category.name.toLowerCase()} between ${category.units.map((unit) => unit.name.toLowerCase()).join(", ")}. Instant results with adjustable precision and clear unit definitions.`}
+>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>{category.name}</span>
+    </nav>
+    <header class="page-heading">
+      <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
+      <h1>{category.name} converter</h1>
+      <p>
+        {category.description} Select your units and enter a value to get
+        started.
+      </p>
+    </header>
+    <Converter category={category.id} />
+    <section class="section prose">
+      <h2>Working with {category.name.toLowerCase()} units</h2>
+      <p>{guidance[category.id]}</p>
+      <h3>Available units</h3>
+      <div class="unit-chips">
+        {category.units.map((unit) => (
+          <span>
+            {unit.name} ({unit.symbol})
+          </span>
+        ))}
+      </div>
+      <p>
+        Display precision controls rounding only. Calculations use the full
+        conversion factor before the result is rounded. Very small and very
+        large results use scientific notation.
+      </p>
+    </section>
+    {related.length > 0 && (
+      <section class="section">
+        <h2>Common {category.name.toLowerCase()} conversions</h2>
+        <div class="popular-grid">
+          {related.map((tool) => (
+            <a href={toolUrl(tool)}>
+              {tool.name}
+              <span aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <section class="section">
+      <h2>Explore other categories</h2>
+      <div class="unit-chips">
+        {categories
+          .filter((item) => item.id !== category.id)
+          .map((item) => (
+            <a href={`/${item.id}/`}>{item.name} →</a>
+          ))}
+      </div>
+    </section>
+  </div>
+</Layout>

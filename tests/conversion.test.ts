@@ -1,0 +1,97 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { categories } from "../src/data/units";
+import { tools } from "../src/data/tools";
+import { convert, formatResult } from "../src/lib/conversion";
+
+function close(actual: number, expected: number) {
+  assert.ok(
+    Math.abs(actual - expected) <= Math.max(1, Math.abs(expected)) * 1e-12,
+    `${actual} differs from ${expected}`,
+  );
+}
+const cases: [string, string, string, number, number][] = [
+  ["length", "cm", "inch", 2.54, 1],
+  ["length", "inch", "cm", 1, 2.54],
+  ["length", "mm", "inch", 25.4, 1],
+  ["length", "ft", "m", 6, 1.8288],
+  ["weight", "kg", "lb", 0.45359237, 1],
+  ["weight", "lb", "kg", 150, 68.0388555],
+  ["weight", "g", "oz", 28.349523125, 1],
+  ["temperature", "c", "f", 0, 32],
+  ["temperature", "f", "c", 212, 100],
+  ["volume", "l", "usgal", 3.785411784, 1],
+  ["volume", "usgal", "l", 10, 37.85411784],
+  ["volume", "ft3", "yd3", 27, 1],
+  ["volume", "impgal", "l", 1, 4.54609],
+  ["area", "ft2", "m2", 1, 0.09290304],
+  ["pressure", "psi", "bar", 1, 0.06894757293168361],
+  ["pressure", "atm", "pa", 1, 101325],
+  ["temperature", "c", "f", -40, -40],
+  ["temperature", "k", "c", 0, -273.15],
+  ["temperature", "f", "k", -459.67, 0],
+  ["temperature", "k", "f", 273.15, 32],
+];
+for (const [category, from, to, value, expected] of cases) {
+  test(`${value} ${from} → ${to}`, () =>
+    close(convert(value, category, from, to), expected));
+}
+test("all supported unit pairs round trip, including negative temperatures", () => {
+  for (const category of categories)
+    for (const from of category.units)
+      for (const to of category.units) {
+        const value = category.id === "temperature" ? 20 : 123.456789;
+        close(
+          convert(
+            convert(value, category.id, from.id, to.id),
+            category.id,
+            to.id,
+            from.id,
+          ),
+          value,
+        );
+        close(convert(value, category.id, from.id, from.id), value);
+      }
+});
+test("all twelve dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 12);
+  for (const tool of tools)
+    assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
+});
+test("zero, negative values and small values preserve their meaning", () => {
+  assert.equal(convert(0, "length", "cm", "inch"), 0);
+  close(convert(-10, "length", "cm", "m"), -0.1);
+  close(convert(1e-8, "length", "m", "mm"), 1e-5);
+  assert.notEqual(
+    convert(1, "volume", "usgal", "l"),
+    convert(1, "volume", "impgal", "l"),
+  );
+});
+test("reject invalid values, unit pairs, overflow and impossible temperatures", () => {
+  for (const value of [NaN, Infinity, -Infinity])
+    assert.throws(() => convert(value, "length", "cm", "m"));
+  assert.throws(() => convert(1, "length", "kg", "cm"));
+  assert.throws(() => convert(1, "unknown", "cm", "m"));
+  assert.throws(() => convert(Number.MAX_VALUE, "length", "mi", "mm"));
+  for (const [unit, value] of [
+    ["c", -274],
+    ["f", -460],
+    ["k", -1],
+  ] as const)
+    assert.throws(() => convert(value, "temperature", unit, "c"));
+});
+test("format precision, thousands, scientific notation and negative zero", () => {
+  assert.equal(formatResult(1.234567, 4), "1.2346");
+  assert.equal(formatResult(12345.5, 2), "12,345.5");
+  assert.equal(formatResult(1e-9, 4), "1.0000e-9");
+  assert.equal(formatResult(1e20, 2), "1.00e+20");
+  assert.equal(formatResult(-0, 4), "0");
+  assert.throws(() => formatResult(Infinity));
+  assert.throws(() => formatResult(1, 11));
+});
+
+test("absolute zero converts exactly and values below it are rejected", () => {
+  assert.equal(convert(-459.67, "temperature", "f", "k"), 0);
+  assert.equal(convert(-273.15, "temperature", "c", "k"), 0);
+  assert.throws(() => convert(-1e-12, "temperature", "k", "c"));
+});

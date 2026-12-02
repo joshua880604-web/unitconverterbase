@@ -1,0 +1,285 @@
+import assert from "node:assert/strict";
+import { chromium } from "@playwright/test";
+import { categories } from "../src/data/units";
+import { tools, toolUrl } from "../src/data/tools";
+import { toolContent } from "../src/data/tool-content";
+import { convert, formatResult } from "../src/lib/conversion";
+
+const base = process.env.TEST_BASE_URL ?? "http://localhost:3000";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",
+  headless: true,
+});
+const context = await browser.newContext({
+  permissions: ["clipboard-read", "clipboard-write"],
+});
+const page = await context.newPage();
+const errors: string[] = [];
+page.on("pageerror", (error) => errors.push(error.message));
+const routes = [
+  "/",
+  ...categories.map((category) => `/${category.id}/`),
+  ...tools.map(toolUrl),
+];
+const titles = new Set<string>();
+const descriptions = new Set<string>();
+try {
+  for (const route of routes) {
+    const response = await page.goto(base + route);
+    assert.equal(response?.status(), 200, route);
+    await page.locator("[data-result]").waitFor();
+    assert.equal(await page.locator("h1").count(), 1, route);
+    const title = await page.title();
+    assert.ok(title.length > 15 && !titles.has(title), `Unique title ${route}`);
+    titles.add(title);
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    assert.ok(
+      description && description.length > 60 && !descriptions.has(description),
+      `Unique description ${route}`,
+    );
+    descriptions.add(description!);
+    assert.equal(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+      `https://unitconverterbase.com${route}`,
+    );
+    assert.notEqual(await page.locator("[data-result]").textContent(), "");
+    for (const width of [320, 375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `Overflow ${route} at ${width}`,
+      );
+    }
+    const links = await page
+      .locator('a[href^="/"]')
+      .evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")!.split("#")[0] || "/"),
+      );
+    for (const link of links)
+      assert.ok(routes.includes(link), `Internal link ${link} on ${route}`);
+    if (route.split("/").filter(Boolean).length === 2) {
+      const tool = tools.find((item) => toolUrl(item) === route)!;
+      const content = toolContent[tool.slug];
+      assert.equal(
+        await page.locator("table tbody tr").count(),
+        tool.tableValues.length,
+      );
+      assert.deepEqual(
+        await page.locator("table tbody tr td:first-child").allTextContents(),
+        tool.tableValues.map(String),
+      );
+      const schema = JSON.parse(
+        (await page
+          .locator('script[type="application/ld+json"]')
+          .textContent()) ?? "{}",
+      );
+      const faqs = [...tool.faq, ...content.extraFaq];
+      assert.equal(schema.mainEntity.length, faqs.length);
+      assert.deepEqual(
+        schema.mainEntity.map((item: { name: string }) => item.name),
+        await page.locator("#faq summary").allTextContents(),
+      );
+      assert.equal(
+        await page.locator(".instruction-list li").count(),
+        content.steps.length,
+      );
+      assert.equal(
+        await page.locator(".case-study").count(),
+        content.cases.length,
+      );
+      assert.match(
+        await page.locator("table caption").innerText(),
+        /Common .+ to .+ values/,
+      );
+      for (const anchor of [
+        "instructions",
+        "formula",
+        "examples",
+        "conversion-table",
+        "faq",
+      ]) {
+        assert.equal(await page.locator(`#${anchor}`).count(), 1);
+      }
+      const initialUrl = page.url();
+      const quickValue = content.quickValues[0];
+      await page.locator("[data-quick-value]").first().click();
+      assert.equal(
+        await page.locator("[data-value]").inputValue(),
+        String(quickValue),
+      );
+      assert.equal(
+        await page.locator("[data-result]").textContent(),
+        formatResult(convert(quickValue, tool.category, tool.from, tool.to), 4),
+      );
+      assert.equal(page.url(), initialUrl);
+      const reverse = tools.find(
+        (item) =>
+          item.category === tool.category &&
+          item.from === tool.to &&
+          item.to === tool.from,
+      );
+      assert.equal(
+        await page.locator(".reverse-link").count(),
+        reverse ? 1 : 0,
+      );
+      if (reverse)
+        assert.equal(
+          await page.locator(".reverse-link").getAttribute("href"),
+          toolUrl(reverse),
+        );
+    }
+  }
+  await page.goto(base + "/length/cm-to-inches/");
+  await page.locator("[data-value]").fill("2.54");
+  await page.waitForFunction(
+    () => document.querySelector("[data-result]")?.textContent === "1",
+  );
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "1 in",
+  );
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "inch");
+  assert.equal(await page.locator("[data-to]").inputValue(), "cm");
+  assert.equal(await page.locator("[data-result]").textContent(), "6.4516");
+  await page.locator("[data-precision]").selectOption("2");
+  assert.equal(await page.locator("[data-result]").textContent(), "6.45");
+  await page.locator("[data-value]").fill("");
+  assert.equal(await page.locator("[data-result]").textContent(), "—");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator('[data-quick-value="40"]').click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "cm");
+  assert.equal(await page.locator("[data-to]").inputValue(), "inch");
+  assert.equal(await page.locator("[data-result]").textContent(), "15.75");
+  assert.match(
+    (await page.locator("#value-hint").textContent()) ?? "",
+    /centimeters/,
+  );
+  await page.goto(base + "/weight/kg-to-lbs/");
+  await page.locator('[data-quick-value="60"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "132.2774");
+  await page.goto(base + "/temperature/celsius-to-fahrenheit/");
+  await page.locator("[data-value]").fill("-40");
+  assert.equal(await page.locator("[data-result]").textContent(), "-40");
+  await page.locator("[data-from]").selectOption("f");
+  await page.locator("[data-to]").selectOption("k");
+  await page.locator("[data-value]").fill("-459.67");
+  assert.equal(await page.locator("[data-result]").textContent(), "0");
+  await page.locator("[data-from]").selectOption("c");
+  await page.locator("[data-value]").fill("-274");
+  assert.match(
+    (await page.locator("[data-equation]").textContent()) ?? "",
+    /absolute zero/,
+  );
+  await page.goto(base + "/volume/liters-to-us-gallons/");
+  await page.locator("[data-value]").fill("4.54609");
+  await page.locator("[data-to]").selectOption("impgal");
+  assert.equal(await page.locator("[data-result]").textContent(), "1");
+  await page.goto(base);
+  for (const category of categories) {
+    await page.locator(`[data-category-tab="${category.id}"]`).click();
+    assert.equal(
+      await page.locator("[data-from]").inputValue(),
+      category.defaults[0],
+    );
+  }
+  await page.locator("#tool-search").fill("kg to lbs");
+  assert.ok((await page.locator("#search-results li").count()) >= 1);
+  assert.equal(
+    await page.locator("#search-results li a").first().getAttribute("href"),
+    "/weight/kg-to-lbs/",
+  );
+  await page.locator("#tool-search").press("Enter");
+  await page.waitForURL("**/weight/kg-to-lbs/");
+  for (const [query, destination] of [
+    ["60 kg to lbs", "/weight/kg-to-lbs/"],
+    ["how to convert lbs to kg", "/weight/lbs-to-kg/"],
+    ["lb to kg", "/weight/lbs-to-kg/"],
+    ["how to convert inches to cm", "/length/inches-to-cm/"],
+    ["gallons to liters", "/volume/us-gallons-to-liters/"],
+    ["milligrams", "/weight/"],
+  ]) {
+    await page.goto(base);
+    await page.locator("#tool-search").fill(query);
+    assert.equal(
+      await page.locator("#search-results li a").first().getAttribute("href"),
+      destination,
+      query,
+    );
+  }
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const staticPage = await noJs.newPage();
+  for (const tool of tools) {
+    await staticPage.goto(base + toolUrl(tool));
+    assert.equal(await staticPage.locator("#examples .case-study").count(), 2);
+    assert.ok(
+      (await staticPage.locator("#formula .formula").textContent())?.trim(),
+    );
+    assert.equal(
+      await staticPage.locator("noscript .notice").isVisible(),
+      true,
+    );
+  }
+  await noJs.close();
+  await page.goto(base + "/weight/kg-to-lbs/?value=60");
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute("href"),
+    "https://unitconverterbase.com/weight/kg-to-lbs/",
+  );
+  await page.goto(base);
+  await page.locator("#tool-search").fill("zzzzzzz");
+  assert.match(
+    (await page.locator("#search-results p").textContent()) ?? "",
+    /No matching/,
+  );
+  await page.locator("#tool-search").fill("");
+  assert.equal(await page.locator("#search-results").isHidden(), true);
+  const sitemap = await context.request.get(`${base}/sitemap.xml`);
+  assert.equal(sitemap.status(), 200);
+  const map = await context.request.get(`${base}/sitemap-0.xml`);
+  const xml = await map.text();
+  for (const route of routes)
+    assert.ok(
+      xml.includes(`https://unitconverterbase.com${route}`),
+      `Sitemap ${route}`,
+    );
+  const robots = await context.request.get(`${base}/robots.txt`);
+  assert.match(
+    await robots.text(),
+    /Sitemap: https:\/\/unitconverterbase.com\/sitemap.xml/,
+  );
+  const missing = await context.request.get(`${base}/nonexistent/`);
+  assert.equal(missing.status(), 404);
+  await page.locator("#tool-search").blur();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/length/cm-to-inches/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-tool-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-tool-desktop.png",
+    fullPage: true,
+  });
+  assert.deepEqual(errors, []);
+  console.log(
+    `PASS: ${routes.length} pages, 4 viewport widths, SEO, links, sitemap, search, calculator, clipboard, error states, and 404.`,
+  );
+} finally {
+  await browser.close();
+}

@@ -1,2 +1,70 @@
-# unitconverterbase
-unitconverterbase
+# Unit Converter Base
+
+Every Conversion. Made Simple.
+
+English-language unit converters built with Astro, TypeScript, and Tailwind CSS. All pages are statically generated. The conversion engine and search run in the browser without a backend.
+
+## Development
+
+Use Node.js 22.12+ (Node 24 LTS recommended) and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+The development server listens on port 3000. On a local machine, open `http://localhost:3000`. In Codex Cloud, expose port 3000 through HTTP Previews to obtain an authenticated preview URL.
+
+If a restricted environment cannot write npm's default cache, use `npm ci --cache /tmp/unitconverterbase-npm-cache`.
+
+## Validation
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+With the preview running in another terminal, run:
+
+```sh
+npm run test:site
+```
+
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 19 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+
+## Structure
+
+- `src/data/units.ts` defines six categories and standard unit factors and offsets.
+- `src/data/tools.ts` contains the twelve dedicated conversions, formulas, reference values, and FAQs.
+- `src/data/tool-content.ts` supplies intent-specific instructions, quick values, practical cases, and additional FAQs.
+- `src/data/search-intents.ts` assigns homepage, category, and tool keywords to their canonical URLs. Search uses the same assignments.
+- `src/lib/conversion.ts` handles conversion, validation, and display rounding.
+- `src/components/` contains reusable calculator and search interfaces.
+- `src/pages/` generates the homepage, category pages, dedicated tool pages, sitemap, and 404.
+- `src/layouts/` and `src/styles/` contain shared SEO metadata, navigation, and responsive styles.
+- `tests/` contains calculation and browser validation.
+
+Add units to their category and add a tool entry to publish a dedicated conversion route. Content should address the specific measurement and include useful examples. Each dedicated page receives its own title, description, canonical, formula, reference table, FAQ, and related links.
+
+The engine uses IEEE 754 double precision with full conversion factors before display rounding. Decimal-place controls affect display only. Very small and large values use scientific notation. Temperature inputs are absolute readings and cannot be below absolute zero. Gallons are explicitly US liquid or Imperial. Weight ounces use the avoirdupois definition.
+
+## Cloudflare Pages
+
+The project produces a static `dist/` directory and needs no runtime adapter or API credentials. When deployment is approved, Cloudflare Pages can use build command `npm run build`, output directory `dist`, and Node 24. The canonical site is configured as `https://unitconverterbase.com`.
+
+Production deployment, DNS configuration, and AdSense integration are pending separate approval.
+
+## Keyword ownership and tool content
+
+Each directional conversion has one canonical URL. Its synonyms, numerical queries, formula explanations, tutorials, and FAQs belong to that page. Category pages own broader unit-selection queries. Numerical shortcuts change calculator state locally and retain the page URL. A shortcut restores the tool’s original unit pair so its value always has the labeled meaning. Existing reverse-direction pages are linked explicitly.
+
+Run `npm test` to check exact normalized keyword ownership alongside the calculation tests. These checks detect duplicate explicit assignments. Search intent overlap and organic performance also require editorial review and, after launch, Search Console data.
+
+Export the current keyword-to-URL map for review with:
+
+```sh
+npm run --silent keywords > /tmp/unitconverterbase-keyword-map.csv
+```
+
+When editing a tool, update its own `tool-content.ts` entry, reference values, and FAQs together. Keep formulas and examples on the assigned tool URL. Add a separate tool when the task needs different inputs or produces a different kind of result. Case-study results are generated with the shared conversion engine to keep displayed numbers consistent.

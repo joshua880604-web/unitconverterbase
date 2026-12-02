@@ -1,0 +1,55 @@
+import { categories } from "./units";
+import { tools, toolUrl } from "./tools";
+import { toolContent } from "./tool-content";
+
+export interface PageIntent {
+  url: string;
+  label: string;
+  kind: "home" | "category" | "tool";
+  primaryKeyword: string;
+  supportingKeywords: string[];
+}
+
+export const pageIntents: PageIntent[] = [
+  {
+    url: "/",
+    label: "Unit Converter Base",
+    kind: "home",
+    primaryKeyword: "unit converter",
+    supportingKeywords: [
+      "unit conversion calculator",
+      "unit conversion",
+      "online unit converter",
+    ],
+  },
+  ...categories.map((category) => ({
+    url: `/${category.id}/`,
+    label: `${category.name} converter`,
+    kind: "category" as const,
+    primaryKeyword: `${category.name.toLowerCase()} converter`,
+    supportingKeywords: [
+      `${category.name.toLowerCase()} conversion calculator`,
+      ...category.units.flatMap((unit) => [
+        unit.name.toLowerCase(),
+        unit.symbol.toLowerCase(),
+      ]),
+    ],
+  })),
+  ...tools.map((tool) => {
+    const content = toolContent[tool.slug];
+    const values = [...new Set([...tool.tableValues, ...content.quickValues])];
+    return {
+      url: toolUrl(tool),
+      label: tool.seoName ?? tool.name,
+      kind: "tool" as const,
+      primaryKeyword: content.primaryKeyword,
+      supportingKeywords: [
+        ...content.aliases,
+        `how to convert ${content.primaryKeyword}`,
+        ...tool.faq.map((faq) => faq.question),
+        ...content.extraFaq.map((faq) => faq.question),
+        ...values.map((value) => `${value} ${content.primaryKeyword}`),
+      ],
+    };
+  }),
+];
