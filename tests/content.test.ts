@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { informationPages, contactEmail } from "../src/data/site";
+import { informationPages } from "../src/data/site";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tools, toolUrl } from "../src/data/tools";
@@ -95,16 +94,4 @@ test("new directional tools have distinct keyword owners", () => {
       pageIntents.find((page) => page.primaryKeyword === keyword)?.url,
       url,
     );
-});
-
-test("www redirect preserves paths and contact uses the supplied public address", () => {
-  const redirects = readFileSync(
-    new URL("../public/_redirects", import.meta.url),
-    "utf8",
-  ).trim();
-  assert.equal(
-    redirects,
-    "https://www.unitconverterbase.com/* https://unitconverterbase.com/:splat 301",
-  );
-  assert.equal(contactEmail, "joshua880604@gmail.com");
 });

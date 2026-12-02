@@ -69,8 +69,8 @@ npm run --silent keywords > /tmp/unitconverterbase-keyword-map.csv
 
 When editing a tool, update its own `tool-content.ts` entry, reference values, and FAQs together. Keep formulas and examples on the assigned tool URL. Add a separate tool when the task needs different inputs or produces a different kind of result. Case-study results are generated with the shared conversion engine to keep displayed numbers consistent.
 
-## Site information and domain routing
+## Site information and canonical host
 
 Public contact details and the About, Contact, and Privacy page metadata live in `src/data/site.ts`. Keep privacy statements aligned with the implemented hosting, email, analytics, and advertising behavior whenever those services change.
 
-Cloudflare Pages reads `public/_redirects` from the built output. The www host redirects to the canonical HTTPS apex domain with the path retained. Cloudflare preserves the original query string for this rule. Astro’s local preview does not execute Cloudflare edge redirect rules, so verify the host redirect on Cloudflare after approving and deploying the change.
+Canonical URLs use `https://unitconverterbase.com`. Configure a Cloudflare zone-level redirect rule for the www hostname to the HTTPS apex hostname, preserving the request path and query string. Pages `_redirects` supports path matching. Hostname conditions belong in Cloudflare Redirect Rules or Bulk Redirects. Verify both a root request and a tool-page request after applying that rule.
