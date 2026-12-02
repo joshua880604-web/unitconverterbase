@@ -214,6 +214,12 @@ try {
     ["kpa to psi", "/pressure/kpa-to-psi/"],
     ["psi to kpa", "/pressure/psi-to-kpa/"],
     ["km to miles", "/length/km-to-miles/"],
+    ["miles to km", "/length/miles-to-km/"],
+    ["cubic yards to cubic feet", "/volume/cubic-yards-to-cubic-feet/"],
+    [
+      "Why are there 27 cubic feet in a cubic yard?",
+      "/volume/cubic-yards-to-cubic-feet/",
+    ],
     ["bar to psi", "/pressure/bar-to-psi/"],
     ["ounces to grams", "/weight/ounces-to-grams/"],
     ["How many grams are in an ounce?", "/weight/ounces-to-grams/"],
@@ -233,6 +239,8 @@ try {
   }
   for (const [route, input, expected] of [
     ["/length/km-to-miles/", "5", "3.1069"],
+    ["/length/miles-to-km/", "3", "4.828"],
+    ["/volume/cubic-yards-to-cubic-feet/", "0.5", "13.5"],
     ["/pressure/bar-to-psi/", "2.5", "36.2594"],
     ["/weight/ounces-to-grams/", "8", "226.7962"],
     ["/length/inches-to-mm/", "0.125", "3.175"],
@@ -245,6 +253,12 @@ try {
       route,
     );
   }
+  await page.goto(base + "/length/km-to-miles/");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/length/miles-to-km/");
+  await page.goto(base + "/volume/cubic-feet-to-cubic-yards/");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/volume/cubic-yards-to-cubic-feet/");
   await page.goto(base + "/weight/grams-to-ounces/");
   await page.locator(".reverse-link").click();
   await page.waitForURL("**/weight/ounces-to-grams/");
@@ -436,6 +450,17 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "/tmp/unitconverterbase-area-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/length/miles-to-km/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-miles-km-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(base + "/volume/cubic-yards-to-cubic-feet/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-cubic-yards-mobile.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

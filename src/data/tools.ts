@@ -303,9 +303,9 @@ export const tools: Tool[] = [
     note: "Measure length, width, and depth in feet before multiplying them. Divide a depth in inches by 12 first. Material settling and waste allowances require separate estimates.",
     faq: [
       {
-        question: "Why are there 27 cubic feet in a cubic yard?",
+        question: "Should I round the cubic-foot value before dividing by 27?",
         answer:
-          "A yard is 3 feet. A cube one yard on each side has a volume of 3 × 3 × 3 = 27 cubic feet.",
+          "Keep the available measurement precision while calculating the total cubic feet and dividing by 27. Round the final cubic-yard result according to the precision needed for your record or order.",
       },
       {
         question: "Can I convert square feet directly to cubic yards?",
@@ -621,6 +621,56 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "length",
+    slug: "miles-to-km",
+    name: "miles to km",
+    from: "mi",
+    to: "km",
+    tableValues: [1, 3, 5, 10, 26.2, 50, 100],
+    description:
+      "Convert miles to kilometers for road trips, walking routes, and distance records. Uses the exact international mile definition with worked examples and a reference table.",
+    formula: "kilometers = miles × 1.609344",
+    example: "A distance of 10 miles equals 10 × 1.609344 = 16.09344 km.",
+    note: "The Miles option uses the international statute mile, exactly 1.609344 km. A nautical mile is exactly 1.852 km and needs its own factor.",
+    faq: [
+      {
+        question: "How many kilometers are in one mile?",
+        answer:
+          "One international statute mile equals exactly 1.609344 kilometers. Multiply the mile value by 1.609344 to express the same distance in kilometers.",
+      },
+      {
+        question: "Is 26.2 miles exactly the official marathon distance?",
+        answer:
+          "26.2 miles equals 42.1648128 km. The official marathon distance is 42.195 km, approximately 26.218757 miles. The familiar 26.2-mile description is rounded.",
+      },
+    ],
+  },
+  {
+    category: "volume",
+    slug: "cubic-yards-to-cubic-feet",
+    name: "cubic yards to cubic feet",
+    from: "yd3",
+    to: "ft3",
+    tableValues: [0.25, 0.5, 1, 1.5, 2, 3, 5, 10],
+    description:
+      "Convert cubic yards to cubic feet for soil, mulch, concrete, and bag-volume comparisons. Includes the exact factor of 27, practical examples, and a common reference table.",
+    formula: "cubic feet = cubic yards × 27",
+    example: "A volume of 2 yd³ equals 2 × 27 = 54 ft³.",
+    note: "A cubic yard is the volume of a cube with sides of one yard. Since a yard is three feet, the volume factor is 3 × 3 × 3 = 27. The conversion applies to the stated volume of any material.",
+    faq: [
+      {
+        question: "Why are there 27 cubic feet in a cubic yard?",
+        answer:
+          "A yard is 3 feet. A cube one yard on each side has a volume of 3 × 3 × 3 = 27 cubic feet.",
+      },
+      {
+        question: "How many cubic feet are in half a cubic yard?",
+        answer:
+          "Half a cubic yard is 0.5 yd³. Multiplying 0.5 by 27 gives exactly 13.5 ft³.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -639,6 +689,7 @@ const popularSlugs = [
   "inches-to-mm",
   "feet-to-meters",
   "liters-to-us-gallons",
+  "miles-to-km",
   "us-gallons-to-liters",
   "bar-to-psi",
   "ounces-to-grams",
@@ -650,6 +701,7 @@ const popularSlugs = [
   "square-feet-to-square-meters",
   "psi-to-bar",
   "psi-to-kpa",
+  "cubic-yards-to-cubic-feet",
 ];
 export const popularTools = popularSlugs.map((slug) =>
   tools.find((tool) => tool.slug === slug)!,

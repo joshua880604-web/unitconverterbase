@@ -90,6 +90,8 @@ test("new directional tools have distinct keyword owners", () => {
     ["kpa to psi", "/pressure/kpa-to-psi/"],
     ["psi to kpa", "/pressure/psi-to-kpa/"],
     ["km to miles", "/length/km-to-miles/"],
+    ["miles to km", "/length/miles-to-km/"],
+    ["cubic yards to cubic feet", "/volume/cubic-yards-to-cubic-feet/"],
     ["bar to psi", "/pressure/bar-to-psi/"],
     ["ounces to grams", "/weight/ounces-to-grams/"],
     ["inches to mm", "/length/inches-to-mm/"],
@@ -112,5 +114,16 @@ test("ounce-definition question belongs to the ounces-to-grams page", () => {
   assert.deepEqual(
     owners.map((page) => page.url),
     ["/weight/ounces-to-grams/"],
+  );
+});
+
+test("cubic-yard definition question has a single reverse-direction owner", () => {
+  const question = "Why are there 27 cubic feet in a cubic yard?";
+  const owners = pageIntents.filter((page) =>
+    page.supportingKeywords.includes(question),
+  );
+  assert.deepEqual(
+    owners.map((page) => page.url),
+    ["/volume/cubic-yards-to-cubic-feet/"],
   );
 });

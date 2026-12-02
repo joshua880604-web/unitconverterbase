@@ -1034,4 +1034,93 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "miles-to-km": {
+    primaryKeyword: "miles to km",
+    aliases: [
+      "mile to km",
+      "miles to kilometers",
+      "miles to kilometres",
+      "mi to km",
+      "convert miles to km",
+    ],
+    introduction:
+      "Express a road, walking, or recorded distance in kilometers when the source is measured in international miles. Use the stated route distance as the input and retain its original precision when reporting the converted value.",
+    inputHint:
+      "Enter statute miles, such as 3 or 50. Decimal mile values are supported.",
+    steps: [
+      "Check that the source distance uses international statute miles.",
+      "Enter the mile value and keep Kilometers as the destination.",
+      "Read the kilometer result, then choose display precision suitable for the source distance.",
+    ],
+    quickValues: [1, 3, 5, 10, 26.2, 100],
+    cases: [
+      {
+        title: "A 3-mile walking route",
+        value: 3,
+        context:
+          "A measured walking route is 3 miles long. Express the distance in kilometers for a metric distance record.",
+        explanation:
+          "The equivalent distance is exactly 4.828032 km. A rounded route label still carries the measurement precision of its source.",
+      },
+      {
+        title: "A 50-mile itinerary",
+        value: 50,
+        context:
+          "A travel itinerary lists a road distance of 50 miles. Convert that value to kilometers.",
+        explanation:
+          "The equivalent distance is exactly 80.4672 km. Calculating travel time also requires information about speed and the route conditions.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I enter nautical miles in this tool?",
+        answer:
+          "The Miles option represents statute miles. For a nautical-mile source, multiply the value by 1.852 to obtain kilometers. Confirm the unit when reading marine or aviation distances.",
+      },
+    ],
+  },
+  "cubic-yards-to-cubic-feet": {
+    primaryKeyword: "cubic yards to cubic feet",
+    aliases: [
+      "cubic yard to cubic feet",
+      "cubic yards to cubic foot",
+      "yd3 to ft3",
+      "yd³ to ft³",
+      "convert cubic yards to cubic feet",
+    ],
+    introduction:
+      "Express a bulk volume in cubic feet when the original order or record uses cubic yards. This helps compare a bulk volume with labeled bag sizes or measurements recorded in cubic feet.",
+    inputHint: "Enter a volume in cubic yards, such as 0.5 or 2.",
+    steps: [
+      "Obtain the volume in cubic yards. Write a fractional value such as half a yard as 0.5 cubic yard.",
+      "Enter the value with Cubic yards as the source and Cubic feet as the destination.",
+      "Read the cubic-foot result. Perform any bag-count, coverage, or material-allowance calculation separately.",
+    ],
+    quickValues: [0.25, 0.5, 1, 2, 3, 5],
+    cases: [
+      {
+        title: "Comparing one cubic yard with 3 ft³ bags",
+        value: 1,
+        context:
+          "A bulk volume is listed as 1 yd³. Convert it to cubic feet before comparing it with bags labeled 3 ft³.",
+        explanation:
+          "One cubic yard is 27 ft³. Dividing 27 by a labeled bag volume of 3 ft³ gives nine bags for the same nominal volume.",
+      },
+      {
+        title: "A 2 yd³ volume record",
+        value: 2,
+        context:
+          "A material order lists a volume of 2 yd³. Express that volume in cubic feet for a placement calculation.",
+        explanation:
+          "The volume is 54 ft³. At a uniform depth of 0.5 ft, that geometric volume covers 54 ÷ 0.5 = 108 ft² before separate material allowances.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I turn this cubic-foot result into a material weight?",
+        answer:
+          "Volume-to-weight calculations also require the material’s bulk density and a defined weight unit. Moisture and compaction can affect bulk density. Use suitable material data after converting the volume.",
+      },
+    ],
+  },
 };
