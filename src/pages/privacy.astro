@@ -1,0 +1,75 @@
+---
+import InformationLayout from "../layouts/InformationLayout.astro";
+import { contactEmail } from "../data/site";
+---
+
+<InformationLayout page="privacy">
+  <p>Effective December 2, 2026.</p>
+  <section class="section">
+    <h2>Calculator inputs</h2>
+    <p>
+      Ordinary unit conversions run in your browser. The numbers you enter and
+      the selected units stay in the calculator’s page memory while you use it.
+      The application does not transmit those inputs to a calculation service or
+      save a conversion history.
+    </p>
+    <p>
+      Choosing Copy result asks your browser to write the displayed result to
+      your device’s clipboard. Your browser controls clipboard access.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Hosting and requests</h2>
+    <p>
+      Cloudflare Pages hosts this website. Loading a page or static file sends a
+      request to Cloudflare. Network and request information can include your IP
+      address, requested URL, browser information, and request time. Cloudflare
+      may process this information to deliver and secure its services.
+    </p>
+    <p>
+      Cloudflare describes its handling of service information in its{" "}
+      <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Cookies, storage, and analytics</h2>
+    <p>
+      The current application uses page memory for calculator settings and
+      search text. Its code does not use cookies or local storage to retain your
+      calculation inputs. Cloudflare may use cookies or related mechanisms for
+      security depending on its service configuration.
+    </p>
+    <p>
+      The current site code includes no advertising scripts or third-party
+      analytics scripts. This policy will be updated if the site introduces
+      additional data collection.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Email correspondence</h2>
+    <p>
+      If you email Unit Converter Base, the information you choose to send can
+      include your email address, name, message, and attachments. That
+      correspondence is used to understand and respond to your request. Email is
+      handled through the Gmail mailbox listed on the contact page.
+    </p>
+    <p>
+      Google explains its service data handling in its{" "}
+      <a href="https://policies.google.com/privacy">privacy policy</a>. You can
+      ask about or request deletion of correspondence you have sent by
+      contacting <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Links and policy updates</h2>
+    <p>
+      External reference links take you to sites with their own privacy
+      practices. Review the destination site’s policy when using those services.
+    </p>
+    <p>
+      The effective date above identifies this version of the policy. Questions
+      about changes or data handling can be sent through the{" "}
+      <a href="/contact/">contact page</a>.
+    </p>
+  </section>
+</InformationLayout>

@@ -1,0 +1,50 @@
+---
+import InformationLayout from "../layouts/InformationLayout.astro";
+import { contactEmail } from "../data/site";
+---
+
+<InformationLayout page="contact">
+  <section>
+    <h2>Get in touch</h2>
+    <p>
+      Send calculation reports, content corrections, tool suggestions, and
+      privacy questions by email.
+    </p>
+    <a class="contact-email" href={`mailto:${contactEmail}`}>
+      {contactEmail}
+    </a>
+  </section>
+  <section class="section">
+    <h2>Reporting a calculation issue</h2>
+    <p>
+      Include the tool-page address, the value you entered, both selected units,
+      and the result you received. If you expected a different value, include
+      your formula or reference so the calculation can be checked.
+    </p>
+    <p>
+      For a display issue, mention your device and browser. A screenshot of the
+      calculator can help show the problem.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Suggesting a tool</h2>
+    <p>
+      Describe the measurement you need to convert, the units involved, and how
+      you plan to use the result. An example input and expected output help
+      define the task.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Privacy questions</h2>
+    <p>
+      You can use the same email address for questions about site data handling
+      or correspondence you have sent. Please keep messages limited to the
+      information needed to explain your request.
+    </p>
+    <p>
+      Details about calculator inputs, hosting requests, and email
+      correspondence are available in the <a href="/privacy/">privacy policy</a>
+      .
+    </p>
+  </section>
+</InformationLayout>

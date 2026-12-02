@@ -31,12 +31,12 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 19 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 26 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
 - `src/data/units.ts` defines six categories and standard unit factors and offsets.
-- `src/data/tools.ts` contains the twelve dedicated conversions, formulas, reference values, and FAQs.
+- `src/data/tools.ts` contains the sixteen dedicated conversions, formulas, reference values, and FAQs.
 - `src/data/tool-content.ts` supplies intent-specific instructions, quick values, practical cases, and additional FAQs.
 - `src/data/search-intents.ts` assigns homepage, category, and tool keywords to their canonical URLs. Search uses the same assignments.
 - `src/lib/conversion.ts` handles conversion, validation, and display rounding.
@@ -68,3 +68,9 @@ npm run --silent keywords > /tmp/unitconverterbase-keyword-map.csv
 ```
 
 When editing a tool, update its own `tool-content.ts` entry, reference values, and FAQs together. Keep formulas and examples on the assigned tool URL. Add a separate tool when the task needs different inputs or produces a different kind of result. Case-study results are generated with the shared conversion engine to keep displayed numbers consistent.
+
+## Site information and domain routing
+
+Public contact details and the About, Contact, and Privacy page metadata live in `src/data/site.ts`. Keep privacy statements aligned with the implemented hosting, email, analytics, and advertising behavior whenever those services change.
+
+Cloudflare Pages reads `public/_redirects` from the built output. The www host redirects to the canonical HTTPS apex domain with the path retained. Cloudflare preserves the original query string for this rule. Astro’s local preview does not execute Cloudflare edge redirect rules, so verify the host redirect on Cloudflare after approving and deploying the change.

@@ -1,3 +1,4 @@
+import { informationPages } from "./site";
 import { categories } from "./units";
 import { tools, toolUrl } from "./tools";
 import { toolContent } from "./tool-content";
@@ -5,7 +6,7 @@ import { toolContent } from "./tool-content";
 export interface PageIntent {
   url: string;
   label: string;
-  kind: "home" | "category" | "tool";
+  kind: "home" | "category" | "tool" | "information";
   primaryKeyword: string;
   supportingKeywords: string[];
 }
@@ -22,6 +23,13 @@ export const pageIntents: PageIntent[] = [
       "online unit converter",
     ],
   },
+  ...informationPages.map((page) => ({
+    url: `/${page.slug}/`,
+    label: page.title,
+    kind: "information" as const,
+    primaryKeyword: page.primaryKeyword,
+    supportingKeywords: [],
+  })),
   ...categories.map((category) => ({
     url: `/${category.id}/`,
     label: `${category.name} converter`,

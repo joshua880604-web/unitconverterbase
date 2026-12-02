@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { categories } from "../data/units";
+import { informationPages } from "../data/site";
 interface Props {
   title: string;
   description: string;
@@ -42,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <nav aria-label="Main navigation">
           <a href="/#categories">All converters</a>
           <a href="/#popular">Popular tools</a>
-          <a href="/#about" class="desktop-link">
+          <a href="/about/" class="desktop-link">
             About
           </a>
         </nav>
@@ -72,7 +73,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </div>
       <div class="container footer-bottom">
         <span>© {new Date().getUTCFullYear()} Unit Converter Base</span>
-        <span>Built for everyday answers.</span>
+        <nav class="footer-information" aria-label="Site information">
+          {informationPages.map((page) => (
+            <a href={`/${page.slug}/`}>{page.label}</a>
+          ))}
+        </nav>
       </div>
     </footer>
   </body>

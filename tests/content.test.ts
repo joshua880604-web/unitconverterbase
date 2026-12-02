@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { informationPages, contactEmail } from "../src/data/site";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tools, toolUrl } from "../src/data/tools";
@@ -9,6 +11,7 @@ import { convert } from "../src/lib/conversion";
 test("every published content URL has exactly one keyword assignment", () => {
   const expected = [
     "/",
+    ...informationPages.map((page) => `/${page.slug}/`),
     ...categories.map((category) => `/${category.id}/`),
     ...tools.map(toolUrl),
   ];
@@ -79,4 +82,29 @@ test("directional aliases and numerical long tails have the intended owner", () 
   assert.equal(owner("inches to cm"), "/length/inches-to-cm/");
   assert.equal(owner("gallons to liters"), "/volume/us-gallons-to-liters/");
   assert.equal(owner("liters to gallons"), "/volume/liters-to-us-gallons/");
+});
+
+test("new directional tools have distinct keyword owners", () => {
+  for (const [keyword, url] of [
+    ["meters to feet", "/length/meters-to-feet/"],
+    ["psi to bar", "/pressure/psi-to-bar/"],
+    ["kpa to psi", "/pressure/kpa-to-psi/"],
+    ["psi to kpa", "/pressure/psi-to-kpa/"],
+  ])
+    assert.equal(
+      pageIntents.find((page) => page.primaryKeyword === keyword)?.url,
+      url,
+    );
+});
+
+test("www redirect preserves paths and contact uses the supplied public address", () => {
+  const redirects = readFileSync(
+    new URL("../public/_redirects", import.meta.url),
+    "utf8",
+  ).trim();
+  assert.equal(
+    redirects,
+    "https://www.unitconverterbase.com/* https://unitconverterbase.com/:splat 301",
+  );
+  assert.equal(contactEmail, "joshua880604@gmail.com");
 });

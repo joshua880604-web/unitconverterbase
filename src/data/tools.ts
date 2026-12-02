@@ -314,6 +314,110 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "length",
+    slug: "meters-to-feet",
+    name: "meters to feet",
+    from: "m",
+    to: "ft",
+    tableValues: [1, 1.5, 1.8, 2, 3, 5, 10],
+    description:
+      "Convert meters to decimal feet using the exact international foot definition. Includes height and room examples, a reference table, and feet-and-inches guidance.",
+    formula: "feet = meters ÷ 0.3048",
+    example: "A 2 m length equals 2 ÷ 0.3048 = approximately 6.561680 ft.",
+    note: "The result uses decimal feet. The digits after the decimal represent a fraction of a foot. Multiply that fraction by 12 to express it as inches.",
+    faq: [
+      {
+        question: "How many feet are in one meter?",
+        answer:
+          "One meter equals approximately 3.280839895 feet. The international foot is exactly 0.3048 meters, so dividing by 0.3048 gives the full conversion.",
+      },
+      {
+        question: "How do I read a result in feet and inches?",
+        answer:
+          "For a positive length, keep the whole feet and multiply the remaining fraction by 12. A 1.8 m length is approximately 5.905512 ft, or 5 ft 10.866142 in. If rounded inches reach 12, carry one foot.",
+      },
+    ],
+  },
+  {
+    category: "pressure",
+    slug: "psi-to-bar",
+    name: "psi to bar",
+    from: "psi",
+    to: "bar",
+    tableValues: [1, 10, 30, 32, 35, 40, 100],
+    description:
+      "Convert psi to bar for tire gauges and pressure specifications. Get instant results, practical examples, a common pressure table, and gauge-versus-absolute guidance.",
+    formula: "bar ≈ psi × 0.0689475729317",
+    example:
+      "A reading of 35 psi is approximately 35 × 0.0689475729317 = 2.413165 bar.",
+    note: "One bar is exactly 100,000 pascals. The psi factor uses the international pound-force and inch definitions. The formula above shows a rounded factor, while the calculator retains the full stored factor.",
+    faq: [
+      {
+        question: "What is 32 psi in bar?",
+        answer:
+          "32 psi is approximately 2.206322 bar. At two decimal places, the displayed result is 2.21 bar.",
+      },
+      {
+        question:
+          "Does converting psi to bar change a gauge reading into absolute pressure?",
+        answer:
+          "The pressure reference stays the same during unit conversion. A gauge reading converted to bar remains a gauge reading. Converting to absolute pressure also requires the applicable atmospheric pressure.",
+      },
+    ],
+  },
+  {
+    category: "pressure",
+    slug: "kpa-to-psi",
+    name: "kPa to psi",
+    from: "kpa",
+    to: "psi",
+    tableValues: [1, 50, 100, 200, 220, 250, 300],
+    description:
+      "Convert kilopascals to psi for tire labels, gauges, and equipment readings. Includes a clear formula, worked examples, and a common kPa-to-psi reference table.",
+    formula: "psi ≈ kPa × 0.145037737730",
+    example:
+      "A 200 kPa pressure is approximately 200 × 0.145037737730 = 29.007548 psi.",
+    note: "A kilopascal is exactly 1,000 pascals. The psi result depends on force per square inch. Keep the same gauge or absolute reference when comparing equipment specifications.",
+    faq: [
+      {
+        question: "What is 220 kPa in psi?",
+        answer:
+          "220 kPa is approximately 31.908302 psi. At one decimal place it is 31.9 psi.",
+      },
+      {
+        question: "How does kPa differ from Pa?",
+        answer:
+          "The prefix kilo means one thousand, so 1 kPa equals exactly 1,000 Pa. Entering a pascal value as kilopascals would make the converted pressure 1,000 times too large.",
+      },
+    ],
+  },
+  {
+    category: "pressure",
+    slug: "psi-to-kpa",
+    name: "psi to kPa",
+    from: "psi",
+    to: "kpa",
+    tableValues: [1, 10, 20, 30, 32, 35, 40],
+    description:
+      "Convert psi to kilopascals for pressure gauges, product manuals, and technical records. Includes useful reference values, a formula, and worked pressure examples.",
+    formula: "kPa ≈ psi × 6.89475729317",
+    example:
+      "A reading of 32 psi equals approximately 32 × 6.89475729317 = 220.632233 kPa.",
+    note: "The output is in kilopascals. Multiply a kPa result by 1,000 if a specification calls for pascals. Display rounding does not change the conversion factor used by the calculator.",
+    faq: [
+      {
+        question: "What is 35 psi in kPa?",
+        answer:
+          "35 psi equals approximately 241.316505 kPa. Rounded to a whole kilopascal, that is 241 kPa.",
+      },
+      {
+        question: "Can I convert a pressure difference from psi to kPa?",
+        answer:
+          "Yes. A pressure difference uses the same multiplicative factor. A difference of 10 psi is approximately 68.947573 kPa. When subtracting two readings first, make sure they use the same pressure reference.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -331,6 +435,10 @@ const popularSlugs = [
   "liters-to-us-gallons",
   "us-gallons-to-liters",
   "cubic-feet-to-cubic-yards",
+  "meters-to-feet",
+  "psi-to-bar",
+  "kpa-to-psi",
+  "psi-to-kpa",
 ];
 export const popularTools = popularSlugs.map((slug) =>
   tools.find((tool) => tool.slug === slug)!,

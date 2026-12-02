@@ -510,4 +510,171 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "meters-to-feet": {
+    primaryKeyword: "meters to feet",
+    aliases: [
+      "meter to feet",
+      "metres to feet",
+      "m to ft",
+      "convert meters to feet",
+    ],
+    introduction:
+      "Express a metric height, room dimension, or measured distance in international feet. The calculator returns decimal feet, with guidance below for reading a mixed feet-and-inches measurement.",
+    inputHint:
+      "Enter meters, such as 1.8 for a height. Results use decimal feet.",
+    steps: [
+      "Enter the length in meters. Decimal values such as 1.8 are supported.",
+      "Keep Meters as the source and Feet as the destination.",
+      "Read the decimal-foot result. To express its fractional foot as inches, multiply that fraction by 12.",
+    ],
+    quickValues: [1, 1.5, 1.8, 2, 3, 10],
+    cases: [
+      {
+        title: "A 1.8 m height",
+        value: 1.8,
+        context:
+          "A recorded height is 1.8 m. Express that length in decimal feet.",
+        explanation:
+          "The result is approximately 5.905512 ft. Its fractional foot is about 10.866142 inches, giving approximately 5 ft 10.87 in.",
+      },
+      {
+        title: "A 3 m room dimension",
+        value: 3,
+        context:
+          "A room measures 3 m along one wall. Convert that dimension for an inch-and-foot drawing.",
+        explanation:
+          "This converts one length. Multiply the room dimensions in a consistent unit when calculating floor area.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does this converter use the historical US survey foot?",
+        answer:
+          "It uses the international foot, defined as exactly 0.3048 m. Historical US survey feet use 1200/3937 m. Confirm the source definition when working with older survey records.",
+      },
+    ],
+  },
+  "psi-to-bar": {
+    primaryKeyword: "psi to bar",
+    aliases: ["pounds per square inch to bar", "convert psi to bar"],
+    introduction:
+      "Express a psi reading in bar when comparing tire gauges, air-system specifications, or pressure records. Identify whether each reading uses a gauge or absolute reference before comparing the results.",
+    inputHint:
+      "Enter a pressure in psi, such as 32. The pressure reference stays the same.",
+    steps: [
+      "Enter the numerical psi reading from the gauge or specification.",
+      "Keep Pounds per square inch as the source and Bar as the destination.",
+      "Read the result and choose a precision suitable for the gauge. Check the original recommended setting before adjusting equipment.",
+    ],
+    quickValues: [10, 30, 32, 35, 40, 100],
+    cases: [
+      {
+        title: "A 32 psi tire-gauge reading",
+        value: 32,
+        context: "A gauge reports 32 psi. Express the measured reading in bar.",
+        explanation:
+          "The equivalent value is approximately 2.206322 bar. Use the vehicle manufacturer’s recommended pressure and specified measurement conditions when checking a tire.",
+      },
+      {
+        title: "A 100 psi equipment rating",
+        value: 100,
+        context:
+          "A component lists a pressure rating of 100 psi. Convert its numerical value to bar.",
+        explanation:
+          "Confirm the pressure reference, temperature conditions, and applicable rating standard before comparing it with another component.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Why do tire pressure charts show rounded bar values?",
+        answer:
+          "Charts often round to the resolution used by common gauges. For example, 30 psi is approximately 2.068427 bar, which rounds to 2.1 bar at one decimal place. Keep sufficient precision when comparing a measured value with a specified limit.",
+      },
+    ],
+  },
+  "kpa-to-psi": {
+    primaryKeyword: "kpa to psi",
+    aliases: [
+      "kilopascals to psi",
+      "kpa to pounds per square inch",
+      "convert kpa to psi",
+    ],
+    introduction:
+      "Read a kilopascal pressure in pounds per square inch when comparing a metric label with a psi gauge. This converter changes the unit while preserving the original pressure reference.",
+    inputHint:
+      "Enter kilopascals, such as 220. Confirm that the label says kPa.",
+    steps: [
+      "Read the pressure value and confirm that it is expressed in kilopascals.",
+      "Enter the value with Kilopascals as the source and Pounds per square inch as the destination.",
+      "Read or copy the psi result. Round to a precision supported by your gauge or record.",
+    ],
+    quickValues: [50, 100, 200, 220, 250, 300],
+    cases: [
+      {
+        title: "A 220 kPa pressure label",
+        value: 220,
+        context:
+          "A label gives a pressure value of 220 kPa. Convert it for a gauge that displays psi.",
+        explanation:
+          "The equivalent pressure is approximately 31.908302 psi. Check the manufacturer’s specified operating and measurement conditions.",
+      },
+      {
+        title: "A 100 kPa instrument reading",
+        value: 100,
+        context:
+          "A pressure instrument records a value of 100 kPa. Express the reading in psi for another report.",
+        explanation:
+          "Record whether this is gauge or absolute pressure alongside the number. Changing the unit does not supply that reference information.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does 100 kPa equal one standard atmosphere?",
+        answer:
+          "One standard atmosphere is exactly 101.325 kPa. A reading of 100 kPa is slightly lower and equals approximately 14.503774 psi.",
+      },
+    ],
+  },
+  "psi-to-kpa": {
+    primaryKeyword: "psi to kpa",
+    aliases: [
+      "psi to kilopascals",
+      "pounds per square inch to kpa",
+      "convert psi to kpa",
+    ],
+    introduction:
+      "Convert a psi gauge reading or specification into kilopascals for metric documentation. Distinguish the pressure unit from the gauge or absolute reference used by the original measurement.",
+    inputHint: "Enter psi, such as 35. The result is in kilopascals (kPa).",
+    steps: [
+      "Enter the psi value from the source measurement.",
+      "Keep Pounds per square inch as the source and Kilopascals as the destination.",
+      "Read the kilopascal result, then select the display precision required for your record.",
+    ],
+    quickValues: [1, 10, 20, 30, 32, 35],
+    cases: [
+      {
+        title: "A 35 psi gauge reading",
+        value: 35,
+        context:
+          "A gauge displays 35 psi. Express that reading in kilopascals.",
+        explanation:
+          "The equivalent value is approximately 241.316505 kPa. Preserve the measurement reference and conditions when recording it.",
+      },
+      {
+        title: "A 10 psi pressure difference",
+        value: 10,
+        context:
+          "Two measurements with the same reference differ by 10 psi. Convert that difference to kilopascals.",
+        explanation:
+          "The same factor applies to differences, giving approximately 68.947573 kPa. Both original readings must use consistent units and references before subtraction.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "How should I record a rounded kilopascal result?",
+        answer:
+          "Match the precision to the original measurement and the instrument resolution. For example, 32 psi is approximately 220.632233 kPa, which rounds to 221 kPa when recording whole kilopascals.",
+      },
+    ],
+  },
 };

@@ -31,6 +31,10 @@ const cases: [string, string, string, number, number][] = [
   ["temperature", "k", "c", 0, -273.15],
   ["temperature", "f", "k", -459.67, 0],
   ["temperature", "k", "f", 273.15, 32],
+  ["length", "m", "ft", 1, 3.280839895013123],
+  ["pressure", "psi", "bar", 35, 2.413165052608926],
+  ["pressure", "kpa", "psi", 200, 29.00754754604185],
+  ["pressure", "psi", "kpa", 32, 220.63223338138755],
 ];
 for (const [category, from, to, value, expected] of cases) {
   test(`${value} ${from} → ${to}`, () =>
@@ -53,8 +57,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all twelve dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 12);
+test("all sixteen dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 16);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
+import { informationPages, contactEmail } from "../src/data/site";
 import { categories } from "../src/data/units";
 import { tools, toolUrl } from "../src/data/tools";
 import { toolContent } from "../src/data/tool-content";
@@ -18,6 +19,7 @@ const errors: string[] = [];
 page.on("pageerror", (error) => errors.push(error.message));
 const routes = [
   "/",
+  ...informationPages.map((page) => `/${page.slug}/`),
   ...categories.map((category) => `/${category.id}/`),
   ...tools.map(toolUrl),
 ];
@@ -27,7 +29,10 @@ try {
   for (const route of routes) {
     const response = await page.goto(base + route);
     assert.equal(response?.status(), 200, route);
-    await page.locator("[data-result]").waitFor();
+    const isInformation = informationPages.some(
+      (page) => route === `/${page.slug}/`,
+    );
+    if (!isInformation) await page.locator("[data-result]").waitFor();
     assert.equal(await page.locator("h1").count(), 1, route);
     const title = await page.title();
     assert.ok(title.length > 15 && !titles.has(title), `Unique title ${route}`);
@@ -44,7 +49,8 @@ try {
       await page.locator('link[rel="canonical"]').getAttribute("href"),
       `https://unitconverterbase.com${route}`,
     );
-    assert.notEqual(await page.locator("[data-result]").textContent(), "");
+    if (!isInformation)
+      assert.notEqual(await page.locator("[data-result]").textContent(), "");
     for (const width of [320, 375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(
@@ -203,6 +209,10 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["meters to feet", "/length/meters-to-feet/"],
+    ["psi to bar", "/pressure/psi-to-bar/"],
+    ["kpa to psi", "/pressure/kpa-to-psi/"],
+    ["psi to kpa", "/pressure/psi-to-kpa/"],
   ]) {
     await page.goto(base);
     await page.locator("#tool-search").fill(query);
@@ -212,6 +222,54 @@ try {
       query,
     );
   }
+  await page.goto(base + "/pressure/psi-to-bar/");
+  await page.locator("[data-value]").fill("35");
+  assert.equal(await page.locator("[data-result]").textContent(), "2.4132");
+  await page.goto(base + "/pressure/kpa-to-psi/");
+  await page.locator("[data-value]").fill("220");
+  assert.equal(await page.locator("[data-result]").textContent(), "31.9083");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/pressure/psi-to-kpa/");
+  await page.locator("[data-value]").fill("32");
+  assert.equal(await page.locator("[data-result]").textContent(), "220.6322");
+  await page.goto(base + "/length/meters-to-feet/");
+  await page.locator("[data-value]").fill("1.8");
+  assert.equal(await page.locator("[data-result]").textContent(), "5.9055");
+  await page.waitForLoadState("networkidle");
+  const conversionRequests: string[] = [];
+  const recordRequest = (request: { url(): string }) =>
+    conversionRequests.push(request.url());
+  page.on("request", recordRequest);
+  await page.locator("[data-value]").fill("2");
+  await page.locator("[data-precision]").selectOption("6");
+  await page.locator("[data-swap]").click();
+  assert.deepEqual(conversionRequests, []);
+  page.off("request", recordRequest);
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  await page.goto(base + "/contact/");
+  assert.equal(
+    await page.locator(".contact-email").getAttribute("href"),
+    `mailto:${contactEmail}`,
+  );
+  assert.equal(
+    await page.locator(".contact-email").textContent(),
+    contactEmail,
+  );
+  for (const information of informationPages) {
+    assert.equal(
+      await page
+        .locator(`.footer-information a[href="/${information.slug}/"]`)
+        .count(),
+      1,
+    );
+  }
+  await page.goto(base + "/privacy/");
+  assert.equal(
+    await page
+      .locator('a[href="https://www.cloudflare.com/privacypolicy/"]')
+      .count(),
+    1,
+  );
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const staticPage = await noJs.newPage();
   for (const tool of tools) {
@@ -274,6 +332,21 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "/tmp/unitconverterbase-tool-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/pressure/psi-to-bar/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-pressure-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-pressure-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/contact/");
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-contact-mobile.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

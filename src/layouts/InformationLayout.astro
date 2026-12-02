@@ -1,0 +1,30 @@
+---
+import Layout from "./Layout.astro";
+import { informationPages } from "../data/site";
+interface Props {
+  page: "about" | "contact" | "privacy";
+}
+const information = informationPages.find(
+  (item) => item.slug === Astro.props.page,
+)!;
+---
+
+<Layout
+  title={`${information.title} | Unit Converter Base`}
+  description={information.description}
+>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>{information.label}</span>
+    </nav>
+    <header class="page-heading">
+      <h1>{information.title}</h1>
+      <p>{information.description}</p>
+    </header>
+    <article class="prose information-content">
+      <slot />
+    </article>
+  </div>
+</Layout>

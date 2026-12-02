@@ -1,0 +1,71 @@
+---
+import InformationLayout from "../layouts/InformationLayout.astro";
+---
+
+<InformationLayout page="about">
+  <section>
+    <h2>Every Conversion. Made Simple.</h2>
+    <p>
+      Unit Converter Base is an independent online project for everyday
+      measurements and engineering unit conversions. Each tool brings together a
+      calculator, a formula, practical examples, and a reference table for a
+      specific conversion.
+    </p>
+    <p>
+      Use the <a href="/#categories">conversion categories</a> to choose a
+      measurement type, or search for a unit pair on the homepage.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Definitions and calculation methods</h2>
+    <p>
+      Conversions use standard unit definitions, including the international
+      inch and foot, the avoirdupois pound, and explicitly labeled US liquid and
+      Imperial gallons. Temperature tools account for differences between scale
+      zero points.
+    </p>
+    <p>
+      Calculation references include the{" "}
+      <a href="https://www.nist.gov/pml/special-publication-811">
+        NIST Guide for the Use of the International System of Units
+      </a>
+      .
+    </p>
+    <p>
+      The calculator uses the full stored conversion factor before rounding the
+      displayed result. Formulas may show a rounded factor for readability, with
+      that approximation identified on the page. Calculations use JavaScript
+      double-precision arithmetic.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Precision and measurement context</h2>
+    <p>
+      The default result displays up to four decimal places. You can adjust
+      display precision, and very small or large results use scientific
+      notation. The accuracy of the source measurement still determines the
+      accuracy of a converted measurement.
+    </p>
+    <p>
+      For pressure, keep track of whether readings are gauge or absolute. For
+      material volumes, calculate dimensions in consistent units and account
+      separately for waste or settling. Product tolerances and operating
+      instructions remain important when applying a result.
+    </p>
+  </section>
+  <section class="section">
+    <h2>Testing and corrections</h2>
+    <p>
+      Automated checks cover known reference values, unit-pair round trips,
+      temperature boundaries, display rounding, and calculator interactions.
+      Tool-page examples and reference tables use the same calculation engine as
+      the live calculator.
+    </p>
+    <p>
+      Content changes are checked against each tool’s assigned conversion
+      intent. If a result or explanation needs correction, send the input,
+      units, and expected result through the{" "}
+      <a href="/contact/">contact page</a>.
+    </p>
+  </section>
+</InformationLayout>
