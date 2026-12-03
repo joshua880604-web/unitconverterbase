@@ -1,0 +1,49 @@
+<details class="slab-guide" data-slab-guide>
+  <summary>Slab measurement guide</summary>
+  <figure>
+    <svg viewBox="0 0 550 205" role="img" aria-label="Rectangular slab showing footprint length and width, with vertical uniform thickness">
+      <g fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2">
+        <path d="M85 100 360 55 465 115 190 160Z" />
+        <path d="M85 100 190 160 190 180 85 120Z" />
+        <path d="M190 160 465 115 465 135 190 180Z" />
+      </g>
+      <g stroke="var(--diagram-guide)" fill="none" stroke-width="1.5">
+        <path d="M85 75 360 30M85 75 85 100M360 30 360 55M60 110 165 170M60 110 85 100M165 170 190 160M490 115 490 135M465 115 495 115M465 135 495 135" />
+      </g>
+      <g fill="var(--diagram-text)" font-size="17" font-family="Arial, sans-serif">
+        <text x="215" y="34">Length</text><text x="35" y="166">Width</text><text x="411" y="178">Thickness</text>
+      </g>
+    </svg>
+    <figcaption>Length and width describe the footprint. Thickness is the vertical concrete layer, not the excavation or sub-base depth. Diagram not to scale.</figcaption>
+  </figure>
+  <p>If you know the footprint area, choose Area × depth and enter that area plus thickness. Quantity repeats the complete slab. Enter separate non-overlapping sections for different thicknesses.</p>
+</details>
+<style>
+  .slab-guide {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 20px 0;
+  }
+  summary {
+    font-size: 13px;
+    color: var(--accent-text);
+    font-weight: 650;
+  }
+  figure {
+    margin: 12px 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 550px;
+    height: auto;
+    margin: auto;
+  }
+  figcaption,
+  p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+</style>

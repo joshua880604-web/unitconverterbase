@@ -1,4 +1,5 @@
 ---
+import ConcreteSlabDiagram from "./ConcreteSlabDiagram.astro";
 import ConcreteStepsDiagram from "./ConcreteStepsDiagram.astro";
 import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
 import GravelOptions from "./GravelOptions.astro";
@@ -102,6 +103,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
                 : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
+  {material === "concrete-slab" && <ConcreteSlabDiagram />}
   <div data-sections>
     <GeometryRow
       mode={mode}
@@ -217,6 +219,12 @@ const concrete = material?.startsWith("concrete-") ?? false;
       Results update as you type
     </span>
   </div>
+  {material === "concrete-slab" && (
+    <div class="slab-next-step">
+      <button type="button" class="geometry-button geometry-add" data-slab-cost-next disabled>Estimate cost with these slabs</button>
+      <p class="input-hint">Carry your slab sizes, allowance and supply format into the cost calculator, then enter your own quote.</p>
+    </div>
+  )}
   <noscript>
     <p class="notice">
       Enable JavaScript for live calculation. The formulas, examples, and
@@ -225,6 +233,12 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import { normalizeSlabPlan, slabPlanLink } from "../lib/slab-plan";
+  import {
+    fillSlabSections,
+    fillSlabConcrete,
+    focusSlabForm,
+  } from "../lib/slab-form";
   import { calculateConcrete, defaultConcreteOptions } from "../lib/concrete";
   import {
     concreteBagPresets,
@@ -256,8 +270,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       "[data-row-template]",
     )!;
     const original = sections.innerHTML;
-    const precision =
-      root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    const precision = root.querySelector<HTMLSelectElement>("[data-precision]")!;
     const result = root.querySelector<HTMLOutputElement>("[data-result]")!;
     const resultUnit = root.querySelector<HTMLElement>("[data-result-unit]")!;
     const secondary = root.querySelector<HTMLElement>("[data-secondary]")!;
@@ -284,8 +297,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
     const steps = root.dataset.materialEstimate === "concrete-steps";
     const footing = root.dataset.materialEstimate === "concrete-footing";
     const tube = root.dataset.materialEstimate === "concrete-tube";
-    const slab =
-      root.dataset.materialEstimate?.startsWith("concrete-") ?? false;
+    const slab = root.dataset.materialEstimate?.startsWith("concrete-") ?? false;
     const slabSettings = root.querySelector<HTMLElement>("[data-slab-options]");
     const slabAllowance = slabSettings?.querySelector<HTMLInputElement>(
       "[data-slab-allowance]",
@@ -319,6 +331,13 @@ const concrete = material?.startsWith("concrete-") ?? false;
                   ? "Area"
                   : "Section";
     let copyText = "";
+    const costNext = root.querySelector<HTMLButtonElement>(
+      "[data-slab-cost-next]",
+    );
+    let nextUrl = "";
+    costNext?.addEventListener("click", () => {
+      if (nextUrl) window.location.assign(nextUrl);
+    });
     function select(row: HTMLElement, key: string): string {
       return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
     }
@@ -349,8 +368,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       return value;
     }
     function configure(row: HTMLElement) {
-      const dimensionGroup =
-        row.querySelector<HTMLElement>("[data-dimensions]")!;
+      const dimensionGroup = row.querySelector<HTMLElement>("[data-dimensions]")!;
       if (mode === "area") {
         const shape = select(row, "shape");
         dimensionGroup.hidden = shape === "circle";
@@ -403,24 +421,21 @@ const concrete = material?.startsWith("concrete-") ?? false;
             "[data-dimension-unit-label]",
           )!.textContent = perimeter ? "Outside dimension unit" : "Length unit";
           row.querySelector<HTMLElement>("[data-known-area]")!.hidden = true;
-          row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden =
-            false;
+          row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden = false;
           return;
         }
         if (tube) {
           dimensionGroup.hidden = true;
           row.querySelector<HTMLElement>("[data-circle]")!.hidden = false;
           row.querySelector<HTMLElement>("[data-known-area]")!.hidden = true;
-          row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden =
-            false;
+          row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden = false;
           return;
         }
         const knownArea = select(row, "method") === "area-depth";
         dimensionGroup.hidden = knownArea;
         row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden =
           knownArea;
-        row.querySelector<HTMLElement>("[data-known-area]")!.hidden =
-          !knownArea;
+        row.querySelector<HTMLElement>("[data-known-area]")!.hidden = !knownArea;
       }
     }
     function read(row: HTMLElement): GeometrySection {
@@ -451,14 +466,14 @@ const concrete = material?.startsWith("concrete-") ?? false;
           depth: number(row, "depth"),
           depthUnit: select(row, "depth-unit"),
           quantity,
-          openings: [
-            ...row.querySelectorAll<HTMLElement>("[data-opening]"),
-          ].map((opening) => ({
-            width: number(opening, "opening-width"),
-            height: number(opening, "opening-height"),
-            unit: select(opening, "opening-unit"),
-            quantity: number(opening, "opening-quantity"),
-          })),
+          openings: [...row.querySelectorAll<HTMLElement>("[data-opening]")].map(
+            (opening) => ({
+              width: number(opening, "opening-width"),
+              height: number(opening, "opening-height"),
+              unit: select(opening, "opening-unit"),
+              quantity: number(opening, "opening-quantity"),
+            }),
+          ),
         };
       if (postHole) {
         const postShape = select(row, "post-shape") as
@@ -542,14 +557,13 @@ const concrete = material?.startsWith("concrete-") ?? false;
           };
     }
     function update() {
-      const rows = [
-        ...sections.querySelectorAll<HTMLElement>("[data-section]"),
-      ];
+      nextUrl = "";
+      if (costNext) costNext.disabled = true;
+      const rows = [...sections.querySelectorAll<HTMLElement>("[data-section]")];
       const places = Number(precision.value);
       rows.forEach((row, index) => {
         configure(row);
-        row.querySelector("legend")!.textContent =
-          `${sectionLabel} ${index + 1}`;
+        row.querySelector("legend")!.textContent = `${sectionLabel} ${index + 1}`;
         const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
         remove.disabled = rows.length === 1;
         remove.setAttribute(
@@ -675,9 +689,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
             details.textContent,
           ].join("\n");
           if (estimate.cost !== null) {
-            const cost = root.querySelector<HTMLElement>(
-              "[data-material-cost]",
-            )!;
+            const cost = root.querySelector<HTMLElement>("[data-material-cost]")!;
             cost.hidden = false;
             cost.textContent = `Estimated material cost: ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} (excludes delivery, labor, and tax)`;
             copyText += `\n${cost.textContent}`;
@@ -711,6 +723,19 @@ const concrete = material?.startsWith("concrete-") ?? false;
             bagYield,
             bagYieldUnit: slabUnit.value as ConcreteYieldUnit,
           });
+          if (costNext) {
+            nextUrl = slabPlanLink({
+              version: 1,
+              sections: inputs,
+              product: slabProduct?.value,
+              concrete: {
+                allowancePercent: percent,
+                bagYield,
+                bagYieldUnit: slabUnit.value,
+              },
+            });
+            costNext.disabled = false;
+          }
           result.textContent = formatResult(estimate.estimatedYards, places);
           secondary.textContent = `${formatResult(estimate.cubicFeet, places)} ft³ · ${formatResult(estimate.cubicMeters, places)} m³`;
           const measured = root.querySelector<HTMLElement>(
@@ -776,8 +801,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         update();
       });
       density.addEventListener("input", () => {
-        if (materialSelect.value === "reference")
-          materialSelect.value = "custom";
+        if (materialSelect.value === "reference") materialSelect.value = "custom";
         note.textContent =
           "Using your entered bulk density. Confirm that its loose or compacted basis matches the volume being estimated.";
         update();
@@ -858,9 +882,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         )!;
         list.append(openingTemplate.content.cloneNode(true));
         update();
-        list.lastElementChild
-          ?.querySelector<HTMLInputElement>("input")
-          ?.focus();
+        list.lastElementChild?.querySelector<HTMLInputElement>("input")?.focus();
         return;
       }
       if (wall && target.closest("[data-remove-opening]")) {
@@ -910,9 +932,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
         allowance.value = "0";
         price.value = "";
         priceBasis.value = "yd3";
-        settings.querySelector<HTMLElement>(
-          "[data-density-note]",
-        )!.textContent = gravelReference.description;
+        settings.querySelector<HTMLElement>("[data-density-note]")!.textContent =
+          gravelReference.description;
       }
 
       if (
@@ -945,6 +966,24 @@ const concrete = material?.startsWith("concrete-") ?? false;
           "Copy unavailable. Select the total to copy it manually.";
       }
     });
+    if (root.dataset.materialEstimate === "concrete-slab") {
+      document
+        .querySelectorAll<HTMLButtonElement>("[data-slab-example]")
+        .forEach((button) => {
+          button.disabled = false;
+          button.addEventListener("click", () => {
+            const plan = normalizeSlabPlan(JSON.parse(button.dataset.plan!));
+            fillSlabSections(sections, template, plan.sections);
+            fillSlabConcrete(root, plan.concrete, plan.product);
+            precision.value = "4";
+            slabYieldNote!.textContent =
+              "Using the example’s stated product yield. Confirm your own packaging before ordering.";
+            updateSlabVisibility();
+            update();
+            focusSlabForm(root);
+          });
+        });
+    }
     update();
   });
 </script>

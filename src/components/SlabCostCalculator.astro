@@ -1,4 +1,5 @@
 ---
+import ConcreteSlabDiagram from "./ConcreteSlabDiagram.astro";
 import GeometryRow from "./GeometryRow.astro";
 import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
 ---
@@ -23,6 +24,8 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     that match the slab thickness and work scope. Keep slab sections
     non-overlapping.
   </p>
+  <p class="cost-hint" data-slab-import role="status" hidden></p>
+  <ConcreteSlabDiagram />
   <div data-sections>
     <GeometryRow mode="volume" slab initial />
   </div>
@@ -223,6 +226,18 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
   }
 </style>
 <script>
+  import { calculateConcrete } from "../lib/concrete";
+  import {
+    decodeSlabPlanFragment,
+    normalizeSlabPlan,
+    slabPlanPrefix,
+  } from "../lib/slab-plan";
+  import {
+    fillSlabSections,
+    fillSlabConcrete,
+    focusSlabForm,
+    setSlabField,
+  } from "../lib/slab-form";
   import {
     calculateSlabCost,
     slabCostQuantities,
@@ -245,21 +260,17 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
     const result = root.querySelector<HTMLElement>("[data-result]")!;
     const secondary = root.querySelector<HTMLElement>("[data-secondary]")!;
-    const quantity = root.querySelector<HTMLElement>(
-      "[data-material-quantity]",
-    )!;
+    const quantity = root.querySelector<HTMLElement>("[data-material-quantity]")!;
     const breakdown = root.querySelector<HTMLElement>("[data-cost-breakdown]")!;
     const areaCost = root.querySelector<HTMLElement>("[data-area-cost]")!;
     const message = root.querySelector<HTMLElement>("[data-message]")!;
-    const precision =
-      root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    const precision = root.querySelector<HTMLSelectElement>("[data-precision]")!;
     const mode = root.querySelector<HTMLSelectElement>("[data-cost-mode]")!;
     const supply = root.querySelector<HTMLSelectElement>("[data-slab-supply]")!;
-    const product = root.querySelector<HTMLSelectElement>(
-      "[data-slab-product]",
-    )!;
+    const product = root.querySelector<HTMLSelectElement>("[data-slab-product]")!;
     const status = root.querySelector<HTMLElement>("[data-status]")!;
     let copyText = "";
+    const importNotice = root.querySelector<HTMLElement>("[data-slab-import]")!;
     function input(key: string) {
       return root!.querySelector<HTMLInputElement>(`[data-${key}]`)!;
     }
@@ -295,8 +306,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
         itemized;
       root!.querySelector<HTMLElement>("[data-installed-note]")!.hidden =
         itemized;
-      root!.querySelector<HTMLElement>("[data-slab-bag-fields]")!.hidden =
-        !bags;
+      root!.querySelector<HTMLElement>("[data-slab-bag-fields]")!.hidden = !bags;
       root!.querySelector<HTMLElement>("[data-material-unit-field]")!.hidden =
         bags;
       root!.querySelector<HTMLElement>(
@@ -337,9 +347,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
       root!
         .querySelectorAll("[aria-invalid]")
         .forEach((field) => field.removeAttribute("aria-invalid"));
-      const rows = [
-        ...sections.querySelectorAll<HTMLElement>("[data-section]"),
-      ];
+      const rows = [...sections.querySelectorAll<HTMLElement>("[data-section]")];
       rows.forEach((row, i) => {
         const known = select(row, "method") === "area-depth";
         row.querySelector<HTMLElement>("[data-dimensions]")!.hidden = known;
@@ -376,6 +384,21 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
         });
         const installed = mode.value === "installed";
         const bagged = supply.value === "bags";
+        if (!installed) {
+          const concrete = calculateConcrete(slabs, {
+            allowancePercent: number(root!, "slab-allowance"),
+            ...(bagged
+              ? {
+                  bagYield: number(root!, "slab-yield"),
+                  bagYieldUnit: select(
+                    root!,
+                    "slab-yield-unit",
+                  ) as ConcreteYieldUnit,
+                }
+              : {}),
+          });
+          quantity.textContent = `Concrete including ${input("slab-allowance").value}% volume allowance: ${formatResult(concrete.estimatedYards, places)} yd³ · ${formatResult(concrete.cubicMeters, places)} m³${concrete.bags === null ? "" : ` · ${concrete.bags.toLocaleString("en-US")} bags`}`;
+        }
         const requiredRate = input(
           installed ? "installed-rate" : "material-rate",
         );
@@ -475,7 +498,9 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
         ?.querySelector<HTMLElement>("select,input")
         ?.focus();
     });
-    root!.querySelector("[data-reset]")!.addEventListener("click", () => {
+    function resetCalculator() {
+      importNotice.hidden = true;
+      importNotice.textContent = "";
       sections.innerHTML = original;
       mode.value = "installed";
       supply.value = "ready-mix";
@@ -495,21 +520,22 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
         root!.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value = value;
       precision.value = "4";
       update();
-    });
+    }
+    root!
+      .querySelector("[data-reset]")!
+      .addEventListener("click", resetCalculator);
+
     mode.addEventListener("change", update);
     supply.addEventListener("change", () => {
       input("material-rate").value = "";
       update();
     });
     product.addEventListener("change", () => {
-      const preset = concreteBagPresets.find(
-        (item) => item.id === product.value,
-      );
+      const preset = concreteBagPresets.find((item) => item.id === product.value);
       input("slab-yield").value = preset ? String(preset.yield) : "";
       if (preset)
-        root!.querySelector<HTMLSelectElement>(
-          "[data-slab-yield-unit]",
-        )!.value = "ft3";
+        root!.querySelector<HTMLSelectElement>("[data-slab-yield-unit]")!.value =
+          "ft3";
       update();
     });
     input("slab-yield").addEventListener("input", () => {
@@ -553,6 +579,67 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
           "Copy is unavailable. Select and copy the displayed estimate.";
       }
     });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-slab-example]")
+      .forEach((button) => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const plan = normalizeSlabPlan(JSON.parse(button.dataset.plan!));
+          const quote: SlabCostOptions = JSON.parse(button.dataset.quote!);
+          calculateSlabCost(plan.sections, quote);
+          resetCalculator();
+          fillSlabSections(sections, template, plan.sections);
+          fillSlabConcrete(root!, plan.concrete, plan.product);
+          mode.value = quote.mode;
+          const fields =
+            quote.mode === "installed"
+              ? {
+                  "installed-rate": quote.installedRate!,
+                  "installed-unit": quote.installedUnit!,
+                }
+              : {
+                  "material-rate": quote.materialRate!,
+                  "material-unit": quote.materialVolumeUnit ?? "yd3",
+                  "labor-rate": quote.laborRate ?? 0,
+                  "labor-unit": quote.laborAreaUnit ?? "ft2",
+                };
+          for (const [key, value] of Object.entries(fields))
+            if (value !== undefined) setSlabField(root, key, value);
+          input("extras").value = String(quote.extras);
+          input("tax-percent").value = String(quote.taxPercent);
+          importNotice.hidden = false;
+          importNotice.textContent =
+            "Illustrative quote example loaded. Replace these example prices with your own quoted rates.";
+          update();
+          focusSlabForm(root);
+        });
+      });
+    function loadIncomingPlan() {
+      if (!window.location.hash.startsWith(slabPlanPrefix)) return;
+      resetCalculator();
+      try {
+        const plan = decodeSlabPlanFragment(window.location.hash)!;
+        fillSlabSections(sections, template, plan.sections);
+        fillSlabConcrete(root!, plan.concrete, plan.product);
+        mode.value = "itemized";
+        importNotice.textContent =
+          "Slab plan loaded: dimensions, allowance and supply format carried over. Enter your own quoted rates to estimate cost.";
+      } catch {
+        importNotice.textContent =
+          "This slab plan could not be loaded. The calculator is showing its starting values; enter your slab measurements again.";
+      }
+      importNotice.hidden = false;
+      try {
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + location.search,
+        );
+      } catch {}
+      update();
+    }
+    window.addEventListener("hashchange", loadIncomingPlan);
+    loadIncomingPlan();
     update();
   }
 </script>

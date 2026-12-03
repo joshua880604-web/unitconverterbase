@@ -17,6 +17,7 @@ interface Props {
 }
 const { tool } = Astro.props;
 const cost = tool.estimator === "slab-cost";
+const slab = tool.estimator === "concrete-slab";
 const blocks = tool.estimator === "block-wall";
 const concrete = tool.estimator?.startsWith("concrete-") ?? false;
 const schema = {
@@ -88,6 +89,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
     <nav class="article-nav" aria-label="On this page">
       <a href="#instructions">How to use</a>
       <a href="#formula">Formulas</a>
+      {tool.guidance && <a href="#planning-guide">Planning guide</a>}
       <a href="#examples">Examples</a>
       <a href="#reference-table">Reference table</a>
       <a href="#faq">FAQ</a>
@@ -107,6 +109,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
             rounds the display while totals use the full input values.
           </p>
         </section>
+        {tool.guidance && <section id="planning-guide" class="section"><h2>{tool.guidance.title}</h2>{tool.guidance.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>}
         <section id="formula" class="section">
           <h2>
             {tool.formulaHeading ??
@@ -142,6 +145,13 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
               <p>{example.context}</p>
               <p class="case-result">{formattedTotal(example)}</p>
               <p>{example.explanation}</p>
+              {(slab || cost) && (
+                <button type="button" class="geometry-button" data-slab-example
+                  data-plan={JSON.stringify({ version: 1, sections: example.sections, product: example.slabProduct, concrete: example.concrete ?? (example.cost?.mode === "itemized" ? { allowancePercent: example.cost.allowancePercent ?? 0, bagYield: example.cost.supply === "bags" ? example.cost.bagYield : undefined, bagYieldUnit: example.cost.bagYieldUnit } : defaultConcreteOptions) })}
+                  data-quote={cost ? JSON.stringify(example.cost) : undefined} disabled>
+                  {cost ? "Use this quote example" : "Use these slab dimensions"}
+                </button>
+              )}
             </article>
           ))}
         </section>

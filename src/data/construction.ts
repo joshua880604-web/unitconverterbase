@@ -1,3 +1,4 @@
+import { slabGuidance } from "./slab-guidance";
 import { boardFootTool, type BoardFootTool } from "./board-foot";
 import type { SlabCostOptions } from "../lib/slab-cost";
 import type { BlockWallOptions } from "../lib/block-wall";
@@ -19,6 +20,7 @@ export interface GeometryConstructionTool {
     | "concrete-wall"
     | "block-wall"
     | "slab-cost";
+  guidance?: { title: string; paragraphs: string[] };
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -37,6 +39,7 @@ export interface GeometryConstructionTool {
     sections: GeometrySection[];
     gravel?: GravelOptions;
     concrete?: ConcreteOptions;
+    slabProduct?: string;
     blocks?: BlockWallOptions;
     cost?: SlabCostOptions;
   }[];
@@ -558,6 +561,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate concrete for a rectangular slab or pad from length, width, and thickness. Add slabs, adjust volume allowance, and estimate bags using your product’s mixed yield.",
     introduction:
       "Estimate concrete quantity for flat rectangular slabs or pads using the dimensions specified for your project. Enter thickness separately from the footprint dimensions. Combine non-overlapping slabs, then choose ready-mix volume or packaged concrete mix with a stated yield per bag.",
+    guidance: slabGuidance.quantity,
     steps: [
       "Enter slab length, width, and thickness with their units. If the footprint area is known, select Area × depth and enter the area and thickness.",
       "Add separate slabs or use Quantity for identical pads. Keep thickened edges or other extra concrete volumes separate from the basic uniform slab calculation.",
@@ -597,6 +601,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "A 10 ft × 10 ft slab, 4 inches thick",
+        slabProduct: "quikrete-80",
         context:
           "Calculate one 100 ft² slab at a specified 4-inch thickness. Use 0% allowance and the 0.60 ft³-per-bag product example.",
         sections: [
@@ -615,6 +620,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "Two pads with a 5% example allowance",
+        slabProduct: "quikrete-60",
         context:
           "Each pad is 6 ft × 4 ft × 4 in. Set Quantity to 2, add an illustrative 5% allowance, and use 0.45 ft³ of mixed concrete per bag.",
         sections: [
@@ -714,6 +720,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Bag counts use the QUIKRETE No. 1101 80 lb yield example and round up. Confirm the yield printed on the product you purchase.",
     faqs: [
+      {
+        question: slabGuidance.quantity.question,
+        answer: slabGuidance.quantity.answer,
+      },
       {
         question:
           "How much concrete is needed for a 10×10 slab at 4 inches thick?",
@@ -2193,6 +2203,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Estimate concrete slab cost from your quoted rates. Choose installed area pricing or itemized concrete and labor, then add excluded quote items and optional tax.",
     introduction:
       "Calculate a slab budget using prices from your own quote. Installed-rate mode multiplies measured slab area by a quoted price per square foot or square meter. Itemized mode separately prices ready-mix volume or whole bags and labor/finishing area. Other quoted costs and an optional added tax complete the estimate. No local material price or installation rate is assumed.",
+    guidance: slabGuidance.cost,
     steps: [
       "Enter each non-overlapping slab using length, width and thickness, or measured area and thickness. Quantity repeats an identical slab. The tool calculates measured area and volume independently of the chosen pricing method.",
       "Choose Installed rate when the quoted area rate already covers the work you want priced. Enter that rate once; material and labor are not added again. Make sure the quote matches the entered thickness, finish and project scope.",
@@ -2377,6 +2388,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "These totals show how a supplied area rate scales with size. They are not market prices. Thickness affects measured volume; the entered area rate must already match the project specification.",
     faqs: [
+      {
+        question: slabGuidance.cost.question,
+        answer: slabGuidance.cost.answer,
+      },
       {
         question:
           "Does this provide the current concrete slab price in my city?",
