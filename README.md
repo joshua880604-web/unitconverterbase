@@ -31,12 +31,12 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 40 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 42 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
 - `src/data/units.ts` defines six categories and standard unit factors and offsets.
-- `src/data/tools.ts` contains the thirty dedicated conversions, formulas, reference values, and FAQs.
+- `src/data/tools.ts` contains the thirty-two dedicated conversions, formulas, reference values, and FAQs.
 - `src/data/tool-content.ts` supplies intent-specific instructions, quick values, practical cases, and additional FAQs.
 - `src/data/search-intents.ts` assigns homepage, category, and tool keywords to their canonical URLs. Search uses the same assignments.
 - `src/lib/conversion.ts` handles conversion, validation, and display rounding.

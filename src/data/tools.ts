@@ -777,6 +777,58 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "temperature",
+    slug: "celsius-to-kelvin",
+    name: "Celsius to Kelvin",
+    from: "c",
+    to: "k",
+    tableValues: [-273.15, -196.15, -40, 0, 20, 25, 37, 100],
+    description:
+      "Convert Celsius to Kelvin by adding 273.15. Use a live calculator, laboratory examples, and a reference table with absolute-zero validation.",
+    formula: "K = °C + 273.15",
+    example: "A reading of 25 °C equals 25 + 273.15 = 298.15 K.",
+    note: "The Celsius–Kelvin offset is exactly 273.15. Use this offset for a temperature reading. A temperature difference of 10 °C is already a difference of 10 K and does not need an offset. This calculator converts absolute readings.",
+    faq: [
+      {
+        question: "What is 25 Celsius in Kelvin?",
+        answer:
+          "25 °C equals 298.15 K. Add 273.15 to the Celsius reading. This is a common reference temperature in laboratory calculations.",
+      },
+      {
+        question: "Do I add 273.15 to a Celsius temperature change?",
+        answer:
+          "A temperature change keeps the same numerical size in Celsius and kelvins. For example, heating from 20 °C to 30 °C is a rise of 10 °C or 10 K. Adding 273.15 converts each endpoint reading, not the difference.",
+      },
+    ],
+  },
+  {
+    category: "temperature",
+    slug: "kelvin-to-celsius",
+    name: "Kelvin to Celsius",
+    from: "k",
+    to: "c",
+    tableValues: [
+      0, 1, 77, 233.15, 273.15, 293.15, 298.15, 300, 310.15, 373.15,
+    ],
+    description:
+      "Convert Kelvin to Celsius by subtracting 273.15. Find common scientific readings, worked examples, a conversion table, and input validation.",
+    formula: "°C = K − 273.15",
+    example: "A reading of 300 K equals 300 − 273.15 = 26.85 °C.",
+    note: "Kelvin uses the symbol K without a degree sign. Subtract 273.15 once when converting a Kelvin reading into Celsius. Positive Kelvin readings below 273.15 K have negative Celsius values.",
+    faq: [
+      {
+        question: "What is 0 Kelvin in Celsius?",
+        answer:
+          "0 K equals exactly −273.15 °C, the absolute-zero boundary. The calculator accepts zero kelvin and rejects input below 0 K.",
+      },
+      {
+        question: "Why can a positive Kelvin reading become negative Celsius?",
+        answer:
+          "The scales have different zero points. A reading below 273.15 K is below 0 °C even though its Kelvin value is positive. For example, 233.15 K equals −40 °C.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -805,6 +857,8 @@ const popularSlugs = [
   "square-feet-to-acres",
   "kpa-to-psi",
   "cm-to-feet-and-inches",
+  "celsius-to-kelvin",
+  "kelvin-to-celsius",
   "square-meters-to-square-feet",
   "cubic-feet-to-cubic-yards",
   "square-feet-to-square-meters",

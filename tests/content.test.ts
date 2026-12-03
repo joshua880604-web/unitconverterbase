@@ -149,3 +149,23 @@ test("fluid-ounce synonyms belong to one directional volume page", () => {
     );
   }
 });
+
+test("Kelvin conversion aliases and numeric queries have directional owners", () => {
+  for (const [keyword, expected] of [
+    ["c to k", "/temperature/celsius-to-kelvin/"],
+    ["centigrade to kelvin", "/temperature/celsius-to-kelvin/"],
+    ["25 celsius to kelvin", "/temperature/celsius-to-kelvin/"],
+    ["k to c", "/temperature/kelvin-to-celsius/"],
+    ["300 kelvin to celsius", "/temperature/kelvin-to-celsius/"],
+    ["0 kelvin to celsius", "/temperature/kelvin-to-celsius/"],
+  ]) {
+    const owners = pageIntents.filter((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+    );
+    assert.deepEqual(
+      owners.map((page) => page.url),
+      [expected],
+      keyword,
+    );
+  }
+});

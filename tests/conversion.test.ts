@@ -36,6 +36,10 @@ const cases: [string, string, string, number, number][] = [
   ["pressure", "atm", "pa", 1, 101325],
   ["temperature", "c", "f", -40, -40],
   ["temperature", "k", "c", 0, -273.15],
+  ["temperature", "c", "k", 25, 298.15],
+  ["temperature", "c", "k", -40, 233.15],
+  ["temperature", "k", "c", 300, 26.85],
+  ["temperature", "k", "c", 77, -196.15],
   ["temperature", "f", "k", -459.67, 0],
   ["temperature", "k", "f", 273.15, 32],
   ["length", "m", "ft", 1, 3.280839895013123],
@@ -70,8 +74,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all thirty dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 30);
+test("all thirty-two dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 32);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });
@@ -123,4 +127,16 @@ test("US and Imperial fluid ounces preserve their distinct gallon relationships"
   );
   assert.throws(() => convert(1, "volume", "oz", "ml"));
   assert.throws(() => convert(1, "weight", "floz", "g"));
+});
+
+test("Kelvin and Celsius preserve absolute zero and readings near it", () => {
+  assert.equal(convert(-273.15, "temperature", "c", "k"), 0);
+  assert.equal(convert(0, "temperature", "k", "c"), -273.15);
+  close(convert(-273.149, "temperature", "c", "k"), 0.001);
+  close(convert(0.001, "temperature", "k", "c"), -273.149);
+  assert.throws(() => convert(-273.150001, "temperature", "c", "k"));
+  assert.throws(() => convert(-0.000001, "temperature", "k", "c"));
+  const deltaKelvin =
+    convert(30, "temperature", "c", "k") - convert(20, "temperature", "c", "k");
+  close(deltaKelvin, 10);
 });

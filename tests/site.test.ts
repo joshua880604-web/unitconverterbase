@@ -283,6 +283,64 @@ try {
     (await page.locator("[data-equation]").textContent()) ?? "",
     /absolute zero/,
   );
+  await page.goto(base + "/temperature/celsius-to-kelvin/");
+  await page.locator('[data-quick-value="25"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "298.15");
+  assert.equal(await page.locator("[data-result-unit]").textContent(), "K");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "298.15 K",
+  );
+  await page.locator("[data-value]").fill("-273.15");
+  assert.equal(await page.locator("[data-result]").textContent(), "0");
+  await page.locator("[data-value]").fill("-273.150001");
+  assert.equal(await page.locator("[data-result]").textContent(), "—");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  assert.equal(
+    await page.locator("[data-value]").getAttribute("aria-invalid"),
+    "true",
+  );
+  await page.locator("[data-value]").fill("-273.149");
+  assert.equal(await page.locator("[data-result]").textContent(), "0.001");
+  await page.locator("[data-precision]").selectOption("2");
+  assert.equal(await page.locator("[data-result]").textContent(), "1.00e-3");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "k");
+  await page.locator("[data-value]").fill("300");
+  assert.equal(await page.locator("[data-result]").textContent(), "26.85");
+  await page.locator('[data-quick-value="-40"]').click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "c");
+  assert.equal(await page.locator("[data-result]").textContent(), "233.15");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/temperature/kelvin-to-celsius/");
+  await page.locator('[data-quick-value="77"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "-196.15");
+  assert.equal(await page.locator("[data-result-unit]").textContent(), "°C");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "-196.15 °C",
+  );
+  await page.locator("[data-value]").fill("0");
+  assert.equal(await page.locator("[data-result]").textContent(), "-273.15");
+  await page.locator("[data-value]").fill("-0.000001");
+  assert.equal(await page.locator("[data-result]").textContent(), "—");
+  assert.match(
+    (await page.locator("[data-equation]").textContent()) ?? "",
+    /absolute zero/,
+  );
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator("[data-value]").fill("273.15");
+  assert.equal(await page.locator("[data-result]").textContent(), "0");
+  assert.equal(
+    await page.locator("[data-value]").getAttribute("aria-invalid"),
+    null,
+  );
+  await page.locator("[data-value]").fill("");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator('[data-quick-value="300"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "26.85");
   await page.goto(base + "/volume/ml-to-us-fl-oz/");
   await page.locator("[data-value]").fill("500");
   assert.equal(await page.locator("[data-result]").textContent(), "16.907");
@@ -357,6 +415,10 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["c to k", "/temperature/celsius-to-kelvin/"],
+    ["25 celsius to kelvin", "/temperature/celsius-to-kelvin/"],
+    ["k to c", "/temperature/kelvin-to-celsius/"],
+    ["300 kelvin to celsius", "/temperature/kelvin-to-celsius/"],
     ["ml to oz", "/volume/ml-to-us-fl-oz/"],
     ["ml to ounces", "/volume/ml-to-us-fl-oz/"],
     ["oz to ml", "/volume/us-fl-oz-to-ml/"],
@@ -644,6 +706,20 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "/tmp/unitconverterbase-fluid-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/temperature/celsius-to-kelvin/");
+  await page.locator('[data-quick-value="25"]').click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-kelvin-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/temperature/kelvin-to-celsius/");
+  await page.locator('[data-quick-value="77"]').click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-kelvin-desktop.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

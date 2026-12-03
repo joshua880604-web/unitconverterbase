@@ -1309,4 +1309,94 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "celsius-to-kelvin": {
+    primaryKeyword: "celsius to kelvin",
+    aliases: [
+      "c to k",
+      "°c to k",
+      "centigrade to kelvin",
+      "convert celsius to kelvin",
+      "celsius to kelvin conversion",
+    ],
+    introduction:
+      "Translate a Celsius thermometer reading into Kelvin for a scientific record or a calculation that requires absolute temperature. Adding the fixed offset changes the zero point while preserving the size of each scale interval.",
+    inputHint:
+      "Enter a Celsius reading at or above −273.15 °C. This converts a reading, not a temperature difference.",
+    steps: [
+      "Enter the absolute Celsius reading from the thermometer or record. Negative Celsius values are valid down to −273.15 °C.",
+      "Keep Celsius as the source and Kelvin as the destination. The calculator adds 273.15.",
+      "Read or copy the result in K. Keep unrounded values for later calculations and choose display precision that fits your measurement.",
+    ],
+    quickValues: [-273.15, -40, 0, 20, 25, 37],
+    cases: [
+      {
+        title: "A laboratory reading of 25 °C",
+        value: 25,
+        context:
+          "A sample is recorded at 25 °C, and a gas-law calculation requires the absolute temperature in kelvins.",
+        explanation:
+          "The input temperature becomes 298.15 K. Use the Kelvin value when the equation requires an absolute temperature.",
+      },
+      {
+        title: "A cold-chamber reading of −40 °C",
+        value: -40,
+        context:
+          "A test chamber reports −40 °C. Convert that same reading to Kelvin for the test record.",
+        explanation:
+          "Adding 273.15 gives 233.15 K. A negative Celsius value can represent a positive absolute temperature.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Why must gas-law calculations use Kelvin?",
+        answer:
+          "Gas-law temperature ratios and terms such as PV = nRT use temperature measured from absolute zero. A Celsius reading includes an offset, so substituting it directly changes the ratio. For example, 20 °C and 40 °C correspond to 293.15 K and 313.15 K. The second absolute temperature is not twice the first.",
+      },
+    ],
+  },
+  "kelvin-to-celsius": {
+    primaryKeyword: "kelvin to celsius",
+    aliases: [
+      "k to c",
+      "k to °c",
+      "kelvin to centigrade",
+      "convert kelvin to celsius",
+      "kelvin to celsius conversion",
+    ],
+    introduction:
+      "Read a scientific or instrument temperature in Celsius by moving the zero point from absolute zero to the Celsius reference. This is useful when comparing Kelvin-based data with a Celsius thermometer or a test specification.",
+    inputHint:
+      "Enter a Kelvin reading of 0 K or higher. The result may be negative in Celsius.",
+    steps: [
+      "Enter the Kelvin reading as a number. Use 0 for absolute zero.",
+      "Keep Kelvin as the source and Celsius as the destination. The calculator subtracts 273.15.",
+      "Read the Celsius result, including its sign. Adjust display precision and copy the value together with the °C unit if needed.",
+    ],
+    quickValues: [0, 77, 273.15, 298.15, 300, 373.15],
+    cases: [
+      {
+        title: "An instrument reading of 300 K",
+        value: 300,
+        context:
+          "An instrument displays 300 K. Express the reading in Celsius for a measurement log.",
+        explanation:
+          "Subtracting 273.15 gives 26.85 °C. The temperature is the same physical reading expressed on another scale.",
+      },
+      {
+        title: "A cryogenic test reading of 77 K",
+        value: 77,
+        context:
+          "A cryogenic test display shows 77 K. Convert the reported number to Celsius.",
+        explanation:
+          "The equivalent is −196.15 °C. Keep the negative sign when copying the Celsius value into a report.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Does 273 K equal 0 °C?",
+        answer:
+          "273 K equals −0.15 °C. Exactly 0 °C corresponds to 273.15 K. Using 273 as the offset gives a rough classroom approximation with a 0.15-degree difference.",
+      },
+    ],
+  },
 };
