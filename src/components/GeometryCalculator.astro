@@ -12,7 +12,8 @@ interface Props {
     | "concrete-tube"
     | "concrete-footing"
     | "concrete-steps"
-    | "concrete-post-hole";
+    | "concrete-post-hole"
+    | "concrete-wall";
 }
 const { mode, material } = Astro.props;
 const concrete = material?.startsWith("concrete-") ?? false;
@@ -24,73 +25,81 @@ const concrete = material?.startsWith("concrete-") ?? false;
   data-mode={mode}
   data-material-estimate={material}
   aria-label={
-    material === "concrete-post-hole"
-      ? "Post hole concrete calculator"
-      : material === "concrete-steps"
-        ? "Concrete steps calculator"
-        : material === "concrete-footing"
-          ? "Concrete footing calculator"
-          : material === "concrete-tube"
-            ? "Concrete tube calculator"
-            : material === "concrete-slab"
-              ? "Concrete slab calculator"
-              : material === "gravel"
-                ? "Gravel calculator"
-                : mode === "area"
-                  ? "Square footage calculator"
-                  : "Cubic yard calculator"
+    material === "concrete-wall"
+      ? "Concrete wall calculator"
+      : material === "concrete-post-hole"
+        ? "Post hole concrete calculator"
+        : material === "concrete-steps"
+          ? "Concrete steps calculator"
+          : material === "concrete-footing"
+            ? "Concrete footing calculator"
+            : material === "concrete-tube"
+              ? "Concrete tube calculator"
+              : material === "concrete-slab"
+                ? "Concrete slab calculator"
+                : material === "gravel"
+                  ? "Gravel calculator"
+                  : mode === "area"
+                    ? "Square footage calculator"
+                    : "Cubic yard calculator"
   }
 >
   <div class="calculator-heading">
     <span class="eyebrow">
-      {material === "concrete-post-hole"
-        ? "POST HOLE ESTIMATOR"
-        : material === "concrete-steps"
-          ? "CONCRETE STEPS ESTIMATOR"
-          : material === "concrete-footing"
-            ? "CONCRETE FOOTING ESTIMATOR"
-            : material === "concrete-tube"
-              ? "CONCRETE TUBE ESTIMATOR"
-              : material === "concrete-slab"
-                ? "CONCRETE SLAB ESTIMATOR"
-                : material === "gravel"
-                  ? "GRAVEL ESTIMATOR"
-                  : mode === "area"
-                    ? "AREA CALCULATOR"
-                    : "VOLUME CALCULATOR"}
+      {material === "concrete-wall"
+        ? "CONCRETE WALL ESTIMATOR"
+        : material === "concrete-post-hole"
+          ? "POST HOLE ESTIMATOR"
+          : material === "concrete-steps"
+            ? "CONCRETE STEPS ESTIMATOR"
+            : material === "concrete-footing"
+              ? "CONCRETE FOOTING ESTIMATOR"
+              : material === "concrete-tube"
+                ? "CONCRETE TUBE ESTIMATOR"
+                : material === "concrete-slab"
+                  ? "CONCRETE SLAB ESTIMATOR"
+                  : material === "gravel"
+                    ? "GRAVEL ESTIMATOR"
+                    : mode === "area"
+                      ? "AREA CALCULATOR"
+                      : "VOLUME CALCULATOR"}
     </span>
     <span class="local-label">
       <span></span> Calculated on your device
     </span>
   </div>
   <p class="geometry-help">
-    {material === "concrete-post-hole"
-      ? "Calculate the concrete around round or rectangular posts in round holes. Use actual outside post dimensions and the post depth within the concrete fill."
-      : material === "concrete-steps"
-        ? "Estimate equal-width steps filled solid down to a flat base. Add separate flights for different sizes, and use Quantity for identical flights."
-        : material === "concrete-footing"
-          ? "Add up to 20 non-overlapping footing groups. Use straight runs or a rectangular perimeter measured at its outside edges."
-          : material === "concrete-tube"
-            ? "Add up to 20 groups of solid round tubes or piers. Enter inside diameter, filled height, and the number of identical forms."
-            : material === "concrete-slab"
-              ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
-              : mode === "area"
-                ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
-                : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
+    {material === "concrete-wall"
+      ? "Estimate poured concrete for rectangular wall segments. Enter the wall face and thickness, then subtract non-overlapping door or window openings through the full thickness."
+      : material === "concrete-post-hole"
+        ? "Calculate the concrete around round or rectangular posts in round holes. Use actual outside post dimensions and the post depth within the concrete fill."
+        : material === "concrete-steps"
+          ? "Estimate equal-width steps filled solid down to a flat base. Add separate flights for different sizes, and use Quantity for identical flights."
+          : material === "concrete-footing"
+            ? "Add up to 20 non-overlapping footing groups. Use straight runs or a rectangular perimeter measured at its outside edges."
+            : material === "concrete-tube"
+              ? "Add up to 20 groups of solid round tubes or piers. Enter inside diameter, filled height, and the number of identical forms."
+              : material === "concrete-slab"
+                ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
+                : mode === "area"
+                  ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
+                  : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
   </p>
   <p class="input-hint">
     Use decimal measurements. For 5 ft 6 in, enter 5.5 feet or 66 inches.{" "}
-    {material === "concrete-post-hole"
-      ? "Enter the concrete fill depth after excluding any gravel layer. Post depth in concrete can be shorter than that fill depth, but cannot exceed it. Each dimension group has its own units."
-      : material === "concrete-steps"
-        ? "Count every filled tread, including the uppermost tread in this pour. Width, tread depth, and rise have separate units. Each tread is one rise taller than the previous one."
-        : material === "concrete-footing"
-          ? "Length, footing width, and thickness have separate units. Perimeter mode counts each corner once."
-          : material === "concrete-tube"
-            ? "Diameter and height have separate units. Zero diameter or height gives zero volume."
-            : mode === "area"
-              ? "Zero is accepted for a zero-area section."
-              : "Zero is accepted for a zero-area or zero-depth section."}
+    {material === "concrete-wall"
+      ? "Opening dimensions and thickness have their own units. Quantity repeats the whole wall and its openings. Keep wall segments non-overlapping and count each corner or intersection once."
+      : material === "concrete-post-hole"
+        ? "Enter the concrete fill depth after excluding any gravel layer. Post depth in concrete can be shorter than that fill depth, but cannot exceed it. Each dimension group has its own units."
+        : material === "concrete-steps"
+          ? "Count every filled tread, including the uppermost tread in this pour. Width, tread depth, and rise have separate units. Each tread is one rise taller than the previous one."
+          : material === "concrete-footing"
+            ? "Length, footing width, and thickness have separate units. Perimeter mode counts each corner once."
+            : material === "concrete-tube"
+              ? "Diameter and height have separate units. Zero diameter or height gives zero volume."
+              : mode === "area"
+                ? "Zero is accepted for a zero-area section."
+                : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   <div data-sections>
@@ -102,6 +111,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       footing={material === "concrete-footing"}
       steps={material === "concrete-steps"}
       postHole={material === "concrete-post-hole"}
+      wall={material === "concrete-wall"}
     />
   </div>
   <template data-row-template>
@@ -112,23 +122,26 @@ const concrete = material?.startsWith("concrete-") ?? false;
       footing={material === "concrete-footing"}
       steps={material === "concrete-steps"}
       postHole={material === "concrete-post-hole"}
+      wall={material === "concrete-wall"}
     />
   </template>
   <div class="geometry-actions">
     <button type="button" class="geometry-button geometry-add" data-add>
-      {material === "concrete-post-hole"
-        ? "Add hole group"
-        : material === "concrete-steps"
-          ? "Add step flight"
-          : material === "concrete-footing"
-            ? "Add footing group"
-            : material === "concrete-tube"
-              ? "Add tube group"
-              : material === "concrete-slab"
-                ? "Add slab"
-                : mode === "area"
-                  ? "Add area"
-                  : "Add section"}
+      {material === "concrete-wall"
+        ? "Add wall group"
+        : material === "concrete-post-hole"
+          ? "Add hole group"
+          : material === "concrete-steps"
+            ? "Add step flight"
+            : material === "concrete-footing"
+              ? "Add footing group"
+              : material === "concrete-tube"
+                ? "Add tube group"
+                : material === "concrete-slab"
+                  ? "Add slab"
+                  : mode === "area"
+                    ? "Add area"
+                    : "Add section"}
     </button>
     <button type="button" class="geometry-button" data-reset>
       Reset calculator
@@ -138,15 +151,17 @@ const concrete = material?.startsWith("concrete-") ?? false;
   {concrete && (
     <ConcreteSlabOptions
       context={
-        material === "concrete-post-hole"
-          ? "post-hole"
-          : material === "concrete-steps"
-            ? "steps"
-            : material === "concrete-footing"
-              ? "footing"
-              : material === "concrete-tube"
-                ? "tube"
-                : "slab"
+        material === "concrete-wall"
+          ? "wall"
+          : material === "concrete-post-hole"
+            ? "post-hole"
+            : material === "concrete-steps"
+              ? "steps"
+              : material === "concrete-footing"
+                ? "footing"
+                : material === "concrete-tube"
+                  ? "tube"
+                  : "slab"
       }
     />
   )}
@@ -264,6 +279,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
     const priceBasis =
       settings?.querySelector<HTMLSelectElement>("[data-price-basis]");
     let previousDensityUnit: DensityUnit = "kg-m3";
+    const wall = root.dataset.materialEstimate === "concrete-wall";
     const postHole = root.dataset.materialEstimate === "concrete-post-hole";
     const steps = root.dataset.materialEstimate === "concrete-steps";
     const footing = root.dataset.materialEstimate === "concrete-footing";
@@ -287,19 +303,21 @@ const concrete = material?.startsWith("concrete-") ?? false;
     const slabYieldNote = slabSettings?.querySelector<HTMLElement>(
       "[data-slab-yield-note]",
     );
-    const sectionLabel = postHole
-      ? "Hole group"
-      : steps
-        ? "Step flight"
-        : footing
-          ? "Footing group"
-          : tube
-            ? "Tube group"
-            : slab
-              ? "Slab"
-              : mode === "area"
-                ? "Area"
-                : "Section";
+    const sectionLabel = wall
+      ? "Wall group"
+      : postHole
+        ? "Hole group"
+        : steps
+          ? "Step flight"
+          : footing
+            ? "Footing group"
+            : tube
+              ? "Tube group"
+              : slab
+                ? "Slab"
+                : mode === "area"
+                  ? "Area"
+                  : "Section";
     let copyText = "";
     function select(row: HTMLElement, key: string): string {
       return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
@@ -312,16 +330,20 @@ const concrete = material?.startsWith("concrete-") ?? false;
         input.validity.badInput ||
         !Number.isFinite(value) ||
         value < 0 ||
-        ((key === "quantity" || key === "tread-count") &&
+        ((key === "quantity" ||
+          key === "tread-count" ||
+          key === "opening-quantity") &&
           (!Number.isSafeInteger(value) || value < 1));
       if (invalid) {
         input.setAttribute("aria-invalid", "true");
         throw new Error(
-          key === "tread-count"
-            ? "Filled tread count must be a positive whole number."
-            : key === "quantity"
-              ? "Quantity must be a positive whole number."
-              : "Complete every active measurement with a nonnegative number.",
+          key === "opening-quantity"
+            ? "Opening quantity must be a positive whole number."
+            : key === "tread-count"
+              ? "Filled tread count must be a positive whole number."
+              : key === "quantity"
+                ? "Quantity must be a positive whole number."
+                : "Complete every active measurement with a nonnegative number.",
         );
       }
       return value;
@@ -339,6 +361,11 @@ const concrete = material?.startsWith("concrete-") ?? false;
         row.querySelector<HTMLElement>("[data-width-label]")!.textContent =
           shape === "triangle" ? "Perpendicular height" : "Width";
       } else {
+        if (wall) {
+          dimensionGroup.hidden = false;
+          row.querySelector<HTMLElement>("[data-known-area]")!.hidden = true;
+          return;
+        }
         if (postHole) {
           dimensionGroup.hidden = true;
           row.querySelector<HTMLElement>("[data-circle]")!.hidden = false;
@@ -415,6 +442,24 @@ const concrete = material?.startsWith("concrete-") ?? false;
               quantity,
             };
       }
+      if (wall)
+        return {
+          mode: "wall",
+          length: number(row, "length"),
+          width: number(row, "width"),
+          unit: select(row, "unit"),
+          depth: number(row, "depth"),
+          depthUnit: select(row, "depth-unit"),
+          quantity,
+          openings: [
+            ...row.querySelectorAll<HTMLElement>("[data-opening]"),
+          ].map((opening) => ({
+            width: number(opening, "opening-width"),
+            height: number(opening, "opening-height"),
+            unit: select(opening, "opening-unit"),
+            quantity: number(opening, "opening-quantity"),
+          })),
+        };
       if (postHole) {
         const postShape = select(row, "post-shape") as
           "none" | "round" | "rectangle";
@@ -515,6 +560,24 @@ const concrete = material?.startsWith("concrete-") ?? false;
           .querySelectorAll("[aria-invalid]")
           .forEach((input) => input.removeAttribute("aria-invalid"));
         row.querySelector("[data-subtotal]")!.textContent = "";
+        if (wall) {
+          const openings = [
+            ...row.querySelectorAll<HTMLElement>("[data-opening]"),
+          ];
+          openings.forEach((opening, openingIndex) => {
+            const name = `Opening ${openingIndex + 1}`;
+            opening.querySelector("[data-opening-name]")!.textContent = name;
+            opening.setAttribute("aria-label", name);
+            opening
+              .querySelector("[data-remove-opening]")!
+              .setAttribute(
+                "aria-label",
+                `Remove opening ${openingIndex + 1} from wall group ${index + 1}`,
+              );
+          });
+          row.querySelector<HTMLButtonElement>("[data-add-opening]")!.disabled =
+            openings.length >= 20;
+        }
       });
       add.disabled = rows.length >= 20;
       status.textContent = add.disabled
@@ -550,7 +613,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         secondary.textContent = total.secondary
           .map((item) => `${formatResult(item.value, places)} ${item.unit}`)
           .join(" · ");
-        message.textContent = `${rows.length} ${postHole ? (rows.length === 1 ? "hole group" : "hole groups") : steps ? (rows.length === 1 ? "step flight" : "step flights") : footing ? (rows.length === 1 ? "footing group" : "footing groups") : tube ? (rows.length === 1 ? "tube group" : "tube groups") : rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
+        message.textContent = `${rows.length} ${wall ? (rows.length === 1 ? "wall group" : "wall groups") : postHole ? (rows.length === 1 ? "hole group" : "hole groups") : steps ? (rows.length === 1 ? "step flight" : "step flights") : footing ? (rows.length === 1 ? "footing group" : "footing groups") : tube ? (rows.length === 1 ? "tube group" : "tube groups") : rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
         copyText = [
           primary,
           ...total.secondary.map(
@@ -560,7 +623,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         rows.forEach(
           (row, index) =>
             (row.querySelector("[data-subtotal]")!.textContent =
-              `${mode === "area" ? "Area" : "Volume"}: ${formatResult(mode === "area" ? total.values[index] : convert(total.values[index], "volume", "ft3", "yd3"), places)} ${total.unit}`),
+              `${mode === "area" ? "Area" : wall ? "Net volume" : "Volume"}: ${formatResult(mode === "area" ? total.values[index] : convert(total.values[index], "volume", "ft3", "yd3"), places)} ${total.unit}`),
         );
         if (
           gravel &&
@@ -654,7 +717,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
             "[data-slab-measured]",
           )!;
           measured.hidden = false;
-          measured.textContent = `Measured ${postHole ? "post hole" : steps ? "step" : footing ? "footing" : tube ? "tube" : "slab"} volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
+          measured.textContent = `${wall ? "Net wall" : `Measured ${postHole ? "post hole" : steps ? "step" : footing ? "footing" : tube ? "tube" : "slab"}`} volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
           const bags = root.querySelector<HTMLElement>("[data-slab-bags]")!;
           const note = root.querySelector<HTMLElement>("[data-slab-bag-note]")!;
           bags.hidden = false;
@@ -785,6 +848,32 @@ const concrete = material?.startsWith("concrete-") ?? false;
     sections.addEventListener("change", update);
     precision.addEventListener("change", update);
     sections.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (wall && target.closest("[data-add-opening]")) {
+        const row = target.closest<HTMLElement>("[data-section]")!;
+        const list = row.querySelector<HTMLElement>("[data-openings]")!;
+        if (list.children.length >= 20) return;
+        const openingTemplate = row.querySelector<HTMLTemplateElement>(
+          "[data-opening-template]",
+        )!;
+        list.append(openingTemplate.content.cloneNode(true));
+        update();
+        list.lastElementChild
+          ?.querySelector<HTMLInputElement>("input")
+          ?.focus();
+        return;
+      }
+      if (wall && target.closest("[data-remove-opening]")) {
+        const opening = target.closest<HTMLElement>("[data-opening]")!;
+        const row = opening.closest<HTMLElement>("[data-section]")!;
+        const adjacent =
+          opening.previousElementSibling ?? opening.nextElementSibling;
+        opening.remove();
+        update();
+        if (adjacent) adjacent.querySelector<HTMLElement>("input")?.focus();
+        else row.querySelector<HTMLElement>("[data-add-opening]")?.focus();
+        return;
+      }
       const button = (event.target as Element).closest("[data-remove]");
       if (button && sections.children.length > 1) {
         const row = button.closest("[data-section]")!;
@@ -836,7 +925,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         slabYieldNote
       ) {
         slabAllowance.value = "0";
-        slabSupply.value = "bags";
+        slabSupply.value = wall ? "ready-mix" : "bags";
         slabProduct.value = "quikrete-80";
         slabYield.value = String(defaultConcreteOptions.bagYield);
         slabUnit.value = "ft3";

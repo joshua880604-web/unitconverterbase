@@ -12,7 +12,8 @@ export interface ConstructionTool {
     | "concrete-tube"
     | "concrete-footing"
     | "concrete-steps"
-    | "concrete-post-hole";
+    | "concrete-post-hole"
+    | "concrete-wall";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -727,6 +728,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Wall Calculator",
+        url: "/construction/concrete-wall-calculator/",
+      },
+      {
         label: "Concrete Steps Calculator",
         url: "/construction/concrete-steps-calculator/",
       },
@@ -1196,6 +1201,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Concrete Wall Calculator",
+        url: "/construction/concrete-wall-calculator/",
+      },
       {
         label: "Post Hole Concrete Calculator",
         url: "/construction/post-hole-concrete-calculator/",
@@ -1675,6 +1684,235 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Concrete Footing Calculator",
         url: "/construction/concrete-footing-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-wall-calculator",
+    name: "Concrete Wall Calculator",
+    mode: "volume",
+    estimator: "concrete-wall",
+    primaryKeyword: "concrete wall calculator",
+    aliases: [
+      "poured concrete wall calculator",
+      "wall concrete calculator",
+      "concrete calculator for walls",
+      "concrete wall volume calculator",
+      "concrete wall yardage calculator",
+    ],
+    description:
+      "Estimate poured concrete for walls from length, height and thickness. Subtract door and window openings, combine wall groups, and calculate volume, allowance and bags.",
+    introduction:
+      "Calculate the material volume of rectangular poured-concrete wall segments. Start with the wall face, subtract rectangular through-openings, and multiply by the uniform wall thickness. Add wall groups for different dimensions. This tool estimates concrete volume; it does not count masonry blocks or choose a structural wall design.",
+    steps: [
+      "Enter the wall segment length and height in one unit, then select thickness in its own unit. Use non-overlapping segment lengths so corners and intersections are counted once.",
+      "For each door or window opening, enter width, height and quantity. Openings must pass through the full thickness, fit within the wall face, and be non-overlapping. Their total area cannot exceed the wall face area.",
+      "Set Quantity for identical walls with the same openings. Add another wall group when the face dimensions, thickness or opening schedule differ. Openings are defined per wall and repeat with its Quantity.",
+      "Read the net concrete volume. Add any project-specific allowance, then choose ready-mix volume or bagged mix using the product label yield. The calculator combines all wall groups before rounding the total bags up.",
+    ],
+    formulaHeading: "Concrete wall volume with openings",
+    formulas: [
+      {
+        label: "Wall face",
+        equation: "gross face area = wall length × wall height",
+      },
+      {
+        label: "Openings per wall",
+        equation:
+          "opening area = sum (opening width × opening height × opening quantity)",
+      },
+      {
+        label: "Net wall concrete",
+        equation:
+          "net volume = (gross face area − opening area) × wall thickness × wall quantity",
+      },
+      {
+        label: "Allowance and bags",
+        equation:
+          "adjusted volume = sum (net wall volumes) × (1 + allowance % ÷ 100); bags = round up (adjusted volume ÷ product yield)",
+      },
+    ],
+    note: "Use one consistent length unit when calculating by hand. Every opening in this model removes concrete through the full uniform wall thickness. The tool checks individual opening dimensions and combined opening area, but does not position openings or detect overlapping rectangles. Confirm their layout from the project drawing. Wall group quantity repeats both the wall and its opening schedule. Foundation footings, floor slabs, pilasters, returns, tapers and partial-depth recesses need separate quantities. Wall thickness, reinforcement, loads and structural suitability follow the project design.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "A 20 ft × 8 ft wall, 8 inches thick",
+        context:
+          "Use one rectangular wall segment with no openings. Length is 20 ft, height is 8 ft and uniform thickness is 8 in. Keep allowance at 0%.",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+        explanation:
+          "The face area is 160 ft². Multiply by 8/12 ft thickness for 106.666667 ft³, or 3.950617 yd³. At the cited nominal 0.60 ft³ mixed yield per bag, the comparison estimate is 178 bags. Ready-mix mode displays volume without bag inputs.",
+      },
+      {
+        title: "One door and two windows in the same wall",
+        context:
+          "Start with the same 20 ft × 8 ft × 8 in wall. Subtract one 3 ft × 7 ft opening and two 3 ft × 4 ft openings. This example adds 5% allowance and uses a nominal 0.45 ft³ mixed yield per bag.",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [
+              {
+                width: 3,
+                height: 7,
+                unit: "ft",
+                quantity: 1,
+              },
+              {
+                width: 3,
+                height: 4,
+                unit: "ft",
+                quantity: 2,
+              },
+            ],
+          },
+        ],
+        concrete: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "Openings remove 21 + 24 = 45 ft², leaving 115 ft² of wall face. Net volume is 76.666667 ft³. With the example allowance, the estimate becomes 80.5 ft³ or 2.981481 yd³. Rounding the combined quantity up at the stated bag yield gives 179 bags.",
+      },
+    ],
+    table: [
+      {
+        label: "6 in thick",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "8 in thick",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "10 in thick",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 10,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "12 in thick",
+        sections: [
+          {
+            mode: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            depth: 12,
+            depthUnit: "inch",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "One 20 ft × 8 ft wall, no openings, 0% allowance, nominal 0.60 ft³ per bag",
+    tableNote:
+      "Thicknesses are example inputs for comparing material quantities. They are not wall design recommendations. Bag quantities use the cited product-yield example.",
+    faqs: [
+      {
+        question: "How much concrete is in a 20-foot wall?",
+        answer:
+          "Length alone is not enough; height and thickness also matter. A 20 ft long, 8 ft high wall that is 8 in thick contains about 3.950617 yd³ before openings or allowance. Enter the actual dimensions and subtract only the through-openings included in that wall.",
+      },
+      {
+        question: "How do I subtract doors and windows from concrete volume?",
+        answer:
+          "Add each opening size with its quantity. The calculator subtracts their combined face area and multiplies the remainder by wall thickness. One 3 ft × 7 ft opening and two 3 ft × 4 ft openings remove 45 ft² of face area. Check that those rectangles are inside the wall and do not overlap.",
+      },
+      {
+        question: "Does wall quantity repeat the openings too?",
+        answer:
+          "Yes. Openings are listed per wall. A wall group quantity of two repeats the wall dimensions and its complete opening schedule twice. Use a separate wall group if a second wall has different openings or dimensions.",
+      },
+      {
+        question: "Can I subtract a shallow recess as an opening?",
+        answer:
+          "Opening rows assume a void through the full wall thickness. A shallow recess removes less material, so entering its whole face as a through-opening would over-deduct concrete. Calculate the recess volume separately from its actual depth.",
+      },
+      {
+        question: "How should I measure wall corners and intersections?",
+        answer:
+          "Split the layout into non-overlapping rectangular wall segments. For example, when one segment includes a corner block, measure the adjacent segment from the inside face of that block rather than including it again. Do not add full outside lengths for every segment without resolving the shared corner volumes.",
+      },
+      {
+        question:
+          "Does this calculate blocks, footings or structural wall sizing?",
+        answer:
+          "It estimates poured-concrete wall material only. Block walls need a masonry-unit quantity calculation, and footings or slabs are additional concrete volumes. This tool does not choose wall thickness, reinforcement, load capacity, opening reinforcement or retaining-wall design.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
+        label: "Concrete Slab Calculator",
+        url: "/construction/concrete-slab-calculator/",
       },
       {
         label: "Cubic Yard Calculator",

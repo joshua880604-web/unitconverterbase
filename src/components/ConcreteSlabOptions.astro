@@ -5,7 +5,7 @@ import {
   concreteYieldReference,
 } from "../data/concrete-slab";
 interface Props {
-  context?: "slab" | "tube" | "footing" | "steps" | "post-hole";
+  context?: "slab" | "tube" | "footing" | "steps" | "post-hole" | "wall";
 }
 const { context = "slab" } = Astro.props;
 ---
@@ -28,8 +28,12 @@ const { context = "slab" } = Astro.props;
     <label>
       Supply format
       <select data-slab-supply>
-        <option value="bags">Bagged mix — volume and bags</option>
-        <option value="ready-mix">Ready-mix — volume only</option>
+        <option value="bags" selected={context !== "wall"}>
+          Bagged mix — volume and bags
+        </option>
+        <option value="ready-mix" selected={context === "wall"}>
+          Ready-mix — volume only
+        </option>
       </select>
     </label>
   </div>
@@ -37,7 +41,7 @@ const { context = "slab" } = Astro.props;
     The starting allowance is 0%. Enter a project-specific percentage to add to
     measured volume.
   </p>
-  <div data-slab-bag-fields>
+  <div data-slab-bag-fields hidden={context === "wall"}>
     <label>
       Product yield example
       <select data-slab-product>
@@ -79,14 +83,16 @@ const { context = "slab" } = Astro.props;
     </p>
   </div>
   <p class="input-hint">
-    {context === "post-hole"
-      ? "This estimates material from a cylindrical concrete fill and the post segment inside it. Hole sizing, embedment, frost depth and load capacity follow the project design."
-      : context === "steps"
-        ? "This estimates solid steps filled down to a flat base. Tread dimensions, reinforcement, foundations, and code compliance follow the project design."
-        : context === "footing"
-          ? "This is a material quantity estimate for specified strip or perimeter dimensions. Footing width, thickness, embedment, reinforcement, and bearing capacity follow the project design."
-          : context === "tube"
-            ? "The calculator estimates a solid cylindrical fill from the inside diameter and filled height you enter. Footing diameter, embedment, reinforcement, and load capacity follow the project design."
-            : "The calculator estimates material quantity for the slab dimensions you enter. Slab thickness, reinforcement, and suitability follow the project design."}
+    {context === "wall"
+      ? "This estimates poured-concrete wall material. Wall thickness, opening layout, reinforcement, loads and suitability follow the project design. Footings and slabs are separate quantities."
+      : context === "post-hole"
+        ? "This estimates material from a cylindrical concrete fill and the post segment inside it. Hole sizing, embedment, frost depth and load capacity follow the project design."
+        : context === "steps"
+          ? "This estimates solid steps filled down to a flat base. Tread dimensions, reinforcement, foundations, and code compliance follow the project design."
+          : context === "footing"
+            ? "This is a material quantity estimate for specified strip or perimeter dimensions. Footing width, thickness, embedment, reinforcement, and bearing capacity follow the project design."
+            : context === "tube"
+              ? "The calculator estimates a solid cylindrical fill from the inside diameter and filled height you enter. Footing diameter, embedment, reinforcement, and load capacity follow the project design."
+              : "The calculator estimates material quantity for the slab dimensions you enter. Slab thickness, reinforcement, and suitability follow the project design."}
   </p>
 </fieldset>

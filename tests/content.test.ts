@@ -443,3 +443,34 @@ test("post-hole intent is distinct from full cylindrical fills and examples subt
     "/construction/concrete-tube-calculator/",
   );
 });
+
+test("poured wall intent owns its aliases and accurate opening examples", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-wall-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateConcrete(item.sections, item.concrete).bags,
+    ),
+    [178, 179],
+  );
+  assert.deepEqual(
+    tool.table.map((item) => calculateConcrete(item.sections).bags),
+    [134, 178, 223, 267],
+  );
+  for (const keyword of [
+    "concrete wall calculator",
+    "poured concrete wall calculator",
+    "concrete calculator for walls",
+  ])
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-wall-calculator/"],
+    );
+  assert.ok(!tool.aliases.includes("concrete block wall calculator"));
+  assert.match(tool.note, /does not position openings/);
+});

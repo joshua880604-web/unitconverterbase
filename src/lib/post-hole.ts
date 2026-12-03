@@ -1,4 +1,4 @@
-import { dimensionUnits } from "../data/geometry-units";
+import { lengthFraction as measure, volumeFeet } from "./geometry-fractions";
 import {
   fraction,
   decimal,
@@ -7,7 +7,6 @@ import {
   add,
   divide,
   compare,
-  fractionNumber,
   type Fraction,
 } from "./decimal-fraction";
 export interface PostHoleInput {
@@ -22,18 +21,6 @@ export interface PostHoleInput {
   postUnit?: string;
   postDepth?: number;
   postDepthUnit?: string;
-}
-function measure(
-  value: number | undefined,
-  unit: string | undefined,
-): Fraction {
-  const definition = dimensionUnits.find((item) => item.id === unit);
-  if (!definition) throw new Error("Choose a supported length unit.");
-  if (value === undefined || !Number.isFinite(value) || value < 0)
-    throw new Error(
-      "Enter a finite, nonnegative measurement in every active field.",
-    );
-  return multiply(decimal(value), decimal(definition.factor));
 }
 const square = (value: Fraction) => multiply(value, value);
 /** Per hole in m³: rational + circular × π. Post dimensions describe its outside profile. */
@@ -90,19 +77,8 @@ export function postHoleParts(input: PostHoleInput) {
 /** Display volume in ft³. Bag ceilings retain full fractions and bounded π separately. */
 export function postHoleVolume(input: PostHoleInput, quantity: number) {
   const parts = postHoleParts(input);
-  const foot = decimal(0.3048);
-  const cubicFoot = multiply(square(foot), foot);
-  const total = multiply(
-    divide(
-      add(parts.rational, multiply(parts.circular, decimal(Math.PI))),
-      cubicFoot,
-    ),
-    decimal(quantity),
+  return volumeFeet(
+    add(parts.rational, multiply(parts.circular, decimal(Math.PI))),
+    quantity,
   );
-  const result = fractionNumber(total);
-  if (!Number.isFinite(result) || result < 0 || (total.n > 0n && result === 0))
-    throw new Error(
-      "These measurements are outside the calculator's numeric range.",
-    );
-  return result;
 }

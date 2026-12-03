@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 53 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 54 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 8 construction calculators, with 53 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 9 construction calculators, with 54 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -131,3 +131,10 @@ The shared concrete engine combines the arithmetic-series coefficient with exact
 `/construction/post-hole-concrete-calculator/` owns post-hole and fence-post concrete quantity searches. It models a cylindrical concrete fill and subtracts a round or rectangular post over only its overlap with that fill. The concrete fill depth excludes gravel. Actual outside post dimensions and post overlap depth have separate units from hole size and fill depth. Geometric fit uses exact decimal comparisons, including the diagonal of rectangular posts. Fit checks do not establish installation clearance or structural suitability. A shorter post overlap leaves concrete below its end; no pad is added automatically.
 
 `src/lib/post-hole.ts` resolves the per-hole volume as a rational term plus a rational coefficient of pi. That preserves circular subtraction before display conversion and feeds the existing bounded-pi bag ceilings. The decimal fraction helper converts rational results after arithmetic to keep small positive gaps through unit changes. Existing allowance, ready-mix, nominal/custom product yields and combined whole-bag rounding are reused. Use a sealed outside profile for hollow posts; irregular holes and concrete entering a hollow interior require separate quantities.
+
+
+## Poured concrete walls
+
+`/construction/concrete-wall-calculator/` owns poured-wall volume searches. Each rectangular wall group uses length, height and independent thickness units. Up to 20 rectangular through-opening groups per wall have their own units and positive whole quantities. Their dimensions must fit the face and their combined area cannot exceed it. The user supplies a non-overlapping opening layout; positions are not modeled. Wall Quantity repeats the complete wall and its openings. Wall segments must also avoid double-counting corners and intersections. Footings, slabs, partial recesses, tapers and masonry blocks retain separate scopes.
+
+`src/lib/concrete-wall.ts` subtracts opening areas using exact fractions before multiplying thickness. Exact net quantities feed shared bag ceilings and the final display conversion. `src/lib/geometry-fractions.ts` holds shared exact length validation and volume conversion for walls and post holes. The wall UI starts and resets in ready-mix mode, while bagged mix remains available with the same documented yield presets and custom yield units.

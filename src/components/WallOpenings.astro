@@ -1,0 +1,93 @@
+---
+import { dimensionUnits } from "../data/geometry-units";
+---
+
+<div data-wall-openings>
+  <p class="opening-heading">Openings per wall</p>
+  <p class="opening-hint">
+    Add rectangular openings that pass through the full wall thickness. Keep
+    them inside this wall and non-overlapping. Quantity above repeats the whole
+    wall with these openings.
+  </p>
+  <div data-openings></div>
+  <template data-opening-template>
+    <div class="wall-opening" data-opening role="group" aria-label="Opening 1">
+      <p class="opening-heading" data-opening-name>
+        Opening 1
+      </p>
+      <div class="geometry-fields">
+        <label>
+          Opening width
+          <input
+            data-opening-width
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+          />
+        </label>
+        <label>
+          Opening height
+          <input
+            data-opening-height
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+          />
+        </label>
+      </div>
+      <div class="geometry-fields opening-controls">
+        <label>
+          Opening dimension unit
+          <select data-opening-unit>
+            {dimensionUnits.map((unit) => (
+              <option value={unit.id} selected={unit.id === "ft"}>
+                {unit.name} ({unit.symbol})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Opening quantity
+          <input
+            data-opening-quantity
+            type="number"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            value="1"
+          />
+        </label>
+      </div>
+      <button type="button" class="geometry-button" data-remove-opening>
+        Remove opening
+      </button>
+    </div>
+  </template>
+  <button type="button" class="geometry-button" data-add-opening>
+    Add opening
+  </button>
+</div>
+<style>
+  .opening-heading {
+    color: #315eaa;
+    font-size: 13px;
+    font-weight: 650;
+    margin: 0 0 8px;
+  }
+  .opening-hint {
+    color: #627491;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0 0 12px;
+  }
+  .wall-opening {
+    border-left: 2px solid #dce9ff;
+    padding: 0 0 0 14px;
+    margin: 18px 0;
+  }
+  .opening-controls {
+    margin: 14px 0;
+  }
+</style>

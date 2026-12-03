@@ -1,3 +1,4 @@
+import { wallVolumeFeet, type WallOpening } from "./concrete-wall";
 import { postHoleVolume, type PostHoleInput } from "./post-hole";
 import { decimal, multiply, compare } from "./decimal-fraction";
 import { convert } from "./conversion";
@@ -20,7 +21,9 @@ export interface VolumeSection extends PostHoleInput {
     | "strip"
     | "perimeter"
     | "steps"
-    | "post-hole";
+    | "post-hole"
+    | "wall";
+  openings?: WallOpening[];
   treadCount?: number;
   treadDepth?: number;
   treadUnit?: string;
@@ -93,6 +96,7 @@ export function areaOfSection(section: AreaSection): number {
 export function volumeOfSection(section: VolumeSection): number {
   const count = quantity(section.quantity);
   if (section.mode === "post-hole") return postHoleVolume(section, count);
+  if (section.mode === "wall") return wallVolumeFeet(section, count);
   let area: number;
   if (section.mode === "dimensions") {
     area = product(

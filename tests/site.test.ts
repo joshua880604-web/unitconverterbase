@@ -471,6 +471,15 @@ try {
       "rectangular perimeter footing calculator",
       "/construction/concrete-footing-calculator/",
     ],
+    ["concrete wall calculator", "/construction/concrete-wall-calculator/"],
+    [
+      "poured concrete wall calculator",
+      "/construction/concrete-wall-calculator/",
+    ],
+    [
+      "concrete calculator for walls",
+      "/construction/concrete-wall-calculator/",
+    ],
     [
       "post hole concrete calculator",
       "/construction/post-hole-concrete-calculator/",

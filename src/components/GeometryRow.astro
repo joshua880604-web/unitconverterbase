@@ -1,4 +1,5 @@
 ---
+import WallOpenings from "./WallOpenings.astro";
 import PostHoleFields from "./PostHoleFields.astro";
 import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
 import type { GeometryMode } from "../lib/geometry";
@@ -10,6 +11,7 @@ interface Props {
   footing?: boolean;
   steps?: boolean;
   postHole?: boolean;
+  wall?: boolean;
 }
 const {
   mode,
@@ -19,29 +21,36 @@ const {
   footing = false,
   steps = false,
   postHole = false,
+  wall = false,
 } = Astro.props;
 ---
 
 <fieldset class="geometry-section" data-section>
   <legend data-section-name>
-    {postHole
-      ? "Hole group 1"
-      : steps
-        ? "Step flight 1"
-        : footing
-          ? "Footing group 1"
-          : tube
-            ? "Tube group 1"
-            : slab
-              ? "Slab 1"
-              : mode === "area"
-                ? "Area 1"
-                : "Section 1"}
+    {wall
+      ? "Wall group 1"
+      : postHole
+        ? "Hole group 1"
+        : steps
+          ? "Step flight 1"
+          : footing
+            ? "Footing group 1"
+            : tube
+              ? "Tube group 1"
+              : slab
+                ? "Slab 1"
+                : mode === "area"
+                  ? "Area 1"
+                  : "Section 1"}
   </legend>
   <div class="geometry-row-top">
     <label>
       {tube ? "Shape" : mode === "area" ? "Shape" : "Input method"}
-      {postHole ? (
+      {wall ? (
+        <select data-method>
+          <option value="wall">Rectangular wall</option>
+        </select>
+      ) : postHole ? (
         <select data-method>
           <option value="post-hole">Round hole</option>
         </select>
@@ -95,19 +104,27 @@ const {
   </div>
   <div class="geometry-fields" data-dimensions hidden={tube || postHole}>
     <label hidden={steps}>
-      <span data-length-label>{footing ? "Run length" : "Length"}</span>
+      <span data-length-label>
+        {wall ? "Wall length" : footing ? "Run length" : "Length"}
+      </span>
       <input
         data-length
         type="number"
         min="0"
         step="any"
         inputmode="decimal"
-        value={initial ? (footing ? 20 : 12) : undefined}
+        value={initial ? (wall || footing ? 20 : 12) : undefined}
       />
     </label>
     <label hidden={footing}>
       <span data-width-label>
-        {steps ? "Flight width" : footing ? "Outside width" : "Width"}
+        {wall
+          ? "Wall height"
+          : steps
+            ? "Flight width"
+            : footing
+              ? "Outside width"
+              : "Width"}
       </span>
       <input
         data-width
@@ -115,7 +132,7 @@ const {
         min="0"
         step="any"
         inputmode="decimal"
-        value={initial ? (steps ? 4 : 10) : undefined}
+        value={initial ? (wall ? 8 : steps ? 4 : 10) : undefined}
       />
     </label>
   </div>
@@ -137,15 +154,17 @@ const {
   <div data-dimension-unit>
     <label>
       <span data-dimension-unit-label>
-        {postHole
-          ? "Hole diameter unit"
-          : steps
-            ? "Width unit"
-            : footing
-              ? "Length unit"
-              : tube
-                ? "Diameter unit"
-                : "Dimension unit"}
+        {wall
+          ? "Wall length and height unit"
+          : postHole
+            ? "Hole diameter unit"
+            : steps
+              ? "Width unit"
+              : footing
+                ? "Length unit"
+                : tube
+                  ? "Diameter unit"
+                  : "Dimension unit"}
       </span>
       <select data-unit>
         {dimensionUnits.map((unit) => (
@@ -251,17 +270,19 @@ const {
       </div>
       <div class="geometry-fields">
         <label>
-          {postHole
-            ? "Concrete fill depth"
-            : steps
-              ? "Rise per step"
-              : footing
-                ? "Footing thickness"
-                : tube
-                  ? "Filled height"
-                  : slab
-                    ? "Slab thickness"
-                    : "Depth"}
+          {wall
+            ? "Wall thickness"
+            : postHole
+              ? "Concrete fill depth"
+              : steps
+                ? "Rise per step"
+                : footing
+                  ? "Footing thickness"
+                  : tube
+                    ? "Filled height"
+                    : slab
+                      ? "Slab thickness"
+                      : "Depth"}
           <input
             data-depth
             type="number"
@@ -270,29 +291,33 @@ const {
             inputmode="decimal"
             value={
               initial
-                ? postHole
-                  ? 30
-                  : steps
-                    ? 6
-                    : footing
-                      ? 8
-                      : 4
+                ? wall
+                  ? 8
+                  : postHole
+                    ? 30
+                    : steps
+                      ? 6
+                      : footing
+                        ? 8
+                        : 4
                 : undefined
             }
           />
         </label>
         <label>
-          {postHole
-            ? "Fill depth unit"
-            : steps
-              ? "Rise unit"
-              : footing
-                ? "Thickness unit"
-                : tube
-                  ? "Height unit"
-                  : slab
-                    ? "Thickness unit"
-                    : "Depth unit"}
+          {wall
+            ? "Thickness unit"
+            : postHole
+              ? "Fill depth unit"
+              : steps
+                ? "Rise unit"
+                : footing
+                  ? "Thickness unit"
+                  : tube
+                    ? "Height unit"
+                    : slab
+                      ? "Thickness unit"
+                      : "Depth unit"}
           <select data-depth-unit>
             {dimensionUnits.map((unit) => (
               <option
@@ -308,5 +333,6 @@ const {
     </>
   )}
   {postHole && <PostHoleFields initial={initial} />}
+  {wall && <WallOpenings />}
   <p class="geometry-subtotal" data-subtotal></p>
 </fieldset>

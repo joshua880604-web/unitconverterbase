@@ -1,3 +1,4 @@
+import { wallVolumeM3 } from "./concrete-wall";
 import { postHoleParts } from "./post-hole";
 import {
   fraction,
@@ -49,6 +50,11 @@ function exactSectionM3(section: VolumeSection): ExactVolume {
     unitFactor("length", section.depthUnit),
   );
   const count = decimal(section.quantity);
+  if (section.mode === "wall")
+    return {
+      rational: multiply(wallVolumeM3(section), count),
+      circular: fraction(0n),
+    };
   if (section.mode === "post-hole") {
     const parts = postHoleParts(section);
     return {
