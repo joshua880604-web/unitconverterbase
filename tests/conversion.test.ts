@@ -18,6 +18,10 @@ const cases: [string, string, string, number, number][] = [
   ["weight", "kg", "lb", 0.45359237, 1],
   ["weight", "lb", "kg", 150, 68.0388555],
   ["weight", "g", "oz", 28.349523125, 1],
+  ["weight", "g", "lb", 453.59237, 1],
+  ["weight", "g", "lb", 500, 1.1023113109243878],
+  ["weight", "lb", "g", 0.5, 226.796185],
+  ["weight", "lb", "g", 1.5, 680.388555],
   ["temperature", "c", "f", 0, 32],
   ["temperature", "f", "c", 212, 100],
   ["volume", "l", "usgal", 3.785411784, 1],
@@ -74,8 +78,8 @@ test("all supported unit pairs round trip, including negative temperatures", () 
         close(convert(value, category.id, from.id, from.id), value);
       }
 });
-test("all thirty-two dedicated tools have a valid conversion pair", () => {
-  assert.equal(tools.length, 32);
+test("all thirty-four dedicated tools have a valid conversion pair", () => {
+  assert.equal(tools.length, 34);
   for (const tool of tools)
     assert.ok(Number.isFinite(convert(1, tool.category, tool.from, tool.to)));
 });
@@ -139,4 +143,10 @@ test("Kelvin and Celsius preserve absolute zero and readings near it", () => {
   const deltaKelvin =
     convert(30, "temperature", "c", "k") - convert(20, "temperature", "c", "k");
   close(deltaKelvin, 10);
+});
+
+test("standard pound, ounce and gram definitions agree", () => {
+  close(convert(16, "weight", "oz", "g"), convert(1, "weight", "lb", "g"));
+  close(convert(1, "weight", "lb", "g"), 453.59237);
+  close(convert(1000, "weight", "g", "lb"), convert(1, "weight", "kg", "lb"));
 });

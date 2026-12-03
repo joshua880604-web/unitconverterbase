@@ -283,6 +283,48 @@ try {
     (await page.locator("[data-equation]").textContent()) ?? "",
     /absolute zero/,
   );
+  await page.goto(base + "/weight/grams-to-pounds/");
+  await page.locator('[data-quick-value="500"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "1.1023");
+  assert.equal(await page.locator("[data-result-unit]").textContent(), "lb");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "1.1023 lb",
+  );
+  await page.locator("[data-precision]").selectOption("6");
+  assert.equal(await page.locator("[data-result]").textContent(), "1.102311");
+  await page.locator("[data-swap]").click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "lb");
+  assert.equal(await page.locator("[data-to]").inputValue(), "g");
+  await page.locator("[data-value]").fill("1");
+  assert.equal(await page.locator("[data-result]").textContent(), "453.59237");
+  await page.locator('[data-quick-value="1000"]').click();
+  assert.equal(await page.locator("[data-from]").inputValue(), "g");
+  assert.equal(await page.locator("[data-to]").inputValue(), "lb");
+  assert.equal(await page.locator("[data-result]").textContent(), "2.204623");
+  await page.locator(".reverse-link").click();
+  await page.waitForURL("**/weight/pounds-to-grams/");
+  await page.locator('[data-quick-value="0.5"]').click();
+  assert.equal(await page.locator("[data-result]").textContent(), "226.7962");
+  assert.equal(await page.locator("[data-result-unit]").textContent(), "g");
+  await page.locator("[data-copy]").click();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "226.7962 g",
+  );
+  await page.locator("[data-value]").fill("1.5");
+  await page.locator("[data-precision]").selectOption("6");
+  assert.equal(await page.locator("[data-result]").textContent(), "680.388555");
+  await page.locator("[data-value]").fill("1.8");
+  assert.equal(await page.locator("[data-result]").textContent(), "816.466266");
+  await page.locator("[data-value]").fill("");
+  assert.equal(await page.locator("[data-copy]").isDisabled(), true);
+  await page.locator('[data-quick-value="5"]').click();
+  assert.equal(
+    await page.locator("[data-result]").textContent(),
+    "2,267.96185",
+  );
   await page.goto(base + "/temperature/celsius-to-kelvin/");
   await page.locator('[data-quick-value="25"]').click();
   assert.equal(await page.locator("[data-result]").textContent(), "298.15");
@@ -415,6 +457,11 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["g to lbs", "/weight/grams-to-pounds/"],
+    ["500 grams to pounds", "/weight/grams-to-pounds/"],
+    ["lbs to grams", "/weight/pounds-to-grams/"],
+    ["0.5 pounds to grams", "/weight/pounds-to-grams/"],
+    ["How many grams are in one pound?", "/weight/pounds-to-grams/"],
     ["c to k", "/temperature/celsius-to-kelvin/"],
     ["25 celsius to kelvin", "/temperature/celsius-to-kelvin/"],
     ["k to c", "/temperature/kelvin-to-celsius/"],
@@ -720,6 +767,20 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "/tmp/unitconverterbase-kelvin-desktop.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/weight/grams-to-pounds/");
+  await page.locator('[data-quick-value="500"]').click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-gram-pound-mobile.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/weight/pounds-to-grams/");
+  await page.locator('[data-quick-value="0.5"]').click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({
+    path: "/tmp/unitconverterbase-gram-pound-desktop.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);

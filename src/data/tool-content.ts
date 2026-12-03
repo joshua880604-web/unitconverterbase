@@ -1399,4 +1399,95 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
   },
+  "grams-to-pounds": {
+    primaryKeyword: "grams to pounds",
+    aliases: [
+      "g to lb",
+      "g to lbs",
+      "grams to lbs",
+      "gram to pound",
+      "convert grams to pounds",
+    ],
+    introduction:
+      "Read a gram-based mass in decimal pounds when comparing package weights, ingredient quantities, or product specifications. The conversion applies to the stated mass. For a parcel, include the packaging when the shipping limit applies to the entire package.",
+    inputHint:
+      "Enter grams, such as 500. The result is decimal pounds using the standard avoirdupois definition.",
+    steps: [
+      "Enter the mass in grams from your scale or label. Use the same basis, such as net or packed mass, when comparing two measurements.",
+      "Keep Grams as the source and Pounds as the destination. The calculator divides by 453.59237.",
+      "Read the decimal-pound result, adjust decimal places, and copy the value with its lb unit. Retain extra digits if you will use the result in another calculation.",
+    ],
+    quickValues: [100, 250, 453.59237, 500, 1000, 2000],
+    cases: [
+      {
+        title: "A 500 g package",
+        value: 500,
+        context:
+          "A small package has a measured packed mass of 500 g. Express that same packed mass in pounds.",
+        explanation:
+          "The package weighs about 1.102311 lb. This is a decimal-pound result. The fractional part does not directly represent ounces.",
+      },
+      {
+        title: "A 250 g ingredient portion",
+        value: 250,
+        context:
+          "A recipe specifies 250 g of an ingredient, while a comparison chart uses pounds by weight.",
+        explanation:
+          "The portion is approximately 0.551156 lb. A mass conversion is independent of ingredient density. Measuring this amount in cups would require additional information about the ingredient.",
+      },
+    ],
+    extraFaq: [
+      {
+        question:
+          "Should I round a gram-to-pound result before comparing a weight limit?",
+        answer:
+          "Compare using the unrounded converted amount when possible, then apply the specific limit or carrier rounding rule. Display rounding can hide a small excess. The number of displayed digits also does not increase the accuracy of the original scale reading.",
+      },
+    ],
+  },
+  "pounds-to-grams": {
+    primaryKeyword: "pounds to grams",
+    aliases: [
+      "lb to g",
+      "lbs to g",
+      "lbs to grams",
+      "pound to gram",
+      "convert pounds to grams",
+    ],
+    introduction:
+      "Express a pound-based ingredient amount or product mass in grams for a metric kitchen scale or a specification sheet. Decimal pounds and a pounds-and-ounces label need different input preparation. Convert any ounce portion to a fraction of a pound before entering it.",
+    inputHint:
+      "Enter decimal pounds. For example, 1 lb 8 oz is 1.5 lb and half a pound is 0.5 lb.",
+    steps: [
+      "Write the source mass in decimal pounds. If ounces are listed too, divide that portion by 16 and add it to the whole pounds.",
+      "Enter the resulting number with Pounds selected as the source and Grams as the destination.",
+      "Read the gram result. Choose a final amount that matches the resolution of your scale and copy the value if needed.",
+    ],
+    quickValues: [0.25, 0.5, 1, 2, 5, 10],
+    cases: [
+      {
+        title: "Half a pound in a recipe",
+        value: 0.5,
+        context:
+          "A recipe calls for half a pound of an ingredient by weight. Convert the amount for a scale that reads grams.",
+        explanation:
+          "The exact conversion is 226.796185 g. A scale that reads whole grams would show about 227 g. The conversion factor remains exact even when the scale has a coarser resolution.",
+      },
+      {
+        title: "A 5 lb bag",
+        value: 5,
+        context:
+          "A product bag lists a net mass of 5 lb. Convert the labeled net mass to grams.",
+        explanation:
+          "The labeled amount converts to 2,267.96185 g. Packaging adds mass, so a packed shipping weight can differ from the net contents printed on the bag.",
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Can I use pounds to grams for a fluid-ounce recipe amount?",
+        answer:
+          "This tool converts mass. A fluid ounce measures volume, and its mass depends on the ingredient’s density. For a liquid volume label, use a fluid-ounce volume conversion or weigh the ingredient as directed by the recipe.",
+      },
+    ],
+  },
 };

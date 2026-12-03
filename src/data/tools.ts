@@ -829,6 +829,56 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    category: "weight",
+    slug: "grams-to-pounds",
+    name: "grams to pounds",
+    from: "g",
+    to: "lb",
+    tableValues: [1, 10, 100, 250, 453.59237, 500, 1000, 2000],
+    description:
+      "Convert grams to pounds for packages, ingredients, and product weights. Use an accurate calculator, reference table, and worked mass-conversion examples.",
+    formula: "pounds = grams ÷ 453.59237",
+    example: "A 500 g package weighs 500 ÷ 453.59237 ≈ 1.102311 lb.",
+    note: "This tool uses the international avoirdupois pound, defined as exactly 453.59237 grams. Its result is decimal pounds. A value of 1.5 lb means 1 lb 8 oz because one pound contains 16 weight ounces.",
+    faq: [
+      {
+        question: "Is 500 grams one pound?",
+        answer:
+          "500 g is approximately 1.102311 lb. One pound is exactly 453.59237 g, so a 500 g package is about 46.41 g heavier than one pound.",
+      },
+      {
+        question: "Does this conversion use troy pounds?",
+        answer:
+          "This calculator uses the avoirdupois pound found on ordinary product and shipping labels. A troy pound is a different mass unit. Check the stated unit system for specialist or historical measurements.",
+      },
+    ],
+  },
+  {
+    category: "weight",
+    slug: "pounds-to-grams",
+    name: "pounds to grams",
+    from: "lb",
+    to: "g",
+    tableValues: [0.25, 0.5, 1, 1.5, 2, 2.2, 5, 10, 16],
+    description:
+      "Convert pounds to grams with the exact 453.59237 factor. Find recipe and package examples, decimal-pound guidance, and a common conversion table.",
+    formula: "grams = pounds × 453.59237",
+    example: "Half a pound equals 0.5 × 453.59237 = 226.796185 g.",
+    note: "The labels lb and lbs both refer to pounds. Enter decimal pounds in the calculator. For a combined weight in pounds and ounces, divide the ounces by 16 and add that fraction to the pounds first.",
+    faq: [
+      {
+        question: "How many grams are in one pound?",
+        answer:
+          "One international avoirdupois pound equals exactly 453.59237 g. For a rough estimate, 454 g is close to one pound, but the calculator uses the full definition.",
+      },
+      {
+        question: "How do I convert 1 lb 8 oz to grams?",
+        answer:
+          "8 oz is half a pound, so 1 lb 8 oz is 1.5 lb. Enter 1.5 in the calculator to get 680.388555 g. Entering 1.8 would describe a different mass.",
+      },
+    ],
+  },
 ];
 export const toolUrl = (tool: Tool) => `/${tool.category}/${tool.slug}/`;
 
@@ -846,6 +896,8 @@ const popularSlugs = [
   "ml-to-us-fl-oz",
   "us-fl-oz-to-ml",
   "grams-to-ounces",
+  "grams-to-pounds",
+  "pounds-to-grams",
   "inches-to-mm",
   "feet-to-meters",
   "liters-to-us-gallons",

@@ -169,3 +169,24 @@ test("Kelvin conversion aliases and numeric queries have directional owners", ()
     );
   }
 });
+
+test("gram and pound aliases and numeric queries have one directional owner", () => {
+  for (const [keyword, expected] of [
+    ["g to lbs", "/weight/grams-to-pounds/"],
+    ["grams to lbs", "/weight/grams-to-pounds/"],
+    ["500 grams to pounds", "/weight/grams-to-pounds/"],
+    ["lb to g", "/weight/pounds-to-grams/"],
+    ["lbs to grams", "/weight/pounds-to-grams/"],
+    ["0.5 pounds to grams", "/weight/pounds-to-grams/"],
+    ["How many grams are in one pound?", "/weight/pounds-to-grams/"],
+  ]) {
+    const owners = pageIntents.filter((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+    );
+    assert.deepEqual(
+      owners.map((page) => page.url),
+      [expected],
+      keyword,
+    );
+  }
+});
