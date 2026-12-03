@@ -1,3 +1,4 @@
+import { calculateGravel } from "../src/lib/gravel";
 import { constructionTools, constructionUrl } from "../src/data/construction";
 import { calculateGeometry } from "../src/lib/geometry";
 import { informationPages } from "../src/data/site";
@@ -227,4 +228,32 @@ test("construction content assigns geometry tasks separately from conversions", 
     owners.get("cubic feet to cubic yards"),
     "/volume/cubic-feet-to-cubic-yards/",
   );
+});
+
+test("gravel content keeps material-specific searches on one tool and calculates case masses", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "gravel-calculator",
+  )!;
+  assert.equal(tool.estimator, "gravel");
+  assert.ok(
+    tool.sources?.some(
+      (source) => source.url === "https://ficksupply.com/gravel-calculator/",
+    ),
+  );
+  for (const item of tool.cases)
+    assert.ok(calculateGravel(item.sections, item.gravel).kilograms > 0);
+  for (const keyword of [
+    "pea gravel calculator",
+    "gravel driveway calculator",
+    "gravel tonnage calculator",
+    "gravel cost calculator",
+  ]) {
+    const owners = pageIntents.filter((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+    );
+    assert.deepEqual(
+      owners.map((page) => page.url),
+      ["/construction/gravel-calculator/"],
+    );
+  }
 });

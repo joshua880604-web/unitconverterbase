@@ -1427,3 +1427,61 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+.gravel-options > label + div {
+  margin-top: 14px;
+}
+.gravel-options .definition-source {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.gravel-results {
+  margin-top: 14px;
+  border-top: 1px solid #d1dff6;
+  padding-top: 12px;
+}
+.gravel-results [data-weight] {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 7px 0;
+}
+.gravel-results [data-material-cost] {
+  font-size: 15px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .gravel-results [data-weight] {
+    font-size: 14px;
+  }
+}
+
+.article-grid > article,
+.article-grid > aside {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .gravel-table {
+    table-layout: fixed;
+    font-size: 12px !important;
+  }
+  .gravel-table th,
+  .gravel-table td {
+    padding: 8px 5px;
+  }
+  .gravel-table th:first-child {
+    width: 40%;
+  }
+  .gravel-table th {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 1000px) {
+  .construction-article-grid {
+    grid-template-columns: 1fr;
+  }
+  .construction-article-grid aside {
+    grid-row: 2;
+  }
+}

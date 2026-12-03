@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 47 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 48 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -84,8 +84,15 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 ## Construction calculators
 
-`src/lib/geometry.ts` calculates rectangle, triangle and circle areas and rectangular volumes from dimensions or known area plus depth. `src/data/geometry-units.ts` reuses the standard unit registry. `src/data/construction.ts` supplies the two calculator pages, formulas, examples, FAQ and keyword assignments. The construction directory and calculator routes are statically generated under `/construction/`.
+`src/lib/geometry.ts` calculates rectangle, triangle and circle areas and rectangular volumes from dimensions or known area plus depth. `src/data/geometry-units.ts` reuses the standard unit registry. `src/data/construction.ts` supplies the construction calculator pages, formulas, examples, FAQ and keyword assignments. The construction directory and calculator routes are statically generated under `/construction/`.
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 2 construction calculators, with 47 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 3 construction calculators, with 48 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+
+
+## Gravel estimates
+
+The Gravel Calculator reuses the volume input component and `src/lib/gravel.ts` adds bulk density, a 0–100% volume allowance, explicit US short tons and metric tonnes, and optional USD material cost. `src/data/gravel.ts` records the density units, material choices and the cited Fick Supply starting-density example (1,680 kg/m³, checked 2026-12-03). Pea gravel, driveway aggregate and custom selections require an entered supplier density. Reference selection restores the documented example. Changing density units preserves the density measurement. All sections use one selected material density, so estimate different products in separate batches.
+
+The default allowance is zero. Weight is an estimate using the selected density basis. The allowance increases volume and mass without inferring a compaction model. Price is user supplied per cubic yard, US short ton, or metric tonne. Cost excludes delivery, labor, tax and supplier rounding. Examples and weight tables use the same estimate engine as the live calculator.

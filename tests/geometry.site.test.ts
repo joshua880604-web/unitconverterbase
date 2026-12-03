@@ -197,7 +197,7 @@ try {
       );
       if (width === 375 || width === 1440)
         await page.screenshot({
-          path: `/tmp/unitconverterbase-${tool.mode}-${width}.png`,
+          path: `/tmp/unitconverterbase-${tool.slug}-${width}.png`,
           fullPage: true,
         });
     }

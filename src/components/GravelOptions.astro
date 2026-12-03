@@ -1,0 +1,81 @@
+---
+import { gravelReference, gravelMaterials, densityUnits } from "../data/gravel";
+---
+
+<fieldset class="geometry-section gravel-options" data-gravel-options>
+  <legend>Material and estimate settings</legend>
+  <label>
+    Material
+    <select data-material>
+      {gravelMaterials.map((item) => (
+        <option value={item.id}>{item.name}</option>
+      ))}
+    </select>
+  </label>
+  <div class="geometry-fields">
+    <label>
+      Bulk density
+      <input
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        data-density
+        value={gravelReference.densityKgM3}
+      />
+    </label>
+    <label>
+      Density unit
+      <select data-density-unit>
+        {densityUnits.map((unit) => (
+          <option value={unit.id}>{unit.label}</option>
+        ))}
+      </select>
+    </label>
+  </div>
+  <p class="input-hint" data-density-note>
+    {gravelReference.description}
+  </p>
+  <p class="definition-source">
+    Starting-density reference:{" "}
+    <a href={gravelReference.url}>{gravelReference.label}</a>.
+  </p>
+  <div class="geometry-fields">
+    <label>
+      Volume allowance (%)
+      <input
+        type="number"
+        min="0"
+        max="100"
+        step="any"
+        inputmode="decimal"
+        data-allowance
+        value="0"
+      />
+    </label>
+    <label>
+      Material price (USD, optional)
+      <input
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        data-price
+        placeholder="Leave blank to skip cost"
+      />
+    </label>
+  </div>
+  <label>
+    Price basis
+    <select data-price-basis>
+      <option value="yd3">Per cubic yard</option>
+      <option value="short-ton">Per US short ton (2,000 lb)</option>
+      <option value="tonne">Per metric tonne (1,000 kg)</option>
+    </select>
+  </label>
+  <p class="input-hint">
+    Allowance increases volume and estimated weight together. It is a planning
+    adjustment, not an automatic compaction calculation. Cost includes only the
+    entered material price.
+  </p>
+</fieldset>

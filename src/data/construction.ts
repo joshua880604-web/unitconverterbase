@@ -1,9 +1,15 @@
+import type { GravelOptions } from "../lib/gravel";
 import type { GeometryMode, GeometrySection } from "../lib/geometry";
 
 export interface ConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
+  estimator?: "gravel";
+  formulaHeading?: string;
+  tableCaption?: string;
+  tableNote?: string;
+  sources?: { label: string; url: string }[];
   description: string;
   primaryKeyword: string;
   aliases: string[];
@@ -16,6 +22,7 @@ export interface ConstructionTool {
     context: string;
     explanation: string;
     sections: GeometrySection[];
+    gravel?: GravelOptions;
   }[];
   table: { label: string; sections: GeometrySection[] }[];
   faqs: { question: string; answer: string }[];
@@ -248,6 +255,7 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      { label: "Gravel Calculator", url: "/construction/gravel-calculator/" },
       {
         label: "Cubic feet to cubic yards",
         url: "/volume/cubic-feet-to-cubic-yards/",
@@ -261,6 +269,237 @@ export const constructionTools: ConstructionTool[] = [
         url: "/construction/square-footage-calculator/",
       },
       { label: "All volume units", url: "/volume/" },
+    ],
+  },
+  {
+    slug: "gravel-calculator",
+    name: "Gravel Calculator",
+    mode: "volume",
+    estimator: "gravel",
+    primaryKeyword: "gravel calculator",
+    aliases: [
+      "pea gravel calculator",
+      "gravel driveway calculator",
+      "driveway gravel calculator",
+      "gravel calculator tons",
+      "gravel tonnage calculator",
+      "how to calculate how much gravel i need",
+      "how much gravel do i need calculator",
+      "gravel cost calculator",
+    ],
+    description:
+      "Estimate gravel volume, US short tons, metric tonnes, and material cost. Add sections, enter supplier bulk density, and adjust a clearly labeled volume allowance.",
+    introduction:
+      "Estimate landscaping gravel for a measured footprint and depth. Combine sections of the same material, then use its bulk density to estimate weight. Choose the general reference example or enter supplier density for pea gravel, driveway aggregate, or another material. Calculate separate batches when materials have different densities.",
+    steps: [
+      "Enter each section’s length, width, and depth, or choose Area × depth when the footprint is already known. Select depth units separately.",
+      "Choose a material and confirm its bulk density and unit. The general reference starts at 1,680 kg/m³. Pea gravel, driveway aggregate, and custom selections require your supplier’s density.",
+      "Optionally enter a volume allowance from 0% to 100%. The allowance increases the volume and estimated weight together. Keep 0% for measured geometric volume.",
+      "Read cubic yards, cubic feet, cubic meters, US short tons, and metric tonnes. To estimate material cost, enter a USD price and choose the matching price basis.",
+    ],
+    formulaHeading: "Gravel volume and weight formulas",
+    formulas: [
+      {
+        label: "Measured volume",
+        equation: "volume (yd³) = area (ft²) × depth (in) ÷ 324",
+      },
+      {
+        label: "Volume with allowance",
+        equation:
+          "estimated volume = measured volume × (1 + allowance % ÷ 100)",
+      },
+      {
+        label: "Mass from bulk density",
+        equation: "mass (kg) = estimated volume (m³) × bulk density (kg/m³)",
+      },
+      {
+        label: "Clearly labeled tons",
+        equation:
+          "US short tons = mass (kg) ÷ 907.18474; metric tonnes = mass (kg) ÷ 1,000",
+      },
+      {
+        label: "Optional material cost",
+        equation: "cost = estimated amount × entered price for that same unit",
+      },
+    ],
+    note: "The initial 1,680 kg/m³ comes from the metric starting density in Fick Supply’s public gravel calculator. It is an editable reference example. Bulk density includes spaces between particles and varies with grading, moisture, and loose or compacted condition. Use a supplier value that matches your project. A percentage allowance is a planning adjustment and does not model compaction. Cost is material-only and excludes delivery, labor, and tax.",
+    sources: [
+      {
+        label: "Fick Supply gravel calculator — starting-density reference",
+        url: "https://ficksupply.com/gravel-calculator/",
+      },
+    ],
+    cases: [
+      {
+        title: "A 20 ft × 10 ft gravel area, 4 inches deep",
+        context:
+          "A driveway section has a 200 ft² footprint. Use a 4-inch depth, the reference density of 1,680 kg/m³, and no added allowance.",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 20,
+            width: 10,
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        explanation:
+          "The measured volume is approximately 2.469136 yd³, or 1.887790 m³. Multiplying by the reference density gives about 3,171.4868 kg. The weight estimate changes when the supplier’s bulk density changes.",
+      },
+      {
+        title: "A pea gravel example with supplier density",
+        context:
+          "Suppose a supplier gives a bulk density of 1,600 kg/m³ for a pea gravel product. Cover 10 m² at 5 cm deep and apply an illustrative 10% volume allowance.",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 10,
+            areaUnit: "m2",
+            depth: 5,
+            depthUnit: "cm",
+            quantity: 1,
+          },
+        ],
+        gravel: {
+          density: 1600,
+          densityUnit: "kg-m3",
+          allowancePercent: 10,
+        },
+        explanation:
+          "The measured volume is 0.5 m³. With the example allowance it becomes 0.55 m³ and an estimated 880 kg, or 0.88 metric tonnes. These example inputs are not universal pea gravel density or compaction recommendations.",
+      },
+    ],
+    table: [
+      {
+        label: "100 ft² × 1 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 1,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "100 ft² × 2 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 2,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "100 ft² × 3 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 3,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "100 ft² × 4 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "100 ft² × 6 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "100 ft² × 12 in",
+        sections: [
+          {
+            mode: "area-depth",
+            area: 100,
+            areaUnit: "ft2",
+            depth: 12,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "100 ft² at common depths, using 1,680 kg/m³ and 0% allowance",
+    tableNote:
+      "Weight uses the reference density only. Confirm your product’s bulk density before ordering.",
+    faqs: [
+      {
+        question: "How much gravel do I need for a driveway?",
+        answer:
+          "Measure the footprint and planned gravel depth, then calculate volume. A 20 ft by 10 ft area at 4 inches deep is about 2.469136 yd³ before any allowance. Weight requires the product’s bulk density. Appropriate layer depths and compaction depend on the project specification.",
+      },
+      {
+        question: "What density should I use for pea gravel?",
+        answer:
+          "Use the supplier’s bulk density for the specific product and moisture or compaction condition. Choose Pea gravel in this calculator and enter that value. The tool does not assume that all pea gravel has the same density.",
+      },
+      {
+        question: "Are gravel tons and metric tonnes the same?",
+        answer:
+          "One US short ton is 2,000 lb, equal to exactly 907.18474 kg. One metric tonne is 1,000 kg. This calculator displays both with explicit labels. Match the unit used in your supplier’s quote.",
+      },
+      {
+        question:
+          "Does the gravel allowance calculate compaction automatically?",
+        answer:
+          "The allowance multiplies geometric volume by a percentage you enter. It does not infer a compaction factor or change the selected density. If dimensions describe compacted material, use supplier guidance to relate that volume to delivered loose volume and its matching bulk density.",
+      },
+      {
+        question: "What is included in the gravel cost estimate?",
+        answer:
+          "It multiplies the estimated volume or weight by your entered USD material price. Choose per cubic yard, per US short ton, or per metric tonne to match the quote. Delivery, labor, tax, minimum orders, and supplier rounding are excluded.",
+      },
+    ],
+    related: [
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Square Footage Calculator",
+        url: "/construction/square-footage-calculator/",
+      },
+      {
+        label: "Cubic yards to cubic feet",
+        url: "/volume/cubic-yards-to-cubic-feet/",
+      },
+      {
+        label: "Pounds to kilograms",
+        url: "/weight/lbs-to-kg/",
+      },
     ],
   },
 ];
