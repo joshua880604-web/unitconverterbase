@@ -111,15 +111,20 @@ test("offset conversions still use the shared engine and reject invalid absolute
     /absolute zero/,
   );
 });
-test("only the two selected landing pages own the list questions and seeded values", () => {
+test("only the selected landing pages own the list questions and seeded values", () => {
   assert.deepEqual(
     Object.entries(toolContent)
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["cm-to-inches", "kg-to-lbs"],
+    ["celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "mm-to-inches"],
   );
-  for (const slug of ["cm-to-inches", "kg-to-lbs"]) {
+  for (const slug of [
+    "cm-to-inches",
+    "kg-to-lbs",
+    "mm-to-inches",
+    "celsius-to-fahrenheit",
+  ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
     const question = content.extraFaq[0].question;
@@ -128,10 +133,70 @@ test("only the two selected landing pages own the list questions and seeded valu
         .filter((page) => page.supportingKeywords.includes(question))
         .map((page) => page.url),
       [
-        slug === "cm-to-inches"
-          ? "/length/cm-to-inches/"
-          : "/weight/kg-to-lbs/",
+        `/${slug === "kg-to-lbs" ? "weight" : slug === "celsius-to-fahrenheit" ? "temperature" : "length"}/${slug}/`,
       ],
+    );
+  }
+});
+
+test("millimeter lists retain small dimensions and full factors when precision changes", () => {
+  const settings = { category: "length", from: "mm", to: "inch", precision: 8 };
+  const rows = convertList("1\n6\n25.4", settings);
+  assert.deepEqual(
+    rows.map((row) => row.formatted),
+    ["0.03937008", "0.23622047", "1"],
+  );
+  const shorter = convertList("1\n6\n25.4", { ...settings, precision: 4 });
+  assert.deepEqual(
+    shorter.map((row) => row.formatted),
+    ["0.0394", "0.2362", "1"],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.result),
+    shorter.map((row) => row.result),
+  );
+});
+test("absolute-zero readings and fixed points survive list conversion in all temperature units", () => {
+  const settings = {
+    category: "temperature",
+    from: "c",
+    to: "f",
+    precision: 4,
+  };
+  assert.deepEqual(
+    convertList("-273.15\n-40\n0\n100", settings).map((row) => row.formatted),
+    ["-459.67", "-40", "32", "212"],
+  );
+  assert.equal(
+    convertList("-273.15", { ...settings, to: "k" })[0].formatted,
+    "0",
+  );
+  assert.equal(
+    convertList("-459.67", { ...settings, from: "f", to: "k" })[0].formatted,
+    "0",
+  );
+  assert.deepEqual(
+    convertList("0\n273.15", { ...settings, from: "k", to: "f" }).map(
+      (row) => row.formatted,
+    ),
+    ["-459.67", "32"],
+  );
+});
+test("source absolute-zero bounds apply before display rounding in every list", () => {
+  for (const [from, text] of [
+    ["c", "0\n-273.1500001"],
+    ["f", "32\n-459.6700001"],
+    ["k", "273.15\n-0.0000001"],
+  ]) {
+    assert.throws(
+      () =>
+        convertList(text, {
+          category: "temperature",
+          from,
+          to: "k",
+          precision: 0,
+        }),
+      /Line 2.*absolute zero/,
     );
   }
 });

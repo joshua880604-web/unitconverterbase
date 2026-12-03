@@ -1,10 +1,11 @@
 ---
-interface Props {values:number[];}
-const {values}=Astro.props;
+interface Props {values:number[];note?:string;}
+const {values,note}=Astro.props;
 ---
 <details class="conversion-list" data-conversion-list data-example={JSON.stringify(values)}>
  <summary>Convert a list</summary>
  <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. Enter one plain number per line, without unit labels or grouping commas. Up to 50 values; blank lines are ignored.</p>
+ {note && <p class="list-help" data-list-note>{note}</p>}
  <label class="list-label">Values to convert, one per line
   <textarea data-list-input rows="5" maxlength="5000" spellcheck="false" autocomplete="off" placeholder={values.join('\n')} disabled></textarea>
  </label>

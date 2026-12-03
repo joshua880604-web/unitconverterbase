@@ -9,6 +9,7 @@ interface Props {
   quickValues?: number[];
   inputHint?: string;
   listValues?: number[];
+  listNote?: string;
   reverseTool?: { href: string; label: string };
 }
 const {
@@ -19,6 +20,7 @@ const {
   quickValues = [],
   inputHint,
   listValues = [],
+  listNote,
   reverseTool,
 } = Astro.props;
 const selected = getCategory(category);
@@ -149,7 +151,7 @@ const toId = to ?? selected.defaults[1];
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
     </a>
   )}
-  {listValues.length > 0 && <ConversionList values={listValues} />}
+  {listValues.length > 0 && <ConversionList values={listValues} note={listNote} />}
   <noscript>
     <p class="notice">
       Enable JavaScript for live conversion. The formulas and reference tables

@@ -2,6 +2,7 @@ import { conversionGuidance } from "./conversion-guidance";
 export interface ToolContent {
   primaryKeyword: string;
   listValues?: number[];
+  listNote?: string;
   guidance?: { title: string; paragraphs: string[] };
   aliases: string[];
   introduction: string;
@@ -124,6 +125,8 @@ export const toolContent: Record<string, ToolContent> = {
       "millimetres to inches",
       "convert mm to inches",
     ],
+    listValues: [1, 6, 12, 25.4],
+    guidance: conversionGuidance.mm,
     introduction:
       "Read small metric dimensions in decimal inches when comparing drawings, sheet thicknesses, or component sizes. Keep enough decimal places to preserve the resolution of the original measurement.",
     inputHint:
@@ -152,6 +155,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of millimeter dimensions to inches?",
+        answer:
+          "Yes. Open Convert a list and enter one plain numeric dimension per line. It uses the units and decimal places selected above, converts each dimension independently and can copy the displayed results as CSV. For small dimensions, select enough decimal places to retain the detail needed for your drawing.",
+      },
       {
         question: "Can I replace a 6 mm part with a ¼-inch part?",
         answer:
@@ -324,6 +332,10 @@ export const toolContent: Record<string, ToolContent> = {
   "celsius-to-fahrenheit": {
     primaryKeyword: "celsius to fahrenheit",
     aliases: ["c to f", "°c to °f", "convert celsius to fahrenheit"],
+    listValues: [0, 20, 37, 100],
+    guidance: conversionGuidance.temperature,
+    listNote:
+      "Temperature lists contain absolute readings, not temperature differences. Offsets apply to readings; a temperature change uses the scale factor alone.",
     introduction:
       "Convert an absolute Celsius temperature reading to Fahrenheit for weather, cooking, or measurement records. The scales have different zero points, so the formula includes both multiplication and an offset.",
     inputHint:
@@ -352,6 +364,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several Celsius readings at once?",
+        answer:
+          "Yes. Convert a list handles up to 50 absolute temperature readings, one number per line. It follows the selected units and display precision and copies results as CSV. If any value is below the selected source unit’s absolute-zero boundary, the list shows its line number and withholds all results until corrected. It does not convert temperature differences.",
+      },
       {
         question: "Can I use the same formula for a temperature increase?",
         answer:
