@@ -1,0 +1,14 @@
+<details class="gravel-audit" data-gravel-audit hidden>
+  <summary>Calculation and quote details</summary>
+  <dl data-gravel-equations></dl>
+  <p>Quantities are rounded for display. Weight and material cost use full values. Match loose or compacted volume to its bulk density; allowance is not an automatic compaction calculation.</p>
+</details>
+<style>
+  .gravel-audit { margin-top: 16px; border-top: 1px solid var(--button-border); padding-top: 14px; }
+  summary { color: var(--result-text); font-size: 13px; font-weight: 650; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 16px; font-size: 12px; line-height: 1.7; margin: 14px 0; }
+  dt, dd { margin: 0; overflow-wrap: anywhere; }
+  dd { font-variant-numeric: tabular-nums; }
+  p { color: var(--result-muted); font-size: 12px; }
+  @media(max-width: 600px) { dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } dd { margin-bottom: 8px; } }
+</style>

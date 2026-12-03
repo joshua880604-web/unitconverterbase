@@ -51,7 +51,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
       example.sections,
       example.gravel ?? defaultGravelOptions,
     );
-    return `${formatResult(result.volumeYards, 6)} yd³ · ${formatResult(result.shortTons, 6)} US short tons · ${formatResult(result.tonnes, 6)} metric tonnes`;
+    return `${formatResult(result.volumeYards, 6)} yd³ · ${formatResult(result.shortTons, 6)} US short tons · ${formatResult(result.tonnes, 6)} metric tonnes${result.cost === null ? "" : ` · ${result.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} material only`}`;
   }
   const result = calculateGeometry(tool.mode, example.sections);
   return [
@@ -146,6 +146,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
               <p>{example.context}</p>
               <p class="case-result">{formattedTotal(example)}</p>
               <p>{example.explanation}</p>
+              {tool.estimator === "gravel" && <button type="button" class="geometry-button" data-gravel-example data-gravel={JSON.stringify({ sections: example.sections, material: example.gravelMaterial, options: example.gravel ?? defaultGravelOptions })} disabled>Use this gravel example</button>}
               {foundation && <button type="button" class="geometry-button" data-foundation-example data-foundation={JSON.stringify({ material: tool.estimator, sections: example.sections, concrete: example.concrete ?? defaultConcreteOptions, product: example.slabProduct })} disabled>Use these dimensions</button>}
               {(slab || cost) && (
                 <button type="button" class="geometry-button" data-slab-example

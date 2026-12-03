@@ -1,3 +1,4 @@
+import { gravelGuidance } from "./gravel-guidance";
 import { foundationGuidance } from "./foundation-guidance";
 import { slabGuidance } from "./slab-guidance";
 import { boardFootTool, type BoardFootTool } from "./board-foot";
@@ -39,6 +40,7 @@ export interface GeometryConstructionTool {
     explanation: string;
     sections: GeometrySection[];
     gravel?: GravelOptions;
+    gravelMaterial?: string;
     concrete?: ConcreteOptions;
     slabProduct?: string;
     blocks?: BlockWallOptions;
@@ -331,6 +333,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Estimate gravel volume, US short tons, metric tonnes, and material cost. Add sections, enter supplier bulk density, and adjust a clearly labeled volume allowance.",
     introduction:
       "Estimate landscaping gravel for a measured footprint and depth. Combine sections of the same material, then use its bulk density to estimate weight. Choose the general reference example or enter supplier density for pea gravel, driveway aggregate, or another material. Calculate separate batches when materials have different densities.",
+    guidance: gravelGuidance,
     steps: [
       "Enter each section’s length, width, and depth, or choose Area × depth when the footprint is already known. Select depth units separately.",
       "Choose a material and confirm its bulk density and unit. The general reference starts at 1,680 kg/m³. Pea gravel, driveway aggregate, and custom selections require your supplier’s density.",
@@ -372,6 +375,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "A 20 ft × 10 ft gravel area, 4 inches deep",
+        gravelMaterial: "reference",
         context:
           "A driveway section has a 200 ft² footprint. Use a 4-inch depth, the reference density of 1,680 kg/m³, and no added allowance.",
         sections: [
@@ -389,9 +393,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
           "The measured volume is approximately 2.469136 yd³, or 1.887790 m³. Multiplying by the reference density gives about 3,171.4868 kg. The weight estimate changes when the supplier’s bulk density changes.",
       },
       {
-        title: "A pea gravel example with supplier density",
+        title: "A pea gravel example with supplier density and a quoted rate",
+        gravelMaterial: "pea",
         context:
-          "Suppose a supplier gives a bulk density of 1,600 kg/m³ for a pea gravel product. Cover 10 m² at 5 cm deep and apply an illustrative 10% volume allowance.",
+          "Suppose a supplier gives a bulk density of 1,600 kg/m³ for a pea gravel product. Cover 10 m² at 5 cm deep and apply an illustrative 10% volume allowance. For the quote example, enter $50.00 per metric tonne; this is not a market rate.",
         sections: [
           {
             mode: "area-depth",
@@ -406,9 +411,11 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
           density: 1600,
           densityUnit: "kg-m3",
           allowancePercent: 10,
+          unitPrice: 50,
+          priceBasis: "tonne",
         },
         explanation:
-          "The measured volume is 0.5 m³. With the example allowance it becomes 0.55 m³ and an estimated 880 kg, or 0.88 metric tonnes. These example inputs are not universal pea gravel density or compaction recommendations.",
+          "The measured volume is 0.5 m³. With the example allowance it becomes 0.55 m³ and an estimated 880 kg, or 0.88 metric tonnes. At the illustrative $50.00 per metric tonne, the material-only estimate is $44.00. These example inputs are not universal pea gravel density, compaction recommendations or market prices.",
       },
     ],
     table: [
@@ -496,6 +503,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Weight uses the reference density only. Confirm your product’s bulk density before ordering.",
     faqs: [
+      { question: gravelGuidance.question, answer: gravelGuidance.answer },
       {
         question: "How much gravel do I need for a driveway?",
         answer:

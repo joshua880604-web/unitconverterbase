@@ -1,0 +1,34 @@
+<details class="gravel-guide" data-gravel-guide>
+  <summary>Gravel depth and density guide</summary>
+  <figure>
+    <svg viewBox="0 0 560 210" role="img" aria-label="A gravel layer above an existing base. Length and width describe its footprint; added layer depth is measured vertically through the gravel only.">
+      <g stroke="var(--diagram-stroke)" stroke-width="2" fill="var(--diagram-bg)">
+        <path d="M85 85 350 40 455 100 190 145Z" />
+        <path d="M85 85 190 145 190 175 85 115Z" />
+        <path d="M190 145 455 100 455 130 190 175Z" />
+      </g>
+      <g fill="var(--diagram-text)" opacity="0.55">
+        <circle cx="170" cy="85" r="3"/><circle cx="215" cy="80" r="4"/>
+        <circle cx="270" cy="70" r="3"/><circle cx="315" cy="95" r="3"/>
+        <circle cx="245" cy="110" r="4"/><circle cx="370" cy="90" r="4"/>
+      </g>
+      <g fill="none" stroke="var(--diagram-guide)" stroke-width="1.5">
+        <path d="M85 65 350 20M85 65 85 85M350 20 350 40M65 95 170 155M65 95 85 85M170 155 190 145M480 100 480 130M455 100 485 100M455 130 485 130"/>
+        <path d="M85 130 190 190 455 145" stroke-dasharray="4 4"/>
+      </g>
+      <g fill="var(--diagram-text)" font-size="16" font-family="Arial, sans-serif">
+        <text x="215" y="25">Length</text><text x="28" y="150">Width</text>
+        <text x="422" y="168">Added depth</text><text x="195" y="208">Existing base below</text>
+      </g>
+    </svg>
+    <figcaption>Measure the new gravel layer only. Thickness of an existing base is not added again. Diagram not to scale.</figcaption>
+  </figure>
+  <p>For a known footprint, choose Area × depth. Use a density that matches the gravel’s volume condition. Loose delivered aggregate and a compacted layer are not automatically interchangeable.</p>
+</details>
+<style>
+  .gravel-guide { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin: 20px 0; }
+  summary { font-size: 13px; color: var(--accent-text); font-weight: 650; }
+  figure { margin: 12px 0; }
+  svg { display: block; width: 100%; max-width: 560px; height: auto; margin: auto; }
+  figcaption, p { font-size: 12px; color: var(--muted); line-height: 1.7; }
+</style>

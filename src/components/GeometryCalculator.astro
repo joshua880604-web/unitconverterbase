@@ -1,4 +1,6 @@
 ---
+import GravelMeasurementGuide from "./GravelMeasurementGuide.astro";
+import GravelCalculationDetails from "./GravelCalculationDetails.astro";
 import FoundationMeasurementGuide from "./FoundationMeasurementGuide.astro";
 import ConcreteSlabDiagram from "./ConcreteSlabDiagram.astro";
 import ConcreteStepsDiagram from "./ConcreteStepsDiagram.astro";
@@ -103,6 +105,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
                 ? "Zero is accepted for a zero-area section."
                 : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
+  {material === "gravel" && <GravelMeasurementGuide />}
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   {material === "concrete-slab" && <ConcreteSlabDiagram />}
   {material === "concrete-footing" && <FoundationMeasurementGuide kind="footing" />}
@@ -193,6 +196,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         <p data-weight></p>
         <p data-weight-details></p>
         <p data-material-cost hidden></p>
+        <GravelCalculationDetails />
         <p class="input-hint">
           Weight is an estimate based on the displayed bulk density. Supplier
           product data and site conditions determine the actual amount.
@@ -236,6 +240,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import { normalizeGravelExample } from "../lib/gravel-example";
   import { footingDetails, postHoleDetails } from "../lib/foundation-details";
   import {
     validateFoundationExample,
@@ -632,6 +637,14 @@ const concrete = material?.startsWith("concrete-") ?? false;
           item.hidden = true;
         }
       }
+      const audit = root.querySelector<HTMLDetailsElement>("[data-gravel-audit]");
+      if (audit) {
+        audit.hidden = true;
+        audit.querySelector("dl")!.replaceChildren();
+      }
+      settings
+        ?.querySelectorAll("[aria-invalid]")
+        .forEach((input) => input.removeAttribute("aria-invalid"));
       slabSettings
         ?.querySelectorAll("[aria-invalid]")
         .forEach((input) => input.removeAttribute("aria-invalid"));
@@ -710,6 +723,36 @@ const concrete = material?.startsWith("concrete-") ?? false;
             cost.hidden = false;
             cost.textContent = `Estimated material cost: ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} (excludes delivery, labor, and tax)`;
             copyText += `\n${cost.textContent}`;
+          }
+          if (audit) {
+            const fmt = (value: number) => formatResult(value, places);
+            const measuredM3 = convert(estimate.measuredYards, "volume", "yd3", "m3");
+            const sellingUnit = priceBasis.value === "yd3" ? "yd³" : priceBasis.value === "short-ton" ? "US short tons" : "metric tonnes";
+            const rateUnit = priceBasis.value === "yd3" ? "cubic yard" : priceBasis.value === "short-ton" ? "US short ton" : "metric tonne";
+            const quoteAmount = priceBasis.value === "yd3" ? estimate.volumeYards : priceBasis.value === "short-ton" ? estimate.shortTons : estimate.tonnes;
+            const equations = [
+              ["Measured volume", `${fmt(measuredM3)} m³ before allowance`],
+              ["Allowance added", `${fmt(measuredM3)} m³ × ${percent}% = ${fmt(measuredM3 * percent / 100)} m³`],
+              ["Estimated volume", `${fmt(measuredM3)} m³ × (1 + ${percent} ÷ 100) = ${fmt(estimate.volumeM3)} m³`],
+              ["Bulk density", `${bulkDensity} ${densityUnit.selectedOptions[0].textContent} = ${formatResult(estimate.densityKgM3, 6)} kg/m³`],
+              ["Weight calculation", `${fmt(estimate.volumeM3)} m³ × ${formatResult(estimate.densityKgM3, 6)} kg/m³ = ${fmt(estimate.kilograms)} kg`],
+              ["Material quote", estimate.cost === null ? "Not entered — no material cost assumed." : `${fmt(quoteAmount)} ${sellingUnit} × ${price.value} USD per ${rateUnit} = ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} USD`],
+            ];
+            const list = audit.querySelector("dl")!;
+            for (const [label, text] of equations) {
+              const term = document.createElement("dt");
+              const definition = document.createElement("dd");
+              term.textContent = label;
+              definition.textContent = text;
+              list.append(term, definition);
+            }
+            audit.hidden = false;
+            const sectionLines = inputs.map((input, index) => {
+              const row = input as VolumeSection;
+              const footprint = row.mode === "area-depth" ? `${row.area} ${row.areaUnit === "m2" ? "m²" : "ft²"}` : `${row.length} ${row.unit === "inch" ? "in" : row.unit} × ${row.width} ${row.unit === "inch" ? "in" : row.unit}`;
+              return `Section ${index + 1}: ${footprint}; added depth ${row.depth} ${row.depthUnit === "inch" ? "in" : row.depthUnit}; quantity ${row.quantity}`;
+            });
+            copyText += `\nMaterial: ${materialSelect!.selectedOptions[0].textContent}\n${sectionLines.join("\n")}\n${equations.map(([label, text]) => `${label}: ${text}`).join("\n")}\nMatch the volume and density condition with your supplier. No automatic compaction factor, delivery, labor or tax is included.`;
           }
         }
         if (
@@ -1020,6 +1063,26 @@ const concrete = material?.startsWith("concrete-") ?? false;
           "Copy unavailable. Select the total to copy it manually.";
       }
     });
+    if (gravel && settings && density && densityUnit && materialSelect && allowance && price && priceBasis) {
+      document.querySelectorAll<HTMLButtonElement>("[data-gravel-example]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const example = normalizeGravelExample(JSON.parse(button.dataset.gravel!));
+          fillSlabSections(sections, template, example.sections);
+          materialSelect.value = example.material;
+          density.value = String(example.options.density);
+          densityUnit.value = example.options.densityUnit;
+          previousDensityUnit = example.options.densityUnit;
+          allowance.value = String(example.options.allowancePercent);
+          price.value = example.options.unitPrice === undefined ? "" : String(example.options.unitPrice);
+          priceBasis.value = example.options.priceBasis ?? "yd3";
+          precision.value = "4";
+          settings.querySelector<HTMLElement>("[data-density-note]")!.textContent = example.material === "reference" ? gravelReference.description : "Using the example’s illustrative supplier density. Confirm the bulk density and loose or compacted condition for your own material.";
+          update();
+          focusSlabForm(root);
+        });
+      });
+    }
     if (root.dataset.materialEstimate === "concrete-slab") {
       document
         .querySelectorAll<HTMLButtonElement>("[data-slab-example]")
