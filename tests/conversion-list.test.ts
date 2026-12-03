@@ -118,7 +118,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -127,6 +127,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "celsius-to-fahrenheit",
     "liters-to-us-gallons",
     "us-gallons-to-liters",
+    "psi-to-bar",
+    "bar-to-psi",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
@@ -138,6 +140,24 @@ test("only the selected landing pages own the list questions and seeded values",
       [toolUrl(tools.find(tool => tool.slug === slug)!)],
     );
   }
+});
+
+test("pressure lists preserve signed readings and zero without an atmospheric offset", () => {
+  const settings = { category: "pressure", from: "psi", to: "bar", precision: 6 };
+  assert.deepEqual(convertList("-10\n0\n32\n100", settings).map(row => row.formatted), ["-0.689476", "0", "2.206322", "6.894757"]);
+  assert.deepEqual(convertList("-1\n0\n2.5\n6", { ...settings, from: "bar", to: "psi" }).map(row => row.formatted), ["-14.503774", "0", "36.259434", "87.022643"]);
+  assert.equal(convertList("-0", settings)[0].result, 0);
+});
+test("pressure list rounding cannot replace the bar or standard-atmosphere definition", () => {
+  const settings = { category: "pressure", from: "atm", to: "bar", precision: 6 };
+  const full = convertList("0\n1", settings);
+  const rounded = convertList("0\n1", { ...settings, precision: 0 });
+  assert.deepEqual(full.map(row => row.formatted), ["0", "1.01325"]);
+  assert.deepEqual(rounded.map(row => row.formatted), ["0", "1"]);
+  assert.deepEqual(full.map(row => row.result), rounded.map(row => row.result));
+  assert.equal(convertList("1", { ...settings, from: "bar", to: "pa" })[0].result, 100000);
+  assert.equal(convertList("1", { ...settings, from: "atm", to: "pa" })[0].result, 101325);
+  assert.deepEqual(convertList("0\n100000", { ...settings, from: "pa", to: "bar" }).map(row => row.formatted), ["0", "1"]);
 });
 
 test("gallon lists keep US liquid and Imperial volume definitions distinct in both directions", () => {

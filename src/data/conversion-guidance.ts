@@ -47,4 +47,20 @@ export const conversionGuidance = {
       "Converting a nominal aquarium or container label does not measure its contents. Fill height, internal dimensions, substrate and other contents can reduce the amount of liquid present. For a task that depends on actual liquid volume, use a measured volume. Density is needed to convert that volume to mass; no single gallons-to-kilograms factor applies to every liquid.",
     ],
   },
+  psi: {
+    title: "Keep the pressure reference when converting psi to bar",
+    paragraphs: [
+      "Multiply psi by approximately 0.068947572932 to get bar. The calculator uses the full stored factor, so keep the original reading and round only the final display. For example, 32 psi is approximately 2.206322 bar. A shorter chart value such as 2.2 bar is a rounded equivalent, not an exact equality.",
+      "The suffix matters: psig means pressure relative to the local atmosphere; psia means pressure relative to a vacuum. A psig reading converted to bar remains gauge pressure, often written bar(g). A psia reading remains absolute pressure, written bar(a). The calculator changes the unit without adding or subtracting atmospheric pressure.",
+      "Zero gauge pressure converts to zero gauge pressure in the new unit. A negative gauge reading or a signed pressure difference also keeps its sign. For an absolute-pressure interpretation, values below zero are physically invalid; this unit converter cannot infer that interpretation from a bare number. Keep the pressure reference with every record, and compare equipment readings only under matching reference and measurement conditions.",
+    ],
+  },
+  bar: {
+    title: "Distinguish bar, bar(g) and bar(a) on a pressure label",
+    paragraphs: [
+      "One bar is exactly 100,000 Pa, while one standard atmosphere is exactly 101,325 Pa, or 1.01325 bar. Bar and atm are different units. Multiply bar by approximately 14.5037737730 for psi; the calculator retains the full stored factors instead of using a shortened chart multiplier.",
+      "Bar(g) indicates gauge pressure and bar(a) indicates absolute pressure. A 2.5 bar(g) reading is approximately 36.259434 psig. A 2.5 bar(a) reading is approximately 36.259434 psia. These two source readings have the same number but describe different physical pressures. Unit conversion preserves the reference rather than supplying a missing one.",
+      "A pressure difference uses the same scale factor: a drop of 0.2 bar has a magnitude of approximately 2.900755 psi. If two readings are subtracted first, use the same pressure reference for both. Display precision does not improve a gauge’s resolution, and a converted pressure label alone does not specify an appropriate tire setting or equipment operating limit.",
+    ],
+  },
 };

@@ -5,6 +5,7 @@ export interface ToolContent {
   listNote?: string;
   guidance?: { title: string; paragraphs: string[] };
   gallonComparison?: { source: "liters" | "gallons"; values: number[] };
+  pressureReference?: { gaugeValue: number };
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -612,6 +613,11 @@ export const toolContent: Record<string, ToolContent> = {
   "psi-to-bar": {
     primaryKeyword: "psi to bar",
     aliases: ["pounds per square inch to bar", "convert psi to bar"],
+    listValues: [30, 32, 35, 100],
+    listNote:
+      "Unit conversion preserves gauge, absolute or differential reference; it does not add atmospheric pressure. Keep records with different references in separate lists. CSV labels the units only, so record the pressure reference alongside the exported values.",
+    guidance: conversionGuidance.psi,
+    pressureReference: { gaugeValue: 32 },
     introduction:
       "Express a psi reading in bar when comparing tire gauges, air-system specifications, or pressure records. Identify whether each reading uses a gauge or absolute reference before comparing the results.",
     inputHint:
@@ -640,6 +646,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several psi readings to bar at once?",
+        answer:
+          "Yes. Open Convert a list and enter up to 50 plain numbers, one per line. It uses the selected units and display precision, and Copy CSV includes unit headers. Use a consistent pressure reference for the list and record whether the entries are gauge, absolute or pressure differences separately; neither the numeric input nor CSV units identify that reference automatically.",
+      },
       {
         question: "Why do tire pressure charts show rounded bar values?",
         answer:
@@ -783,6 +794,11 @@ export const toolContent: Record<string, ToolContent> = {
       "bar to pounds per square inch",
       "convert bar to psi",
     ],
+    listValues: [1, 2.2, 2.5, 6],
+    listNote:
+      "A bar(g) reading stays gauge pressure and a bar(a) reading stays absolute pressure after conversion. The list does not apply an atmospheric offset or identify a reading’s reference. Add the reference to your records; CSV headers contain units only.",
+    guidance: conversionGuidance.bar,
+    pressureReference: { gaugeValue: 2.5 },
     introduction:
       "Express a bar pressure value in pounds per square inch when comparing a metric pressure label with a psi gauge. Preserve the gauge or absolute reference when carrying a converted value into a specification.",
     inputHint:
@@ -812,6 +828,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of bar measurements to psi?",
+        answer:
+          "Yes. Enter up to 50 plain numeric readings in Convert a list with Bar selected as the source and Pounds per square inch as the destination. Each row is converted independently with the same unit pair and current precision. Keep gauge and absolute records separate and document the reference with your CSV. Display rounding changes the exported result text, not the underlying factor.",
+      },
       {
         question:
           "How do I convert an absolute bar value to an absolute psi value?",

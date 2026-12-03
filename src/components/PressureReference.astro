@@ -1,0 +1,47 @@
+---
+import { convert, formatResult } from "../lib/conversion";
+import { getCategory } from "../data/units";
+interface Props {
+  gaugeValue: number;
+  from: string;
+  to: string;
+}
+const { gaugeValue, from, to } = Astro.props;
+const units = getCategory("pressure").units;
+const source = units.find(unit => unit.id === from)!;
+const target = units.find(unit => unit.id === to)!;
+const ambientSource = convert(1, "pressure", "atm", from);
+const ambientTarget = convert(1, "pressure", "atm", to);
+const absoluteValue = gaugeValue + ambientSource;
+const rows = [
+  { name: "Gauge", reference: "g", value: gaugeValue },
+  { name: "Absolute", reference: "a", value: absoluteValue },
+];
+---
+<section id="pressure-reference" class="section" aria-labelledby="pressure-reference-title">
+  <h2 id="pressure-reference-title">Worked example: gauge and absolute pressure</h2>
+  <p>For this example only, assume the ambient pressure is one standard atmosphere: exactly 101,325 Pa, or 1.01325 bar. Actual atmospheric pressure varies with location and weather; use the applicable ambient pressure when changing a real reading’s reference.</p>
+  <div class="formula">Absolute pressure = gauge pressure + ambient pressure</div>
+  <p class="reference-ambient">Assumed ambient pressure ≈ {formatResult(ambientSource, 6)} {source.symbol} ≈ {formatResult(ambientTarget, 6)} {target.symbol}.</p>
+  <table>
+    <caption>The same physical pressure under the stated ambient-pressure assumption. (g) means gauge; (a) means absolute.</caption>
+    <thead><tr><th scope="col">Reference</th><th scope="col">{source.symbol}</th><th scope="col">{target.symbol}</th></tr></thead>
+    <tbody>
+      {rows.map(row => <tr data-pressure-row={row.reference}>
+        <th scope="row">{row.name}</th>
+        <td>{formatResult(row.value, 6)} {source.symbol} ({row.reference})</td>
+        <td>{formatResult(convert(row.value, "pressure", from, to), 6)} {target.symbol} ({row.reference})</td>
+      </tr>)}
+    </tbody>
+  </table>
+  <p class="reference-note">Each row converts units while keeping its stated reference. Moving from the gauge row to the absolute row adds the assumed ambient pressure once. The calculator above only converts units. This fixed example is rounded to 6 decimal places and does not change with calculator selections.</p>
+</section>
+<style>
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:16px;}
+  caption{text-align:left;color:var(--muted);font-size:13px;line-height:1.6;padding-bottom:12px;}
+  th,td{padding:12px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--row-border);overflow-wrap:anywhere;font-size:14px;}
+  thead th{color:var(--table-heading);background:var(--table-head-bg);font-size:13px;}
+  tbody th{font-weight:600;}
+  .reference-ambient,.reference-note{color:var(--muted);font-size:12px;line-height:1.7;}
+  @media(max-width:400px){th,td{padding:10px 5px;font-size:12px;}}
+</style>
