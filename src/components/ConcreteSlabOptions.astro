@@ -1,0 +1,82 @@
+---
+import {
+  concreteBagPresets,
+  concreteYieldUnits,
+  concreteYieldReference,
+} from "../data/concrete-slab";
+---
+
+<fieldset class="geometry-section concrete-slab-options" data-slab-options>
+  <legend>Concrete allowance and bag yield</legend>
+  <div class="geometry-fields">
+    <label>
+      Volume allowance (%)
+      <input
+        data-slab-allowance
+        type="number"
+        min="0"
+        max="100"
+        step="any"
+        inputmode="decimal"
+        value="0"
+      />
+    </label>
+    <label>
+      Supply format
+      <select data-slab-supply>
+        <option value="bags">Bagged mix — volume and bags</option>
+        <option value="ready-mix">Ready-mix — volume only</option>
+      </select>
+    </label>
+  </div>
+  <p class="input-hint">
+    The starting allowance is 0%. Enter a project-specific percentage to add to
+    measured volume.
+  </p>
+  <div data-slab-bag-fields>
+    <label>
+      Product yield example
+      <select data-slab-product>
+        {concreteBagPresets.map((product) => (
+          <option value={product.id}>{product.label}</option>
+        ))}
+        <option value="custom">Custom product — enter label yield</option>
+      </select>
+    </label>
+    <div class="geometry-fields">
+      <label>
+        Mixed-concrete yield per bag
+        <input
+          data-slab-yield
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value="0.6"
+        />
+      </label>
+      <label>
+        Bag yield unit
+        <select data-slab-yield-unit>
+          {concreteYieldUnits.map((unit) => (
+            <option value={unit.id}>{unit.label}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <p class="input-hint" data-slab-yield-note>
+      Use the mixed-concrete volume stated on your product packaging. These
+      QUIKRETE No. 1101 yields are approximate manufacturer examples. Other
+      products of the same bag weight can have different yields.
+    </p>
+    <p class="definition-source">
+      Yield reference:{" "}
+      <a href={concreteYieldReference.url}>{concreteYieldReference.label}</a>.
+    </p>
+  </div>
+  <p class="input-hint">
+    The calculator estimates material quantity for the slab dimensions you
+    enter. Slab thickness, reinforcement, and suitability follow the project
+    design.
+  </p>
+</fieldset>

@@ -1,3 +1,4 @@
+import { calculateConcreteSlab } from "../src/lib/concrete-slab";
 import { calculateGravel } from "../src/lib/gravel";
 import { constructionTools, constructionUrl } from "../src/data/construction";
 import { calculateGeometry } from "../src/lib/geometry";
@@ -256,4 +257,41 @@ test("gravel content keeps material-specific searches on one tool and calculates
       ["/construction/gravel-calculator/"],
     );
   }
+});
+
+test("concrete slab content owns specific slab and pad searches", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-slab-calculator",
+  )!;
+  assert.equal(tool.estimator, "concrete-slab");
+  assert.ok(
+    tool.sources?.some((source) => source.url.includes("quikrete.com/pdfs/")),
+  );
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateConcreteSlab(item.sections, item.concreteSlab).bags,
+    ),
+    [56, 38],
+  );
+  for (const keyword of [
+    "concrete slab calculator",
+    "concrete pad calculator",
+    "10x10 concrete slab calculator",
+    "4 inch concrete slab calculator",
+  ]) {
+    const owners = pageIntents.filter((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+    );
+    assert.deepEqual(
+      owners.map((page) => page.url),
+      ["/construction/concrete-slab-calculator/"],
+    );
+  }
+  assert.ok(
+    !pageIntents.some((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].includes(
+        "concrete calculator",
+      ),
+    ),
+  );
 });

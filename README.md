@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 48 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 49 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 3 construction calculators, with 48 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 4 construction calculators, with 49 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -96,3 +96,10 @@ The site contains 34 conversion tools and 3 construction calculators, with 48 co
 The Gravel Calculator reuses the volume input component and `src/lib/gravel.ts` adds bulk density, a 0–100% volume allowance, explicit US short tons and metric tonnes, and optional USD material cost. `src/data/gravel.ts` records the density units, material choices and the cited Fick Supply starting-density example (1,680 kg/m³, checked 2026-12-03). Pea gravel, driveway aggregate and custom selections require an entered supplier density. Reference selection restores the documented example. Changing density units preserves the density measurement. All sections use one selected material density, so estimate different products in separate batches.
 
 The default allowance is zero. Weight is an estimate using the selected density basis. The allowance increases volume and mass without inferring a compaction model. Price is user supplied per cubic yard, US short ton, or metric tonne. Cost excludes delivery, labor, tax and supplier rounding. Examples and weight tables use the same estimate engine as the live calculator.
+
+
+## Concrete slab estimates
+
+`/construction/concrete-slab-calculator/` owns slab and rectangular-pad quantity searches. The generic concrete-calculator keyword is not assigned to this page. The tool reuses multi-section volume inputs with a slab-thickness label. It supports a 0–100% volume allowance and ready-mix volume-only mode. Packaged premix uses the product's nominal mixed yield per bag, with cubic-foot, liter and cubic-meter inputs. Examples for QUIKRETE Concrete Mix No. 1101 (80 lb at approximately 0.60 ft³ and 60 lb at approximately 0.45 ft³) cite the manufacturer technical data checked 2026-12-03. They do not establish yield for every bag of those weights.
+
+The slab engine uses the existing numeric geometry engine for volume displays. Bag ceilings additionally use exact decimal fractions of the input numbers and standard unit factors. This avoids binary arithmetic residue creating an extra bag at an exact integer boundary. Counts above the safe-integer range are rejected. Display precision does not change bag counts. Switching yield units clears the field for the package value in that unit, while choosing a documented preset restores its ft³ example. Slab thickness, reinforcement and structural suitability are project inputs, not design outputs. Delivery increments and project cost are excluded.

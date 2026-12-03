@@ -1461,18 +1461,18 @@ p {
   min-width: 0;
 }
 @media (max-width: 600px) {
-  .gravel-table {
+  :is(.gravel-table, .slab-table) {
     table-layout: fixed;
     font-size: 12px !important;
   }
-  .gravel-table th,
-  .gravel-table td {
+  :is(.gravel-table, .slab-table) th,
+  :is(.gravel-table, .slab-table) td {
     padding: 8px 5px;
   }
-  .gravel-table th:first-child {
+  :is(.gravel-table, .slab-table) th:first-child {
     width: 40%;
   }
-  .gravel-table th {
+  :is(.gravel-table, .slab-table) th {
     overflow-wrap: anywhere;
   }
 }
@@ -1484,4 +1484,28 @@ p {
   .construction-article-grid aside {
     grid-row: 2;
   }
+}
+
+.concrete-slab-options > div + p {
+  margin-top: 10px;
+}
+.concrete-slab-options [data-slab-bag-fields] .geometry-fields {
+  margin-top: 14px;
+}
+.concrete-slab-options .definition-source {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.slab-results {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #d1dff6;
+}
+.slab-results [data-slab-bags] {
+  margin: 8px 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+.slab-results [data-slab-bag-note] {
+  font-size: 12px;
 }

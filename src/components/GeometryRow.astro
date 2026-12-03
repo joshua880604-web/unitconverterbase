@@ -4,12 +4,15 @@ import type { GeometryMode } from "../lib/geometry";
 interface Props {
   mode: GeometryMode;
   initial?: boolean;
+  slab?: boolean;
 }
-const { mode, initial = false } = Astro.props;
+const { mode, initial = false, slab = false } = Astro.props;
 ---
 
 <fieldset class="geometry-section" data-section>
-  <legend data-section-name>{mode === "area" ? "Area 1" : "Section 1"}</legend>
+  <legend data-section-name>
+    {slab ? "Slab 1" : mode === "area" ? "Area 1" : "Section 1"}
+  </legend>
   <div class="geometry-row-top">
     <label>
       {mode === "area" ? "Shape" : "Input method"}
@@ -124,7 +127,7 @@ const { mode, initial = false } = Astro.props;
       </div>
       <div class="geometry-fields">
         <label>
-          Depth
+          {slab ? "Slab thickness" : "Depth"}
           <input
             data-depth
             type="number"
@@ -135,7 +138,7 @@ const { mode, initial = false } = Astro.props;
           />
         </label>
         <label>
-          Depth unit
+          {slab ? "Thickness unit" : "Depth unit"}
           <select data-depth-unit>
             {dimensionUnits.map((unit) => (
               <option value={unit.id} selected={unit.id === "inch"}>

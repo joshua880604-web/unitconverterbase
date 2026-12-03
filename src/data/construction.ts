@@ -1,3 +1,4 @@
+import type { ConcreteSlabOptions } from "../lib/concrete-slab";
 import type { GravelOptions } from "../lib/gravel";
 import type { GeometryMode, GeometrySection } from "../lib/geometry";
 
@@ -5,7 +6,7 @@ export interface ConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
-  estimator?: "gravel";
+  estimator?: "gravel" | "concrete-slab";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -23,6 +24,7 @@ export interface ConstructionTool {
     explanation: string;
     sections: GeometrySection[];
     gravel?: GravelOptions;
+    concreteSlab?: ConcreteSlabOptions;
   }[];
   table: { label: string; sections: GeometrySection[] }[];
   faqs: { question: string; answer: string }[];
@@ -255,6 +257,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Concrete Slab Calculator",
+        url: "/construction/concrete-slab-calculator/",
+      },
       { label: "Gravel Calculator", url: "/construction/gravel-calculator/" },
       {
         label: "Cubic feet to cubic yards",
@@ -499,6 +505,236 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Pounds to kilograms",
         url: "/weight/lbs-to-kg/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-slab-calculator",
+    name: "Concrete Slab Calculator",
+    mode: "volume",
+    estimator: "concrete-slab",
+    primaryKeyword: "concrete slab calculator",
+    aliases: [
+      "slab concrete calculator",
+      "concrete pad calculator",
+      "concrete slab volume calculator",
+      "concrete slab yardage calculator",
+      "how to calculate concrete for a slab",
+      "10x10 concrete slab calculator",
+      "4 inch concrete slab calculator",
+      "6 inch concrete slab calculator",
+    ],
+    description:
+      "Calculate concrete for a rectangular slab or pad from length, width, and thickness. Add slabs, adjust volume allowance, and estimate bags using your product’s mixed yield.",
+    introduction:
+      "Estimate concrete quantity for flat rectangular slabs or pads using the dimensions specified for your project. Enter thickness separately from the footprint dimensions. Combine non-overlapping slabs, then choose ready-mix volume or packaged concrete mix with a stated yield per bag.",
+    steps: [
+      "Enter slab length, width, and thickness with their units. If the footprint area is known, select Area × depth and enter the area and thickness.",
+      "Add separate slabs or use Quantity for identical pads. Keep thickened edges or other extra concrete volumes separate from the basic uniform slab calculation.",
+      "Set a volume allowance from 0% to 100% according to your project. The calculator starts at 0% and shows both measured and adjusted volume.",
+      "For packaged premix, choose a documented product example or enter the mixed-concrete volume per bag from your label. Bags round up to whole units. For ready-mix, select volume-only mode and apply the supplier’s order increment separately.",
+    ],
+    formulaHeading: "Concrete slab volume and bag formulas",
+    formulas: [
+      {
+        label: "Slab dimensions",
+        equation:
+          "volume (yd³) = length (ft) × width (ft) × thickness (in) ÷ 324",
+      },
+      {
+        label: "Known slab area",
+        equation: "volume (yd³) = area (ft²) × thickness (in) ÷ 324",
+      },
+      {
+        label: "Allowance",
+        equation:
+          "estimated volume = total measured volume × (1 + allowance % ÷ 100)",
+      },
+      {
+        label: "Packaged concrete mix",
+        equation:
+          "bags = round up (estimated mixed-concrete volume ÷ mixed yield per bag)",
+      },
+    ],
+    note: "This quantity calculator uses the slab thickness you supply. It does not determine structural thickness, reinforcement, sub-base design, or load capacity. The QUIKRETE Concrete Mix No. 1101 technical data lists approximate yields of 0.60 ft³ for its 80 lb bag and 0.45 ft³ for its 60 lb bag. These product examples are editable. Bag weight alone does not establish yield for another mix. Bag counts use unrounded input measurements and round up to whole bags, while volume displays can be rounded.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "A 10 ft × 10 ft slab, 4 inches thick",
+        context:
+          "Calculate one 100 ft² slab at a specified 4-inch thickness. Use 0% allowance and the 0.60 ft³-per-bag product example.",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        explanation:
+          "The measured volume is 33⅓ ft³, or approximately 1.234568 yd³. Dividing by the nominal 0.60 ft³ yield gives about 55.56 bags, so the estimated whole-bag count is 56.",
+      },
+      {
+        title: "Two pads with a 5% example allowance",
+        context:
+          "Each pad is 6 ft × 4 ft × 4 in. Set Quantity to 2, add an illustrative 5% allowance, and use 0.45 ft³ of mixed concrete per bag.",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 6,
+            width: 4,
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 2,
+          },
+        ],
+        concreteSlab: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "The two pads total 16 ft³. Adding 5% gives 16.8 ft³. Divide by 0.45 and round up to get 38 bags. The allowance is an example input, not a prescribed percentage for every project.",
+      },
+    ],
+    table: [
+      {
+        label: "10 ft × 10 ft × 3 in",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 3,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "10 ft × 10 ft × 4 in",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "10 ft × 10 ft × 5 in",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 5,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "10 ft × 10 ft × 6 in",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "10 ft × 10 ft × 8 in",
+        sections: [
+          {
+            mode: "dimensions",
+            unit: "ft",
+            length: 10,
+            width: 10,
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "A 10 ft × 10 ft slab, 0% allowance, nominal 0.60 ft³ yield per bag",
+    tableNote:
+      "Bag counts use the QUIKRETE No. 1101 80 lb yield example and round up. Confirm the yield printed on the product you purchase.",
+    faqs: [
+      {
+        question:
+          "How much concrete is needed for a 10×10 slab at 4 inches thick?",
+        answer:
+          "The measured volume is 33⅓ ft³, approximately 1.234568 yd³ or 0.943895 m³. At a nominal yield of 0.60 ft³ per bag, round up to 56 bags before adding any project allowance.",
+      },
+      {
+        question: "How does changing slab thickness affect concrete quantity?",
+        answer:
+          "Volume changes in direct proportion to thickness when the footprint stays the same. A 10 ft × 10 ft slab at 6 inches uses 50 ft³, compared with 33⅓ ft³ at 4 inches. The calculator uses the thickness you enter and does not choose a structural design.",
+      },
+      {
+        question: "Can I use this for a rectangular concrete pad?",
+        answer:
+          "Yes. Enter the pad’s footprint and specified uniform thickness. Split an irregular pad into non-overlapping rectangles, and calculate extra volumes such as thickened edges separately so they are included once.",
+      },
+      {
+        question:
+          "Why do different concrete bags need different counts for the same slab?",
+        answer:
+          "Bag counts depend on mixed-concrete yield per bag. The cited QUIKRETE No. 1101 examples list about 0.60 ft³ per 80 lb bag and 0.45 ft³ per 60 lb bag. Other products can differ, so use the stated yield for the exact mix.",
+      },
+      {
+        question:
+          "Are bags of cement interchangeable with bags of concrete mix?",
+        answer:
+          "The bag estimate is for premixed concrete with a stated mixed-volume yield. Cement alone is a binder and requires other ingredients. A cement-only bag does not have the same yield as a bag of packaged concrete mix.",
+      },
+      {
+        question:
+          "Does the ready-mix estimate include delivery minimums or supplier rounding?",
+        answer:
+          "Ready-mix mode shows measured and allowance-adjusted volume. Delivery minimums, ordering increments, price, and local project requirements are not applied. Confirm those details with the supplier.",
+      },
+    ],
+    related: [
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Square Footage Calculator",
+        url: "/construction/square-footage-calculator/",
+      },
+      {
+        label: "Gravel Calculator",
+        url: "/construction/gravel-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
       },
     ],
   },

@@ -1,10 +1,11 @@
 ---
+import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
 import GravelOptions from "./GravelOptions.astro";
 import GeometryRow from "./GeometryRow.astro";
 import type { GeometryMode } from "../lib/geometry";
 interface Props {
   mode: GeometryMode;
-  material?: "gravel";
+  material?: "gravel" | "concrete-slab";
 }
 const { mode, material } = Astro.props;
 ---
@@ -15,29 +16,35 @@ const { mode, material } = Astro.props;
   data-mode={mode}
   data-material-estimate={material}
   aria-label={
-    material === "gravel"
-      ? "Gravel calculator"
-      : mode === "area"
-        ? "Square footage calculator"
-        : "Cubic yard calculator"
+    material === "concrete-slab"
+      ? "Concrete slab calculator"
+      : material === "gravel"
+        ? "Gravel calculator"
+        : mode === "area"
+          ? "Square footage calculator"
+          : "Cubic yard calculator"
   }
 >
   <div class="calculator-heading">
     <span class="eyebrow">
-      {material === "gravel"
-        ? "GRAVEL ESTIMATOR"
-        : mode === "area"
-          ? "AREA CALCULATOR"
-          : "VOLUME CALCULATOR"}
+      {material === "concrete-slab"
+        ? "CONCRETE SLAB ESTIMATOR"
+        : material === "gravel"
+          ? "GRAVEL ESTIMATOR"
+          : mode === "area"
+            ? "AREA CALCULATOR"
+            : "VOLUME CALCULATOR"}
     </span>
     <span class="local-label">
       <span></span> Calculated on your device
     </span>
   </div>
   <p class="geometry-help">
-    {mode === "area"
-      ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
-      : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
+    {material === "concrete-slab"
+      ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
+      : mode === "area"
+        ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
+        : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
   </p>
   <p class="input-hint">
     Use decimal measurements. For 5 ft 6 in, enter 5.5 feet or 66 inches.{" "}
@@ -46,23 +53,28 @@ const { mode, material } = Astro.props;
       : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
   <div data-sections>
-    <GeometryRow mode={mode} initial />
+    <GeometryRow mode={mode} initial slab={material === "concrete-slab"} />
   </div>
   <template data-row-template>
-    <GeometryRow mode={mode} />
+    <GeometryRow mode={mode} slab={material === "concrete-slab"} />
   </template>
   <div class="geometry-actions">
     <button type="button" class="geometry-button geometry-add" data-add>
-      {mode === "area" ? "Add area" : "Add section"}
+      {material === "concrete-slab"
+        ? "Add slab"
+        : mode === "area"
+          ? "Add area"
+          : "Add section"}
     </button>
     <button type="button" class="geometry-button" data-reset>
       Reset calculator
     </button>
   </div>
   {material === "gravel" && <GravelOptions />}
+  {material === "concrete-slab" && <ConcreteSlabOptions />}
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">
-      {material === "gravel"
+      {material
         ? "ESTIMATED VOLUME INCLUDING ALLOWANCE"
         : mode === "area"
           ? "TOTAL AREA"
@@ -89,6 +101,13 @@ const { mode, material } = Astro.props;
         </p>
       </div>
     )}
+    {material === "concrete-slab" && (
+      <div class="slab-results">
+        <p data-slab-measured></p>
+        <p data-slab-bags></p>
+        <p data-slab-bag-note></p>
+      </div>
+    )}
   </div>
   <div class="calculator-footer">
     <label>
@@ -113,6 +132,14 @@ const { mode, material } = Astro.props;
   </noscript>
 </section>
 <script>
+  import {
+    calculateConcreteSlab,
+    defaultConcreteSlabOptions,
+  } from "../lib/concrete-slab";
+  import {
+    concreteBagPresets,
+    type ConcreteYieldUnit,
+  } from "../data/concrete-slab";
   import {
     calculateGeometry,
     type AreaSection,
@@ -162,6 +189,25 @@ const { mode, material } = Astro.props;
     const priceBasis =
       settings?.querySelector<HTMLSelectElement>("[data-price-basis]");
     let previousDensityUnit: DensityUnit = "kg-m3";
+    const slab = root.dataset.materialEstimate === "concrete-slab";
+    const slabSettings = root.querySelector<HTMLElement>("[data-slab-options]");
+    const slabAllowance = slabSettings?.querySelector<HTMLInputElement>(
+      "[data-slab-allowance]",
+    );
+    const slabSupply =
+      slabSettings?.querySelector<HTMLSelectElement>("[data-slab-supply]");
+    const slabProduct = slabSettings?.querySelector<HTMLSelectElement>(
+      "[data-slab-product]",
+    );
+    const slabYield =
+      slabSettings?.querySelector<HTMLInputElement>("[data-slab-yield]");
+    const slabUnit = slabSettings?.querySelector<HTMLSelectElement>(
+      "[data-slab-yield-unit]",
+    );
+    const slabYieldNote = slabSettings?.querySelector<HTMLElement>(
+      "[data-slab-yield-note]",
+    );
+    const sectionLabel = slab ? "Slab" : mode === "area" ? "Area" : "Section";
     let copyText = "";
     function select(row: HTMLElement, key: string): string {
       return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
@@ -253,12 +299,12 @@ const { mode, material } = Astro.props;
       rows.forEach((row, index) => {
         configure(row);
         row.querySelector("legend")!.textContent =
-          `${mode === "area" ? "Area" : "Section"} ${index + 1}`;
+          `${sectionLabel} ${index + 1}`;
         const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
         remove.disabled = rows.length === 1;
         remove.setAttribute(
           "aria-label",
-          `Remove ${mode === "area" ? "area" : "section"} ${index + 1}`,
+          `Remove ${sectionLabel.toLowerCase()} ${index + 1}`,
         );
         row
           .querySelectorAll("[aria-invalid]")
@@ -277,6 +323,9 @@ const { mode, material } = Astro.props;
         "weight",
         "weight-details",
         "material-cost",
+        "slab-measured",
+        "slab-bags",
+        "slab-bag-note",
       ]) {
         const item = root.querySelector<HTMLElement>(`[data-${key}]`);
         if (item) {
@@ -284,6 +333,9 @@ const { mode, material } = Astro.props;
           item.hidden = true;
         }
       }
+      slabSettings
+        ?.querySelectorAll("[aria-invalid]")
+        .forEach((input) => input.removeAttribute("aria-invalid"));
       try {
         const inputs = rows.map(read);
         const total = calculateGeometry(mode, inputs);
@@ -363,6 +415,61 @@ const { mode, material } = Astro.props;
             copyText += `\n${cost.textContent}`;
           }
         }
+        if (
+          slab &&
+          slabSettings &&
+          slabAllowance &&
+          slabSupply &&
+          slabYield &&
+          slabUnit
+        ) {
+          const percent = number(slabSettings, "slab-allowance");
+          if (percent > 100) {
+            slabAllowance.setAttribute("aria-invalid", "true");
+            throw new Error(
+              "Concrete volume allowance must be between 0% and 100%.",
+            );
+          }
+          const bagYield =
+            slabSupply.value === "bags"
+              ? number(slabSettings, "slab-yield")
+              : undefined;
+          if (bagYield === 0) {
+            slabYield.setAttribute("aria-invalid", "true");
+            throw new Error("Enter a positive mixed-concrete yield per bag.");
+          }
+          const estimate = calculateConcreteSlab(inputs, {
+            allowancePercent: percent,
+            bagYield,
+            bagYieldUnit: slabUnit.value as ConcreteYieldUnit,
+          });
+          result.textContent = formatResult(estimate.estimatedYards, places);
+          secondary.textContent = `${formatResult(estimate.cubicFeet, places)} ft³ · ${formatResult(estimate.cubicMeters, places)} m³`;
+          const measured = root.querySelector<HTMLElement>(
+            "[data-slab-measured]",
+          )!;
+          measured.hidden = false;
+          measured.textContent = `Measured slab volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
+          const bags = root.querySelector<HTMLElement>("[data-slab-bags]")!;
+          const note = root.querySelector<HTMLElement>("[data-slab-bag-note]")!;
+          bags.hidden = false;
+          note.hidden = false;
+          bags.textContent =
+            estimate.bags === null
+              ? "Ready-mix: use the estimated volume above."
+              : `Estimated packaged mix: ${estimate.bags.toLocaleString("en-US")} ${estimate.bags === 1 ? "bag" : "bags"}`;
+          note.textContent =
+            estimate.bags === null
+              ? "Supplier minimum orders and delivery increments are not applied."
+              : `Rounded up using ${slabYield.value} ${slabUnit.selectedOptions[0].textContent}. Confirm the product's nominal yield and mixing instructions.`;
+          copyText = [
+            `${formatResult(estimate.estimatedYards, places)} yd³ including ${percent}% allowance`,
+            secondary.textContent,
+            measured.textContent,
+            bags.textContent,
+            note.textContent,
+          ].join("\n");
+        }
         copy.disabled = false;
       } catch (error) {
         result.textContent = "—";
@@ -427,6 +534,48 @@ const { mode, material } = Astro.props;
       );
       priceBasis.addEventListener("change", update);
     }
+    function updateSlabVisibility() {
+      if (slabSettings && slabSupply)
+        slabSettings.querySelector<HTMLElement>(
+          "[data-slab-bag-fields]",
+        )!.hidden = slabSupply.value !== "bags";
+    }
+    if (
+      slabSettings &&
+      slabAllowance &&
+      slabSupply &&
+      slabProduct &&
+      slabYield &&
+      slabUnit &&
+      slabYieldNote
+    ) {
+      slabAllowance.addEventListener("input", update);
+      slabSupply.addEventListener("change", () => {
+        updateSlabVisibility();
+        update();
+      });
+      slabProduct.addEventListener("change", () => {
+        const product = concreteBagPresets.find(
+          (item) => item.id === slabProduct.value,
+        );
+        slabYield.value = product ? String(product.yield) : "";
+        if (product) slabUnit.value = "ft3";
+        slabYieldNote.textContent = product
+          ? "This is an approximate yield for QUIKRETE Concrete Mix No. 1101. Confirm the product packaging for the bag you purchase."
+          : "Choose the yield unit and enter the mixed-concrete volume stated on your product packaging.";
+        update();
+      });
+      slabYield.addEventListener("input", () => {
+        slabProduct.value = "custom";
+        update();
+      });
+      slabUnit.addEventListener("change", () => {
+        slabProduct.value = "custom";
+        slabYield.value = "";
+        slabYieldNote.textContent = `Enter the product's mixed-concrete yield in ${slabUnit.selectedOptions[0].textContent}.`;
+        update();
+      });
+    }
     sections.addEventListener("input", update);
     sections.addEventListener("change", update);
     precision.addEventListener("change", update);
@@ -472,6 +621,24 @@ const { mode, material } = Astro.props;
         )!.textContent = gravelReference.description;
       }
 
+      if (
+        slabSettings &&
+        slabAllowance &&
+        slabSupply &&
+        slabProduct &&
+        slabYield &&
+        slabUnit &&
+        slabYieldNote
+      ) {
+        slabAllowance.value = "0";
+        slabSupply.value = "bags";
+        slabProduct.value = "quikrete-80";
+        slabYield.value = String(defaultConcreteSlabOptions.bagYield);
+        slabUnit.value = "ft3";
+        slabYieldNote.textContent =
+          "Use the mixed-concrete volume stated on your product packaging. These QUIKRETE No. 1101 yields are approximate manufacturer examples. Other products of the same bag weight can have different yields.";
+        updateSlabVisibility();
+      }
       update();
       sections.querySelector<HTMLElement>("input")?.focus();
     });

@@ -1,4 +1,8 @@
 ---
+import {
+  calculateConcreteSlab,
+  defaultConcreteSlabOptions,
+} from "../../lib/concrete-slab";
 import Layout from "../../layouts/Layout.astro";
 import { calculateGravel, defaultGravelOptions } from "../../lib/gravel";
 import GeometryCalculator from "../../components/GeometryCalculator.astro";
@@ -28,6 +32,13 @@ const schema = {
   })),
 };
 const formattedTotal = (example: ConstructionTool["cases"][number]) => {
+  if (tool.estimator === "concrete-slab") {
+    const result = calculateConcreteSlab(
+      example.sections,
+      example.concreteSlab ?? defaultConcreteSlabOptions,
+    );
+    return `${formatResult(result.estimatedYards, 6)} yd³ · ${formatResult(result.cubicFeet, 6)} ft³${result.bags === null ? "" : ` · ${result.bags} bags`}`;
+  }
   if (tool.estimator === "gravel") {
     const result = calculateGravel(
       example.sections,
@@ -136,7 +147,12 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
       <aside>
         <section id="reference-table" class="table-card">
           <h2>Reference table</h2>
-          <table class:list={{ "gravel-table": tool.estimator === "gravel" }}>
+          <table
+            class:list={{
+              "gravel-table": tool.estimator === "gravel",
+              "slab-table": tool.estimator === "concrete-slab",
+            }}
+          >
             <caption>
               {tool.tableCaption ??
                 (tool.mode === "area"
@@ -150,6 +166,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                 {tool.estimator === "gravel" && (
                   <th scope="col">US short tons</th>
                 )}
+                {tool.estimator === "concrete-slab" && (
+                  <th scope="col">80 lb bags</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -162,6 +181,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                       6,
                     )}
                   </td>
+                  {tool.estimator === "concrete-slab" && (
+                    <td>{calculateConcreteSlab(row.sections).bags}</td>
+                  )}
                   {tool.estimator === "gravel" && (
                     <td>
                       {formatResult(calculateGravel(row.sections).shortTons, 6)}
