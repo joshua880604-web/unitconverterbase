@@ -1,4 +1,6 @@
 ---
+import SlabCostCalculator from "../../components/SlabCostCalculator.astro";
+import { calculateSlabCost } from "../../lib/slab-cost";
 import BlockWallCalculator from "../../components/BlockWallCalculator.astro";
 import { calculateBlockWall } from "../../lib/block-wall";
 import { calculateConcrete, defaultConcreteOptions } from "../../lib/concrete";
@@ -21,6 +23,7 @@ interface Props {
   tool: ConstructionTool;
 }
 const { tool } = Astro.props;
+const cost = tool.estimator === "slab-cost";
 const blocks = tool.estimator === "block-wall";
 const concrete = tool.estimator?.startsWith("concrete-") ?? false;
 const schema = {
@@ -33,6 +36,10 @@ const schema = {
   })),
 };
 const formattedTotal = (example: ConstructionTool["cases"][number]) => {
+  if (cost) {
+    const result = calculateSlabCost(example.sections, example.cost!);
+    return `${formatResult(result.areaSquareFeet, 6)} ft² · ${formatResult(result.adjustedYards, 6)} yd³ · ${result.total.toLocaleString("en-US", { style: "currency", currency: "USD" })} estimated total`;
+  }
   if (blocks) {
     const result = calculateBlockWall(example.sections, example.blocks);
     return `${formatResult(result.netSquareFeet, 6)} ft² · ${result.estimatedBlocks.toLocaleString("en-US")} blocks${result.cost === null ? "" : ` · ${result.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} block material`}`;
@@ -78,7 +85,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
       <h1>{tool.name}</h1>
       <p>{tool.description}</p>
     </header>
-    {tool.estimator === "block-wall" ? (
+    {tool.estimator === "slab-cost" ? (
+      <SlabCostCalculator />
+    ) : tool.estimator === "block-wall" ? (
       <BlockWallCalculator />
     ) : (
       <GeometryCalculator mode={tool.mode} material={tool.estimator} />
@@ -159,7 +168,7 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
           <table
             class:list={{
               "gravel-table": tool.estimator === "gravel",
-              "slab-table": concrete || blocks,
+              "slab-table": concrete || blocks || cost,
             }}
           >
             <caption>
@@ -171,12 +180,15 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
             <thead>
               <tr>
                 <th scope="col">Measurement</th>
-                <th scope="col">{tool.mode === "area" ? "ft²" : "yd³"}</th>
+                <th scope="col">
+                  {cost || tool.mode === "area" ? "ft²" : "yd³"}
+                </th>
                 {tool.estimator === "gravel" && (
                   <th scope="col">US short tons</th>
                 )}
                 {concrete && <th scope="col">80 lb bags</th>}
                 {blocks && <th scope="col">Blocks</th>}
+                {cost && <th scope="col">Total USD</th>}
               </tr>
             </thead>
             <tbody>
@@ -185,10 +197,24 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                   <td>{row.label}</td>
                   <td>
                     {formatResult(
-                      calculateGeometry(tool.mode, row.sections).primary,
+                      cost
+                        ? calculateSlabCost(row.sections, row.cost!)
+                            .areaSquareFeet
+                        : calculateGeometry(tool.mode, row.sections).primary,
                       6,
                     )}
                   </td>
+                  {cost && (
+                    <td>
+                      {calculateSlabCost(
+                        row.sections,
+                        row.cost!,
+                      ).total.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "USD",
+                      })}
+                    </td>
+                  )}
                   {concrete && <td>{calculateConcrete(row.sections).bags}</td>}
                   {blocks && (
                     <td>{calculateBlockWall(row.sections).estimatedBlocks}</td>

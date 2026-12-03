@@ -1,0 +1,558 @@
+---
+import GeometryRow from "./GeometryRow.astro";
+import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
+---
+
+<section
+  class="converter geometry-calculator"
+  data-slab-cost
+  aria-label="Concrete slab cost calculator"
+>
+  <div class="calculator-heading">
+    <span class="eyebrow">SLAB COST ESTIMATOR</span>
+    <span class="local-label">
+      <span></span>Calculated on your device
+    </span>
+  </div>
+  <p class="geometry-help">
+    Estimate slab costs from your quoted rates. Choose an installed area rate or
+    build an itemized estimate from concrete, labor and finishing rates.
+  </p>
+  <p class="input-hint">
+    All prices are entered in USD. No local market price is assumed. Use rates
+    that match the slab thickness and work scope. Keep slab sections
+    non-overlapping.
+  </p>
+  <div data-sections>
+    <GeometryRow mode="volume" slab initial />
+  </div>
+  <template data-row-template>
+    <GeometryRow mode="volume" slab />
+  </template>
+  <div class="geometry-actions">
+    <button type="button" class="geometry-button geometry-add" data-add>
+      Add slab
+    </button>
+    <button type="button" class="geometry-button" data-reset>
+      Reset calculator
+    </button>
+  </div>
+  <fieldset class="geometry-section">
+    <legend>Quote method</legend>
+    <label>
+      Pricing method
+      <select data-cost-mode>
+        <option value="installed">Installed quote per area</option>
+        <option value="itemized">Itemized materials + labor</option>
+      </select>
+    </label>
+    <div data-installed-fields class="geometry-fields">
+      <label>
+        Quoted installed rate (USD)
+        <input
+          data-installed-rate
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+        />
+      </label>
+      <label>
+        Installed rate unit
+        <select data-installed-unit>
+          <option value="ft2">Per square foot (ft²)</option>
+          <option value="m2">Per square meter (m²)</option>
+        </select>
+      </label>
+    </div>
+    <p class="cost-hint" data-installed-note>
+      Use the quoted installed rate once. Concrete and labor are not added
+      separately in this mode. Put only excluded quote items in Other quoted
+      costs below.
+    </p>
+  </fieldset>
+  <div data-itemized-fields hidden>
+    <ConcreteSlabOptions supply="ready-mix" pricing />
+    <fieldset class="geometry-section">
+      <legend>Itemized quoted rates</legend>
+      <div class="geometry-fields">
+        <label>
+          <span data-material-rate-label>
+            Concrete rate (USD per volume unit)
+          </span>
+          <input
+            data-material-rate
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+          />
+        </label>
+        <label data-material-unit-field>
+          Concrete rate unit
+          <select data-material-unit>
+            <option value="yd3">Per cubic yard (yd³)</option>
+            <option value="m3">Per cubic meter (m³)</option>
+          </select>
+        </label>
+      </div>
+      <div class="geometry-fields">
+        <label>
+          Labor and finishing rate (USD, optional)
+          <input
+            data-labor-rate
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+          />
+        </label>
+        <label>
+          Labor and finishing rate unit
+          <select data-labor-unit>
+            <option value="ft2">Per square foot (ft²)</option>
+            <option value="m2">Per square meter (m²)</option>
+          </select>
+        </label>
+      </div>
+      <p class="cost-hint">
+        Enter separate material and labor rates. Volume allowance changes
+        concrete quantity only; labor and finishing use measured slab area.
+        Supplier minimum loads, order increments and bag pack sizes are not
+        added automatically.
+      </p>
+    </fieldset>
+  </div>
+  <fieldset class="geometry-section">
+    <legend>Other quoted costs and added tax</legend>
+    <div class="geometry-fields">
+      <label>
+        Other quoted costs (USD)
+        <input
+          data-extras
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value="0"
+        />
+      </label>
+      <label>
+        Additional tax on subtotal (%)
+        <input
+          data-tax-percent
+          type="number"
+          min="0"
+          max="100"
+          step="any"
+          inputmode="decimal"
+          value="0"
+        />
+      </label>
+    </div>
+    <p class="cost-hint">
+      Other costs can include quoted delivery, site preparation or reinforcement
+      that is not already in your rate. The additional tax rate applies to the
+      entire entered subtotal. Leave it at 0% if tax is already included or this
+      simplified tax base does not match your quote.
+    </p>
+  </fieldset>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">ESTIMATED TOTAL FROM ENTERED QUOTES</span>
+    <div class="result-line">
+      <output data-result>—</output>
+      <span>USD</span>
+      <button type="button" class="copy-button" data-copy disabled>
+        Copy estimate
+      </button>
+    </div>
+    <p data-secondary></p>
+    <p data-material-quantity></p>
+    <dl class="cost-breakdown" data-cost-breakdown hidden></dl>
+    <p data-area-cost></p>
+    <p data-message>Enter your quoted rate to calculate a cost estimate.</p>
+  </div>
+  <div class="calculator-footer">
+    <label>
+      Quantity decimal places
+      <select data-precision>
+        {[0, 2, 4, 6, 8].map((n) => (
+          <option value={n} selected={n === 4}>
+            {n}
+          </option>
+        ))}
+      </select>
+    </label>
+    <span data-status role="status">
+      Results update as you type
+    </span>
+  </div>
+  <noscript>
+    <p class="notice">
+      Enable JavaScript for live cost estimates. Formulas, illustrative quote
+      examples and the reference table remain available below.
+    </p>
+  </noscript>
+</section>
+<style>
+  .cost-hint {
+    margin: 12px 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #627491;
+  }
+  .cost-breakdown {
+    margin: 14px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding-top: 12px;
+    border-top: 1px solid #d1dff6;
+    font-size: 13px;
+  }
+  dt,
+  dd {
+    margin: 0;
+  }
+  dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-area-cost] {
+    font-weight: 650;
+  }
+</style>
+<script>
+  import {
+    calculateSlabCost,
+    slabCostQuantities,
+    type SlabCostOptions,
+  } from "../lib/slab-cost";
+  import type { VolumeSection } from "../lib/geometry";
+  import { formatResult } from "../lib/conversion";
+  import {
+    concreteBagPresets,
+    type ConcreteYieldUnit,
+  } from "../data/concrete-slab";
+  const root = document.querySelector<HTMLElement>("[data-slab-cost]");
+  if (root) {
+    const sections = root.querySelector<HTMLElement>("[data-sections]")!;
+    const template = root.querySelector<HTMLTemplateElement>(
+      "[data-row-template]",
+    )!;
+    const original = sections.innerHTML;
+    const add = root.querySelector<HTMLButtonElement>("[data-add]")!;
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const result = root.querySelector<HTMLElement>("[data-result]")!;
+    const secondary = root.querySelector<HTMLElement>("[data-secondary]")!;
+    const quantity = root.querySelector<HTMLElement>(
+      "[data-material-quantity]",
+    )!;
+    const breakdown = root.querySelector<HTMLElement>("[data-cost-breakdown]")!;
+    const areaCost = root.querySelector<HTMLElement>("[data-area-cost]")!;
+    const message = root.querySelector<HTMLElement>("[data-message]")!;
+    const precision =
+      root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    const mode = root.querySelector<HTMLSelectElement>("[data-cost-mode]")!;
+    const supply = root.querySelector<HTMLSelectElement>("[data-slab-supply]")!;
+    const product = root.querySelector<HTMLSelectElement>(
+      "[data-slab-product]",
+    )!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    let copyText = "";
+    function input(key: string) {
+      return root!.querySelector<HTMLInputElement>(`[data-${key}]`)!;
+    }
+    function select(row: HTMLElement, key: string) {
+      return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
+    }
+    function number(row: HTMLElement, key: string, optional = false) {
+      const field = row.querySelector<HTMLInputElement>(`[data-${key}]`)!;
+      if (optional && !field.value.trim() && !field.validity.badInput) return 0;
+      const value = Number(field.value);
+      if (
+        !field.value.trim() ||
+        field.validity.badInput ||
+        !Number.isFinite(value) ||
+        value < 0 ||
+        (key === "quantity" && (!Number.isSafeInteger(value) || value < 1))
+      ) {
+        field.setAttribute("aria-invalid", "true");
+        throw new Error(
+          key === "quantity"
+            ? "Quantity must be a positive whole number."
+            : "Complete every active measurement and required rate with a nonnegative number.",
+        );
+      }
+      return value;
+    }
+    function configure() {
+      const itemized = mode.value === "itemized";
+      const bags = supply.value === "bags";
+      root!.querySelector<HTMLElement>("[data-itemized-fields]")!.hidden =
+        !itemized;
+      root!.querySelector<HTMLElement>("[data-installed-fields]")!.hidden =
+        itemized;
+      root!.querySelector<HTMLElement>("[data-installed-note]")!.hidden =
+        itemized;
+      root!.querySelector<HTMLElement>("[data-slab-bag-fields]")!.hidden =
+        !bags;
+      root!.querySelector<HTMLElement>("[data-material-unit-field]")!.hidden =
+        bags;
+      root!.querySelector<HTMLElement>(
+        "[data-material-rate-label]",
+      )!.textContent = bags
+        ? "Price per bag (USD)"
+        : "Concrete rate (USD per volume unit)";
+    }
+    function read(row: HTMLElement): VolumeSection {
+      const known = select(row, "method") === "area-depth";
+      row.querySelector<HTMLElement>("[data-dimensions]")!.hidden = known;
+      row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden = known;
+      row.querySelector<HTMLElement>("[data-known-area]")!.hidden = !known;
+      const common = {
+        depth: number(row, "depth"),
+        depthUnit: select(row, "depth-unit"),
+        quantity: number(row, "quantity"),
+      };
+      return known
+        ? {
+            ...common,
+            mode: "area-depth",
+            area: number(row, "area"),
+            areaUnit: select(row, "area-unit"),
+          }
+        : {
+            ...common,
+            mode: "dimensions",
+            length: number(row, "length"),
+            width: number(row, "width"),
+            unit: select(row, "unit"),
+          };
+    }
+    const money = (value: number) =>
+      value.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    function update() {
+      configure();
+      root!
+        .querySelectorAll("[aria-invalid]")
+        .forEach((field) => field.removeAttribute("aria-invalid"));
+      const rows = [
+        ...sections.querySelectorAll<HTMLElement>("[data-section]"),
+      ];
+      rows.forEach((row, i) => {
+        const known = select(row, "method") === "area-depth";
+        row.querySelector<HTMLElement>("[data-dimensions]")!.hidden = known;
+        row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden = known;
+        row.querySelector<HTMLElement>("[data-known-area]")!.hidden = !known;
+        row.querySelector("legend")!.textContent = `Slab ${i + 1}`;
+        row.querySelector("[data-subtotal]")!.textContent = "";
+        const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
+        remove.disabled = rows.length === 1;
+        remove.setAttribute("aria-label", `Remove slab ${i + 1}`);
+      });
+      add.disabled = rows.length >= 20;
+      status.textContent = add.disabled
+        ? "Maximum of 20 slabs reached"
+        : "Results update as you type";
+      result.textContent = "—";
+      copy.disabled = true;
+      copyText = "";
+      secondary.textContent = "";
+      quantity.textContent = "";
+      areaCost.textContent = "";
+      breakdown.hidden = true;
+      breakdown.replaceChildren();
+      try {
+        const slabs = rows.map(read);
+        const places = Number(precision.value);
+        const measured = slabCostQuantities(slabs);
+        secondary.textContent = `Measured area: ${formatResult(measured.areaSquareFeet, places)} ft² · ${formatResult(measured.areaSquareMeters, places)} m²`;
+        quantity.textContent = `Measured slab volume: ${formatResult(measured.measuredYards, places)} yd³ · ${formatResult(measured.measuredMeters, places)} m³`;
+        rows.forEach((row, i) => {
+          const values = slabCostQuantities([slabs[i]]);
+          row.querySelector("[data-subtotal]")!.textContent =
+            `Area: ${formatResult(values.areaSquareFeet, places)} ft² · Volume: ${formatResult(values.measuredYards, places)} yd³`;
+        });
+        const installed = mode.value === "installed";
+        const bagged = supply.value === "bags";
+        const requiredRate = input(
+          installed ? "installed-rate" : "material-rate",
+        );
+        if (!requiredRate.value.trim() && !requiredRate.validity.badInput) {
+          message.textContent = installed
+            ? "Enter your quoted installed area rate to calculate a cost estimate."
+            : "Enter your concrete material rate to calculate an itemized cost estimate.";
+          return;
+        }
+        const options: SlabCostOptions = {
+          mode: mode.value as "installed" | "itemized",
+          extras: number(root!, "extras"),
+          taxPercent: number(root!, "tax-percent"),
+          ...(installed
+            ? {
+                installedRate: number(root!, "installed-rate"),
+                installedUnit: select(root!, "installed-unit") as "ft2" | "m2",
+              }
+            : {
+                supply: supply.value as "ready-mix" | "bags",
+                materialRate: number(root!, "material-rate"),
+                materialVolumeUnit: select(root!, "material-unit") as
+                  "yd3" | "m3",
+                laborRate: number(root!, "labor-rate", true),
+                laborAreaUnit: select(root!, "labor-unit") as "ft2" | "m2",
+                allowancePercent: number(root!, "slab-allowance"),
+                ...(bagged
+                  ? {
+                      bagYield: number(root!, "slab-yield"),
+                      bagYieldUnit: select(
+                        root!,
+                        "slab-yield-unit",
+                      ) as ConcreteYieldUnit,
+                    }
+                  : {}),
+              }),
+        };
+        const estimate = calculateSlabCost(slabs, options);
+        result.textContent = money(estimate.total);
+        if (!installed)
+          quantity.textContent = `Concrete including ${input("slab-allowance").value}% volume allowance: ${formatResult(estimate.adjustedYards, places)} yd³ · ${formatResult(estimate.adjustedMeters, places)} m³${estimate.bags === null ? "" : ` · ${estimate.bags.toLocaleString("en-US")} bags`}`;
+        const lines = installed
+          ? [["Installed area quote", estimate.quoteCost]]
+          : [
+              ["Concrete material", estimate.materialCost],
+              ["Labor and finishing", estimate.laborCost],
+            ];
+        lines.push(
+          ["Other quoted costs", estimate.extrasCost],
+          ["Subtotal", estimate.subtotal],
+          ["Additional tax", estimate.tax],
+        );
+        for (const [label, value] of lines) {
+          const dt = document.createElement("dt");
+          dt.textContent = String(label);
+          const dd = document.createElement("dd");
+          dd.textContent = money(Number(value));
+          breakdown.append(dt, dd);
+        }
+        breakdown.hidden = false;
+        areaCost.textContent =
+          estimate.perSquareFoot === null
+            ? "Cost per area is unavailable for zero slab area."
+            : `Total per measured area: ${money(estimate.perSquareFoot)} / ft² · ${money(estimate.perSquareMeter!)} / m²`;
+        message.textContent =
+          "Based on entered quotes. Line costs and added tax round to cents. Supplier minimums and delivery increments are not applied automatically.";
+        copyText = [
+          `${money(estimate.total)} USD estimated total`,
+          secondary.textContent,
+          quantity.textContent,
+          ...lines.map(([label, value]) => `${label}: ${money(Number(value))}`),
+          areaCost.textContent,
+        ].join("\n");
+        copy.disabled = false;
+      } catch (error) {
+        message.textContent =
+          error instanceof Error ? error.message : "Check the inputs.";
+      }
+    }
+    sections.addEventListener("input", update);
+    sections.addEventListener("change", update);
+    sections.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest("[data-remove]");
+      if (button && sections.children.length > 1) {
+        const row = button.closest<HTMLElement>("[data-section]")!;
+        const adjacent = row.previousElementSibling ?? row.nextElementSibling;
+        row.remove();
+        update();
+        adjacent?.querySelector<HTMLElement>("select,input")?.focus();
+      }
+    });
+    add.addEventListener("click", () => {
+      if (sections.children.length >= 20) return;
+      sections.append(template.content.cloneNode(true));
+      update();
+      sections.lastElementChild
+        ?.querySelector<HTMLElement>("select,input")
+        ?.focus();
+    });
+    root!.querySelector("[data-reset]")!.addEventListener("click", () => {
+      sections.innerHTML = original;
+      mode.value = "installed";
+      supply.value = "ready-mix";
+      product.value = "quikrete-80";
+      for (const key of ["installed-rate", "material-rate", "labor-rate"])
+        input(key).value = "";
+      input("extras").value = "0";
+      input("tax-percent").value = "0";
+      input("slab-allowance").value = "0";
+      input("slab-yield").value = "0.6";
+      for (const [key, value] of [
+        ["installed-unit", "ft2"],
+        ["material-unit", "yd3"],
+        ["labor-unit", "ft2"],
+        ["slab-yield-unit", "ft3"],
+      ])
+        root!.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value = value;
+      precision.value = "4";
+      update();
+    });
+    mode.addEventListener("change", update);
+    supply.addEventListener("change", () => {
+      input("material-rate").value = "";
+      update();
+    });
+    product.addEventListener("change", () => {
+      const preset = concreteBagPresets.find(
+        (item) => item.id === product.value,
+      );
+      input("slab-yield").value = preset ? String(preset.yield) : "";
+      if (preset)
+        root!.querySelector<HTMLSelectElement>(
+          "[data-slab-yield-unit]",
+        )!.value = "ft3";
+      update();
+    });
+    input("slab-yield").addEventListener("input", () => {
+      product.value = "custom";
+      update();
+    });
+    root!
+      .querySelector("[data-slab-yield-unit]")!
+      .addEventListener("change", () => {
+        product.value = "custom";
+        input("slab-yield").value = "";
+        update();
+      });
+    for (const key of ["installed-unit", "material-unit", "labor-unit"])
+      root!.querySelector(`[data-${key}]`)!.addEventListener("change", () => {
+        input(
+          key === "installed-unit"
+            ? "installed-rate"
+            : key === "material-unit"
+              ? "material-rate"
+              : "labor-rate",
+        ).value = "";
+        update();
+      });
+    for (const key of [
+      "installed-rate",
+      "material-rate",
+      "labor-rate",
+      "extras",
+      "tax-percent",
+      "slab-allowance",
+    ])
+      input(key).addEventListener("input", update);
+    precision.addEventListener("change", update);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        message.textContent = "Estimate copied.";
+      } catch {
+        message.textContent =
+          "Copy is unavailable. Select and copy the displayed estimate.";
+      }
+    });
+    update();
+  }
+</script>

@@ -1,3 +1,4 @@
+import { calculateSlabCost } from "../src/lib/slab-cost";
 import { calculateBlockWall } from "../src/lib/block-wall";
 import { calculateConcrete } from "../src/lib/concrete";
 import { calculateConcreteSlab } from "../src/lib/concrete-slab";
@@ -519,4 +520,42 @@ test("masonry block quantities own their aliases separately from poured-wall vol
       (source) => source.url === "https://www.cmha.org/resource/cmu-tec-001/",
     ),
   );
+});
+
+test("slab cost searches have a separate quote-calculation owner with priced examples", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-slab-cost-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateSlabCost(item.sections, item.cost!).total,
+    ),
+    [3832.5, 924],
+  );
+  assert.deepEqual(
+    tool.table.map(
+      (item) => calculateSlabCost(item.sections, item.cost!).total,
+    ),
+    [850, 1224, 3400, 4896],
+  );
+  for (const keyword of [
+    "concrete slab cost calculator",
+    "concrete pad cost calculator",
+    "calculating concrete slab cost",
+  ])
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-slab-cost-calculator/"],
+    );
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete slab calculator",
+    )?.url,
+    "/construction/concrete-slab-calculator/",
+  );
+  assert.match(tool.introduction, /No local/);
 });

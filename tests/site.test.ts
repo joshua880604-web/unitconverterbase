@@ -472,6 +472,18 @@ try {
       "/construction/concrete-footing-calculator/",
     ],
     [
+      "concrete slab cost calculator",
+      "/construction/concrete-slab-cost-calculator/",
+    ],
+    [
+      "concrete pad cost calculator",
+      "/construction/concrete-slab-cost-calculator/",
+    ],
+    [
+      "calculating concrete slab cost",
+      "/construction/concrete-slab-cost-calculator/",
+    ],
+    [
       "concrete block wall calculator",
       "/construction/concrete-block-wall-calculator/",
     ],

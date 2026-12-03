@@ -1,3 +1,4 @@
+import type { SlabCostOptions } from "../lib/slab-cost";
 import type { BlockWallOptions } from "../lib/block-wall";
 import type { ConcreteOptions } from "../lib/concrete";
 import type { GravelOptions } from "../lib/gravel";
@@ -15,7 +16,8 @@ export interface ConstructionTool {
     | "concrete-steps"
     | "concrete-post-hole"
     | "concrete-wall"
-    | "block-wall";
+    | "block-wall"
+    | "slab-cost";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -35,8 +37,13 @@ export interface ConstructionTool {
     gravel?: GravelOptions;
     concrete?: ConcreteOptions;
     blocks?: BlockWallOptions;
+    cost?: SlabCostOptions;
   }[];
-  table: { label: string; sections: GeometrySection[] }[];
+  table: {
+    label: string;
+    sections: GeometrySection[];
+    cost?: SlabCostOptions;
+  }[];
   faqs: { question: string; answer: string }[];
   related: { label: string; url: string }[];
 }
@@ -734,6 +741,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Concrete Slab Cost Calculator",
+        url: "/construction/concrete-slab-cost-calculator/",
+      },
       {
         label: "Concrete Wall Calculator",
         url: "/construction/concrete-wall-calculator/",
@@ -2153,6 +2164,258 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Square feet to square meters",
         url: "/area/square-feet-to-square-meters/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-slab-cost-calculator",
+    name: "Concrete Slab Cost Calculator",
+    mode: "volume",
+    estimator: "slab-cost",
+    primaryKeyword: "concrete slab cost calculator",
+    aliases: [
+      "concrete pad cost calculator",
+      "calculating concrete slab cost",
+      "concrete slab calculator cost",
+      "calculate cost of concrete slab",
+      "cost of concrete slab calculator",
+    ],
+    description:
+      "Estimate concrete slab cost from your quoted rates. Choose installed area pricing or itemized concrete and labor, then add excluded quote items and optional tax.",
+    introduction:
+      "Calculate a slab budget using prices from your own quote. Installed-rate mode multiplies measured slab area by a quoted price per square foot or square meter. Itemized mode separately prices ready-mix volume or whole bags and labor/finishing area. Other quoted costs and an optional added tax complete the estimate. No local material price or installation rate is assumed.",
+    steps: [
+      "Enter each non-overlapping slab using length, width and thickness, or measured area and thickness. Quantity repeats an identical slab. The tool calculates measured area and volume independently of the chosen pricing method.",
+      "Choose Installed rate when the quoted area rate already covers the work you want priced. Enter that rate once; material and labor are not added again. Make sure the quote matches the entered thickness, finish and project scope.",
+      "Choose Itemized for separate material and labor quotes. Select ready-mix price per cubic yard or cubic meter, or a price per bag with its labeled mixed yield. Set a volume allowance only for the material quantity. Labor and finishing use measured slab area.",
+      "Enter other quoted costs only if they are excluded from the selected rates. Additional tax applies to the entire entered subtotal; leave it at 0% if already included or if that tax base does not match the quote. Copy the resulting breakdown or adjust quantity display precision.",
+    ],
+    formulaHeading: "Concrete slab quote and cost formulas",
+    formulas: [
+      {
+        label: "Slab quantities",
+        equation:
+          "area = sum (length × width × quantity); volume = sum (slab area × thickness × quantity)",
+      },
+      {
+        label: "Installed area quote",
+        equation:
+          "installed line = measured area × quoted installed rate; do not add separate material or labor lines",
+      },
+      {
+        label: "Itemized material and labor",
+        equation:
+          "material line = allowed concrete volume × quoted volume rate, or whole bags × quoted bag price; labor line = measured area × quoted labor/finish rate",
+      },
+      {
+        label: "Subtotal, added tax and total",
+        equation:
+          "subtotal = active quote lines + other quoted costs; added tax = subtotal × entered tax % ÷ 100; total = subtotal + added tax",
+      },
+    ],
+    note: "Convert quantities to the units used in each quote before multiplying. Volume allowance affects itemized concrete only; it does not enlarge the measured slab area or an installed area quote. Bag counts use full inputs and round up after slabs combine. Cost lines round to the nearest cent, with half cents rounded up; additional tax rounds from the displayed subtotal. The tax input uses the entire entered subtotal and does not determine local tax rules. Minimum loads, delivery increments, supplier pack sizes and excluded work are not assumed. This is a budget calculation from entered quotes, not a live price or contractor bid.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples used in bag pricing (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "A 20 ft × 20 ft slab using an installed area quote",
+        context:
+          "Use a 4 in thickness and an illustrative quoted installed rate of $8.50/ft². Suppose $250 of other quoted work is excluded from that rate and a 5% additional tax on the entire subtotal applies to this example.",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 20,
+            width: 20,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "installed",
+          installedRate: 8.5,
+          installedUnit: "ft2",
+          extras: 250,
+          taxPercent: 5,
+        },
+        explanation:
+          "The measured area is 400 ft² and volume is about 4.938272 yd³. The installed line is $3,400.00; other quoted costs bring the subtotal to $3,650.00. Added tax is $182.50, giving a total of $3,832.50. The example rate is not a local market quote.",
+      },
+      {
+        title: "A 12 ft × 10 ft slab with itemized ready-mix and labor",
+        context:
+          "Use a 4 in slab thickness, 5% material-volume allowance, an illustrative $180/yd³ concrete quote, $4/ft² labor and finishing, $120 of other quoted costs and 5% additional tax on the subtotal.",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 12,
+            width: 10,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "itemized",
+          supply: "ready-mix",
+          materialRate: 180,
+          materialVolumeUnit: "yd3",
+          laborRate: 4,
+          laborAreaUnit: "ft2",
+          allowancePercent: 5,
+          extras: 120,
+          taxPercent: 5,
+        },
+        explanation:
+          "Measured area is 120 ft² and volume is 40 ft³. Allowance raises material volume to 42 ft³, or 1.555556 yd³. Material costs $280.00 and labor/finishing costs $480.00. With the $120.00 extra line, subtotal is $880.00; added tax is $44.00, giving $924.00 total. The measured labor area remains 120 ft².",
+      },
+    ],
+    table: [
+      {
+        label: "10 ft × 10 ft",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 10,
+            width: 10,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "installed",
+          installedRate: 8.5,
+          installedUnit: "ft2",
+          extras: 0,
+          taxPercent: 0,
+        },
+      },
+      {
+        label: "12 ft × 12 ft",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 12,
+            width: 12,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "installed",
+          installedRate: 8.5,
+          installedUnit: "ft2",
+          extras: 0,
+          taxPercent: 0,
+        },
+      },
+      {
+        label: "20 ft × 20 ft",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 20,
+            width: 20,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "installed",
+          installedRate: 8.5,
+          installedUnit: "ft2",
+          extras: 0,
+          taxPercent: 0,
+        },
+      },
+      {
+        label: "24 ft × 24 ft",
+        sections: [
+          {
+            mode: "dimensions",
+            length: 24,
+            width: 24,
+            unit: "ft",
+            depth: 4,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        cost: {
+          mode: "installed",
+          installedRate: 8.5,
+          installedUnit: "ft2",
+          extras: 0,
+          taxPercent: 0,
+        },
+      },
+    ],
+    tableCaption:
+      "Illustrative installed rate $8.50/ft²; 4 in slab; no other costs or added tax",
+    tableNote:
+      "These totals show how a supplied area rate scales with size. They are not market prices. Thickness affects measured volume; the entered area rate must already match the project specification.",
+    faqs: [
+      {
+        question:
+          "Does this provide the current concrete slab price in my city?",
+        answer:
+          "No local rate is assumed or fetched. Enter a material or installation quote that matches your location, thickness, finish and work scope. The examples use illustrative prices to explain the math. Contractor quotes can differ in what they include.",
+      },
+      {
+        question: "Which pricing method avoids counting labor twice?",
+        answer:
+          "Use Installed rate for an area quote that already includes the work being priced. This mode does not add the separate concrete or labor fields. Use Itemized when material and labor/finishing are separate quote lines. Put only excluded items in Other quoted costs.",
+      },
+      {
+        question: "Does a material allowance increase labor area?",
+        answer:
+          "The allowance increases itemized concrete volume or required bags only. Labor and finishing still use measured slab area. Installed-rate mode uses measured area and ignores the hidden material allowance. A supplier order quantity and an installed area quote are different pricing bases.",
+      },
+      {
+        question: "Can I estimate bagged concrete cost instead of ready-mix?",
+        answer:
+          "Yes. In Itemized mode choose bagged mix, enter the labeled mixed-concrete yield and your bag price. A 12 ft × 10 ft × 4 in slab with 5% volume allowance needs 42 ft³. At a nominal 0.60 ft³ yield per bag that is 70 whole bags. At an illustrative $7.50 per bag, the material line is $525.00 before other quote items or added tax.",
+      },
+      {
+        question: "How should I use the added tax field?",
+        answer:
+          "The entered percentage is applied once to the entire displayed subtotal. Leave it at 0% if your quote already includes tax, if no added tax applies, or if the simplified tax base does not match the quote. The calculator does not select a jurisdiction or decide which costs are taxable.",
+      },
+      {
+        question: "Are delivery, site preparation and reinforcement included?",
+        answer:
+          "Only when included in your entered rate or added as Other quoted costs. Minimum ready-mix loads, delivery increments, reinforcement, excavation, demolition, permits and finishing details are not priced automatically. Check the scope of each quoted line before combining them.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Slab Calculator — volume and bags",
+        url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
       },
     ],
   },

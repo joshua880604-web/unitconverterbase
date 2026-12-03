@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 55 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 56 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 10 construction calculators, with 55 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 11 construction calculators, with 56 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -145,3 +145,10 @@ The shared concrete engine combines the arithmetic-series coefficient with exact
 `/construction/concrete-block-wall-calculator/` owns concrete/cinder block quantity and block material-cost queries. `src/lib/block-wall.ts` uses net face areas from the shared wall-opening engine, positive module dimensions, optional actual face plus joint, allowance and an optional entered USD unit price. Nominal modules already include joints. The area estimate is for a single layer; wall quantity repeats the whole face and openings. Fractions combine areas and apply allowance before whole-block rounding, independently of displayed area precision.
 
 The UI reuses wall rows and opening fields, supports up to 20 walls and 20 opening groups per wall, and clears face/joint dimensions when the size basis changes. The initial 16 × 8 inch nominal module is based on CMHA CMU-TEC-001; actual product and specified joint dimensions still control the estimate. Counts do not resolve courses, cut reuse, bond patterns, special units, supplier pack sizes, mortar, grout or reinforcement. `shape: "wall"` adds exact opening deductions to the area engine without using concrete wall thickness.
+
+
+## Concrete slab quote budgets
+
+`/construction/concrete-slab-cost-calculator/` owns slab/pad cost queries separately from slab material quantities. It uses entered USD quotes only. Installed mode prices measured area and ignores material/labor fields. Itemized mode prices allowed ready-mix volume or exact whole-bag counts plus optional labor/finishing per measured area. Other quoted costs must exclude items already in those rates. Optional added tax applies to the entire displayed subtotal; zero is the starting rate. The tool does not choose local tax rules or market prices.
+
+`src/lib/slab-cost.ts` combines rectangular slab faces, thicknesses and quantities as exact fractions. Monetary lines round half up to cents, subtotal sums those lines, and added tax rounds from that subtotal. Display precision never controls prices or bag counts. Supplier minimum loads, delivery increments, bag packs and unquoted project items are not inferred. Shared concrete yield controls accept a supply default while retaining prior defaults on every existing tool.

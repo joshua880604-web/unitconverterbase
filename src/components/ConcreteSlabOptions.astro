@@ -6,8 +6,14 @@ import {
 } from "../data/concrete-slab";
 interface Props {
   context?: "slab" | "tube" | "footing" | "steps" | "post-hole" | "wall";
+  supply?: "bags" | "ready-mix";
+  pricing?: boolean;
 }
-const { context = "slab" } = Astro.props;
+const {
+  context = "slab",
+  supply = context === "wall" ? "ready-mix" : "bags",
+  pricing = false,
+} = Astro.props;
 ---
 
 <fieldset class="geometry-section concrete-slab-options" data-slab-options>
@@ -28,11 +34,15 @@ const { context = "slab" } = Astro.props;
     <label>
       Supply format
       <select data-slab-supply>
-        <option value="bags" selected={context !== "wall"}>
-          Bagged mix — volume and bags
+        <option value="bags" selected={supply === "bags"}>
+          {pricing
+            ? "Bagged mix — priced per bag"
+            : "Bagged mix — volume and bags"}
         </option>
-        <option value="ready-mix" selected={context === "wall"}>
-          Ready-mix — volume only
+        <option value="ready-mix" selected={supply === "ready-mix"}>
+          {pricing
+            ? "Ready-mix — priced per volume"
+            : "Ready-mix — volume only"}
         </option>
       </select>
     </label>
@@ -41,7 +51,7 @@ const { context = "slab" } = Astro.props;
     The starting allowance is 0%. Enter a project-specific percentage to add to
     measured volume.
   </p>
-  <div data-slab-bag-fields hidden={context === "wall"}>
+  <div data-slab-bag-fields hidden={supply === "ready-mix"}>
     <label>
       Product yield example
       <select data-slab-product>
