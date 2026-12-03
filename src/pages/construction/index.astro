@@ -1,0 +1,61 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { constructionTools, constructionUrl } from "../../data/construction";
+---
+
+<Layout
+  title="Construction Calculators for Area & Volume | Unit Converter Base"
+  description="Calculate room square footage and cubic yard volumes from measured dimensions. Add multiple areas or sections, use metric or US units, and check worked examples."
+>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Construction</span>
+    </nav>
+    <header class="page-heading">
+      <span class="eyebrow blue">PLAN YOUR MEASUREMENTS</span>
+      <h1>Construction calculators</h1>
+      <p>
+        Turn measured dimensions into areas and volumes. Choose a calculator,
+        enter the dimensions in your units, and check the formula behind the
+        result.
+      </p>
+    </header>
+    <div class="category-grid construction-grid">
+      {constructionTools.map((tool) => (
+        <a class="category-card" href={constructionUrl(tool)}>
+          <span class="category-icon" aria-hidden="true">
+            {tool.mode === "area" ? "ft²" : "yd³"}
+          </span>
+          <h2>{tool.name}</h2>
+          <p>{tool.description}</p>
+          <span class="card-link">
+            Open calculator <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      ))}
+    </div>
+    <section class="section prose">
+      <h2>Choose the right measurement</h2>
+      <p>
+        Use square footage for a flat surface such as a room floor. Use cubic
+        yards when the space also has depth. Each calculator can combine
+        multiple non-overlapping areas or sections.
+      </p>
+      <p>
+        If you already know the area or volume and only need a different unit,
+        use the{" "}
+        <a class="primary-link" href="/area/">
+          area converters
+        </a>{" "}
+        or{" "}
+        <a class="primary-link" href="/volume/">
+          volume converters
+        </a>
+        . Material weight, waste, compaction, and purchase quantities depend on
+        additional information.
+      </p>
+    </section>
+  </div>
+</Layout>

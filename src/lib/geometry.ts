@@ -1,0 +1,126 @@
+import { convert } from "./conversion";
+import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
+
+export type GeometryMode = "area" | "volume";
+export interface AreaSection {
+  shape: "rectangle" | "triangle" | "circle";
+  unit: string;
+  length?: number;
+  width?: number;
+  diameter?: number;
+  quantity: number;
+}
+export interface VolumeSection {
+  mode: "dimensions" | "area-depth";
+  unit?: string;
+  length?: number;
+  width?: number;
+  area?: number;
+  areaUnit?: string;
+  depth: number;
+  depthUnit: string;
+  quantity: number;
+}
+export type GeometrySection = AreaSection | VolumeSection;
+
+function dimension(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value) || value < 0)
+    throw new Error(
+      "Enter a finite, nonnegative measurement in every active field.",
+    );
+  return value;
+}
+function quantity(value: number): number {
+  if (!Number.isSafeInteger(value) || value < 1)
+    throw new Error("Quantity must be a positive whole number.");
+  return value;
+}
+function feet(value: number | undefined, unit: string | undefined): number {
+  if (!dimensionUnits.some((item) => item.id === unit))
+    throw new Error("Choose a supported length unit.");
+  return convert(dimension(value), "length", unit!, "ft");
+}
+function product(...values: number[]): number {
+  if (values.includes(0)) return 0;
+  const result = values.reduce((total, value) => total * value, 1);
+  if (!Number.isFinite(result) || result === 0)
+    throw new Error(
+      "These measurements are outside the calculator's numeric range.",
+    );
+  return result;
+}
+
+/** Area in square feet. Triangle width is the perpendicular height. */
+export function areaOfSection(section: AreaSection): number {
+  const count = quantity(section.quantity);
+  if (section.shape === "circle") {
+    const radius = feet(section.diameter, section.unit) / 2;
+    return product(Math.PI, radius, radius, count);
+  }
+  if (section.shape !== "rectangle" && section.shape !== "triangle")
+    throw new Error("Choose rectangle, triangle, or circle.");
+  return product(
+    feet(section.length, section.unit),
+    feet(section.width, section.unit),
+    section.shape === "triangle" ? 0.5 : 1,
+    count,
+  );
+}
+
+/** Volume in cubic feet, with depth converted independently. */
+export function volumeOfSection(section: VolumeSection): number {
+  const count = quantity(section.quantity);
+  let area: number;
+  if (section.mode === "dimensions") {
+    area = product(
+      feet(section.length, section.unit),
+      feet(section.width, section.unit),
+    );
+  } else if (section.mode === "area-depth") {
+    if (!areaInputUnits.some((unit) => unit.id === section.areaUnit))
+      throw new Error("Choose square feet or square meters for the area.");
+    area = convert(dimension(section.area), "area", section.areaUnit!, "ft2");
+  } else throw new Error("Choose dimensions or area and depth.");
+  return product(area, feet(section.depth, section.depthUnit), count);
+}
+
+export function calculateGeometry(
+  mode: GeometryMode,
+  sections: GeometrySection[],
+) {
+  if (!sections.length) throw new Error("Add at least one area or section.");
+  if (mode !== "area" && mode !== "volume")
+    throw new Error("Choose area or volume.");
+  const values = sections.map((section) => {
+    if (mode === "area" && "shape" in section) return areaOfSection(section);
+    if (mode === "volume" && "mode" in section) return volumeOfSection(section);
+    throw new Error("The section does not match this calculator.");
+  });
+  // Compensated summation keeps small sections from being lost in a large total.
+  let total = 0;
+  let correction = 0;
+  for (const value of values) {
+    const adjusted = value - correction;
+    const next = total + adjusted;
+    correction = next - total - adjusted;
+    total = next;
+  }
+  if (!Number.isFinite(total))
+    throw new Error("The combined total is too large.");
+  return mode === "area"
+    ? {
+        primary: total,
+        unit: "ft²",
+        values,
+        secondary: [{ value: convert(total, "area", "ft2", "m2"), unit: "m²" }],
+      }
+    : {
+        primary: convert(total, "volume", "ft3", "yd3"),
+        unit: "yd³",
+        values,
+        secondary: [
+          { value: total, unit: "ft³" },
+          { value: convert(total, "volume", "ft3", "m3"), unit: "m³" },
+        ],
+      };
+}

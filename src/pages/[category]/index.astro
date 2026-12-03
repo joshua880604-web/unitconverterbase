@@ -75,6 +75,28 @@ const guidance = {
         </div>
       </section>
     )}
+    {(category.id === "area" || category.id === "volume") && (
+      <section class="section prose">
+        <h2>Calculate from dimensions</h2>
+        <p>
+          Start with measured lengths using the{" "}
+          <a
+            class="primary-link"
+            href={
+              category.id === "area"
+                ? "/construction/square-footage-calculator/"
+                : "/construction/cubic-yard-calculator/"
+            }
+          >
+            {category.id === "area"
+              ? "Square Footage Calculator"
+              : "Cubic Yard Calculator"}
+          </a>
+          . Add multiple areas or sections and choose the units for each
+          measurement.
+        </p>
+      </section>
+    )}
     <section class="section">
       <h2>Explore other categories</h2>
       <div class="unit-chips">

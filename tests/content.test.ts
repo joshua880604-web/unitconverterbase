@@ -1,3 +1,5 @@
+import { constructionTools, constructionUrl } from "../src/data/construction";
+import { calculateGeometry } from "../src/lib/geometry";
 import { informationPages } from "../src/data/site";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,6 +15,8 @@ test("every published content URL has exactly one keyword assignment", () => {
     ...informationPages.map((page) => `/${page.slug}/`),
     ...categories.map((category) => `/${category.id}/`),
     ...tools.map(toolUrl),
+    "/construction/",
+    ...constructionTools.map(constructionUrl),
   ];
   assert.deepEqual(pageIntents.map((page) => page.url).sort(), expected.sort());
   assert.equal(
@@ -189,4 +193,38 @@ test("gram and pound aliases and numeric queries have one directional owner", ()
       keyword,
     );
   }
+});
+
+test("construction content assigns geometry tasks separately from conversions", () => {
+  for (const tool of constructionTools) {
+    assert.ok(tool.steps.length >= 3);
+    assert.equal(tool.cases.length, 2);
+    assert.ok(tool.table.length >= 4);
+    for (const item of [...tool.cases, ...tool.table])
+      assert.ok(calculateGeometry(tool.mode, item.sections).primary > 0);
+  }
+  const owners = new Map(
+    pageIntents.flatMap((page) =>
+      [page.primaryKeyword, ...page.supportingKeywords].map((keyword) => [
+        keyword.toLowerCase(),
+        page.url,
+      ]),
+    ),
+  );
+  assert.equal(
+    owners.get("square footage calculator"),
+    "/construction/square-footage-calculator/",
+  );
+  assert.equal(
+    owners.get("square feet to square meters"),
+    "/area/square-feet-to-square-meters/",
+  );
+  assert.equal(
+    owners.get("square feet to cubic yards calculator"),
+    "/construction/cubic-yard-calculator/",
+  );
+  assert.equal(
+    owners.get("cubic feet to cubic yards"),
+    "/volume/cubic-feet-to-cubic-yards/",
+  );
 });

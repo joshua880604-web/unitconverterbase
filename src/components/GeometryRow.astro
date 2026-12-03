@@ -1,0 +1,151 @@
+---
+import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
+import type { GeometryMode } from "../lib/geometry";
+interface Props {
+  mode: GeometryMode;
+  initial?: boolean;
+}
+const { mode, initial = false } = Astro.props;
+---
+
+<fieldset class="geometry-section" data-section>
+  <legend data-section-name>{mode === "area" ? "Area 1" : "Section 1"}</legend>
+  <div class="geometry-row-top">
+    <label>
+      {mode === "area" ? "Shape" : "Input method"}
+      {mode === "area" ? (
+        <select data-shape>
+          <option value="rectangle">Rectangle</option>
+          <option value="triangle">Triangle</option>
+          <option value="circle">Circle</option>
+        </select>
+      ) : (
+        <select data-method>
+          <option value="dimensions">Length × width × depth</option>
+          <option value="area-depth">Area × depth</option>
+        </select>
+      )}
+    </label>
+    <label>
+      Quantity
+      <input
+        data-quantity
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        value="1"
+      />
+    </label>
+    <button
+      type="button"
+      class="geometry-button"
+      data-remove
+      aria-label="Remove section"
+    >
+      Remove
+    </button>
+  </div>
+  <div class="geometry-fields" data-dimensions>
+    <label>
+      <span data-length-label>Length</span>
+      <input
+        data-length
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        value={initial ? 12 : undefined}
+      />
+    </label>
+    <label>
+      <span data-width-label>Width</span>
+      <input
+        data-width
+        type="number"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        value={initial ? 10 : undefined}
+      />
+    </label>
+  </div>
+  {mode === "area" && (
+    <div data-circle hidden>
+      <label>
+        Diameter
+        <input
+          data-diameter
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 12 : undefined}
+        />
+      </label>
+    </div>
+  )}
+  <div data-dimension-unit>
+    <label>
+      Dimension unit
+      <select data-unit>
+        {dimensionUnits.map((unit) => (
+          <option value={unit.id}>
+            {unit.name} ({unit.symbol})
+          </option>
+        ))}
+      </select>
+    </label>
+  </div>
+  {mode === "volume" && (
+    <>
+      <div class="geometry-fields" data-known-area hidden>
+        <label>
+          Area
+          <input
+            data-area
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            value={initial ? 120 : undefined}
+          />
+        </label>
+        <label>
+          Area unit
+          <select data-area-unit>
+            {areaInputUnits.map((unit) => (
+              <option value={unit.id}>
+                {unit.name} ({unit.symbol})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div class="geometry-fields">
+        <label>
+          Depth
+          <input
+            data-depth
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            value={initial ? 4 : undefined}
+          />
+        </label>
+        <label>
+          Depth unit
+          <select data-depth-unit>
+            {dimensionUnits.map((unit) => (
+              <option value={unit.id} selected={unit.id === "inch"}>
+                {unit.name} ({unit.symbol})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </>
+  )}
+  <p class="geometry-subtotal" data-subtotal></p>
+</fieldset>

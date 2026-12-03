@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Converter from "../components/Converter.astro";
 import Search from "../components/Search.astro";
+import { constructionTools, constructionUrl } from "../data/construction";
 import { categories } from "../data/units";
 import { popularTools, toolUrl } from "../data/tools";
 ---
@@ -73,6 +74,29 @@ import { popularTools, toolUrl } from "../data/tools";
               Explore {category.name.toLowerCase()} converters{" "}
               <span aria-hidden="true">→</span>
             </span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section id="construction" class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow blue">MEASURE YOUR PROJECT</span>
+          <h2>Area and volume calculators</h2>
+        </div>
+        <a class="primary-link" href="/construction/">
+          All construction calculators →
+        </a>
+      </div>
+      <div class="category-grid construction-grid">
+        {constructionTools.map((tool) => (
+          <a class="category-card" href={constructionUrl(tool)}>
+            <h3>
+              {tool.name}
+              <span aria-hidden="true">→</span>
+            </h3>
+            <p>{tool.description}</p>
+            <span class="card-link">Calculate from dimensions</span>
           </a>
         ))}
       </div>

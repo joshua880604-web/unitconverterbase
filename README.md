@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 44 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 47 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -80,3 +80,12 @@ Canonical URLs use `https://unitconverterbase.com`. Configure a Cloudflare zone-
 The two height tools use `presentation: "height"` to display centimeters and separate feet/inches inputs. Editorial values for the feet source are stored as decimal feet. `src/lib/height.ts` validates whole feet and nonnegative decimal inches, decomposes centimeters into normalized feet/inches, and carries rounded 12-inch results into a whole foot. Display formatting is shared between the calculator and static examples through `src/lib/tool-display.ts`.
 
 Height-unit swapping preserves the current measurement from the inputs, independently of display rounding. The compound tools support nonnegative heights. Extra inches of 12 or more are accepted and normalized when converted back to a combination.
+
+
+## Construction calculators
+
+`src/lib/geometry.ts` calculates rectangle, triangle and circle areas and rectangular volumes from dimensions or known area plus depth. `src/data/geometry-units.ts` reuses the standard unit registry. `src/data/construction.ts` supplies the two calculator pages, formulas, examples, FAQ and keyword assignments. The construction directory and calculator routes are statically generated under `/construction/`.
+
+Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
+
+The site contains 34 conversion tools and 2 construction calculators, with 47 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.

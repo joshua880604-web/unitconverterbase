@@ -41,7 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           </span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="/#categories">All converters</a>
+          <a href="/#categories">All tools</a>
           <a href="/#popular">Popular tools</a>
           <a href="/about/" class="desktop-link">
             About
@@ -66,6 +66,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           <p>Every Conversion. Made Simple.</p>
         </div>
         <nav aria-label="Footer categories">
+          <a href="/construction/">Construction</a>
           {categories.map((category) => (
             <a href={`/${category.id}/`}>{category.name}</a>
           ))}

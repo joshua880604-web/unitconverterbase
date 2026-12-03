@@ -1,3 +1,4 @@
+import { constructionTools, constructionUrl } from "../src/data/construction";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { informationPages, contactEmail } from "../src/data/site";
@@ -23,6 +24,8 @@ const routes = [
   ...informationPages.map((page) => `/${page.slug}/`),
   ...categories.map((category) => `/${category.id}/`),
   ...tools.map(toolUrl),
+  "/construction/",
+  ...constructionTools.map(constructionUrl),
 ];
 const titles = new Set<string>();
 const descriptions = new Set<string>();
@@ -33,7 +36,9 @@ try {
     const isInformation = informationPages.some(
       (page) => route === `/${page.slug}/`,
     );
-    if (!isInformation) await page.locator("[data-result]").waitFor();
+    const isDirectory = route === "/construction/";
+    if (!isInformation && !isDirectory)
+      await page.locator("[data-result]").waitFor();
     assert.equal(await page.locator("h1").count(), 1, route);
     const title = await page.title();
     assert.ok(title.length > 15 && !titles.has(title), `Unique title ${route}`);
@@ -50,7 +55,7 @@ try {
       await page.locator('link[rel="canonical"]').getAttribute("href"),
       `https://unitconverterbase.com${route}`,
     );
-    if (!isInformation)
+    if (!isInformation && !isDirectory)
       assert.notEqual(await page.locator("[data-result]").textContent(), "");
     for (const width of [320, 375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -68,7 +73,7 @@ try {
       );
     for (const link of links)
       assert.ok(routes.includes(link), `Internal link ${link} on ${route}`);
-    if (route.split("/").filter(Boolean).length === 2) {
+    if (tools.some((tool) => toolUrl(tool) === route)) {
       const tool = tools.find((item) => toolUrl(item) === route)!;
       const content = toolContent[tool.slug];
       assert.equal(
@@ -457,6 +462,16 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["square footage calculator", "/construction/square-footage-calculator/"],
+    [
+      "how to calculate square footage of a room",
+      "/construction/square-footage-calculator/",
+    ],
+    [
+      "square feet to cubic yards calculator",
+      "/construction/cubic-yard-calculator/",
+    ],
+    ["construction calculators", "/construction/"],
     ["g to lbs", "/weight/grams-to-pounds/"],
     ["500 grams to pounds", "/weight/grams-to-pounds/"],
     ["lbs to grams", "/weight/pounds-to-grams/"],

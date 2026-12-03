@@ -1,3 +1,4 @@
+import { constructionTools, constructionUrl } from "./construction";
 import { formatToolNumber } from "../lib/tool-display";
 import { informationPages } from "./site";
 import { categories } from "./units";
@@ -7,7 +8,7 @@ import { toolContent } from "./tool-content";
 export interface PageIntent {
   url: string;
   label: string;
-  kind: "home" | "category" | "tool" | "information";
+  kind: "home" | "category" | "tool" | "information" | "calculator";
   primaryKeyword: string;
   supportingKeywords: string[];
 }
@@ -42,6 +43,23 @@ export const pageIntents: PageIntent[] = [
         unit.name.toLowerCase(),
         unit.symbol.toLowerCase(),
       ]),
+    ],
+  })),
+  {
+    url: "/construction/",
+    label: "Construction calculators",
+    kind: "category",
+    primaryKeyword: "construction calculators",
+    supportingKeywords: ["construction calculation tools"],
+  },
+  ...constructionTools.map((tool) => ({
+    url: constructionUrl(tool),
+    label: tool.name,
+    kind: "calculator" as const,
+    primaryKeyword: tool.primaryKeyword,
+    supportingKeywords: [
+      ...tool.aliases,
+      ...tool.faqs.map((faq) => faq.question),
     ],
   })),
   ...tools.map((tool) => {
