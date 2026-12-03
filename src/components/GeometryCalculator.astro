@@ -1,13 +1,20 @@
 ---
+import ConcreteStepsDiagram from "./ConcreteStepsDiagram.astro";
 import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
 import GravelOptions from "./GravelOptions.astro";
 import GeometryRow from "./GeometryRow.astro";
 import type { GeometryMode } from "../lib/geometry";
 interface Props {
   mode: GeometryMode;
-  material?: "gravel" | "concrete-slab" | "concrete-tube" | "concrete-footing";
+  material?:
+    | "gravel"
+    | "concrete-slab"
+    | "concrete-tube"
+    | "concrete-footing"
+    | "concrete-steps";
 }
 const { mode, material } = Astro.props;
+const concrete = material?.startsWith("concrete-") ?? false;
 ---
 
 <section
@@ -16,58 +23,67 @@ const { mode, material } = Astro.props;
   data-mode={mode}
   data-material-estimate={material}
   aria-label={
-    material === "concrete-footing"
-      ? "Concrete footing calculator"
-      : material === "concrete-tube"
-        ? "Concrete tube calculator"
-        : material === "concrete-slab"
-          ? "Concrete slab calculator"
-          : material === "gravel"
-            ? "Gravel calculator"
-            : mode === "area"
-              ? "Square footage calculator"
-              : "Cubic yard calculator"
+    material === "concrete-steps"
+      ? "Concrete steps calculator"
+      : material === "concrete-footing"
+        ? "Concrete footing calculator"
+        : material === "concrete-tube"
+          ? "Concrete tube calculator"
+          : material === "concrete-slab"
+            ? "Concrete slab calculator"
+            : material === "gravel"
+              ? "Gravel calculator"
+              : mode === "area"
+                ? "Square footage calculator"
+                : "Cubic yard calculator"
   }
 >
   <div class="calculator-heading">
     <span class="eyebrow">
-      {material === "concrete-footing"
-        ? "CONCRETE FOOTING ESTIMATOR"
-        : material === "concrete-tube"
-          ? "CONCRETE TUBE ESTIMATOR"
-          : material === "concrete-slab"
-            ? "CONCRETE SLAB ESTIMATOR"
-            : material === "gravel"
-              ? "GRAVEL ESTIMATOR"
-              : mode === "area"
-                ? "AREA CALCULATOR"
-                : "VOLUME CALCULATOR"}
+      {material === "concrete-steps"
+        ? "CONCRETE STEPS ESTIMATOR"
+        : material === "concrete-footing"
+          ? "CONCRETE FOOTING ESTIMATOR"
+          : material === "concrete-tube"
+            ? "CONCRETE TUBE ESTIMATOR"
+            : material === "concrete-slab"
+              ? "CONCRETE SLAB ESTIMATOR"
+              : material === "gravel"
+                ? "GRAVEL ESTIMATOR"
+                : mode === "area"
+                  ? "AREA CALCULATOR"
+                  : "VOLUME CALCULATOR"}
     </span>
     <span class="local-label">
       <span></span> Calculated on your device
     </span>
   </div>
   <p class="geometry-help">
-    {material === "concrete-footing"
-      ? "Add up to 20 non-overlapping footing groups. Use straight runs or a rectangular perimeter measured at its outside edges."
-      : material === "concrete-tube"
-        ? "Add up to 20 groups of solid round tubes or piers. Enter inside diameter, filled height, and the number of identical forms."
-        : material === "concrete-slab"
-          ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
-          : mode === "area"
-            ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
-            : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
+    {material === "concrete-steps"
+      ? "Estimate equal-width steps filled solid down to a flat base. Add separate flights for different sizes, and use Quantity for identical flights."
+      : material === "concrete-footing"
+        ? "Add up to 20 non-overlapping footing groups. Use straight runs or a rectangular perimeter measured at its outside edges."
+        : material === "concrete-tube"
+          ? "Add up to 20 groups of solid round tubes or piers. Enter inside diameter, filled height, and the number of identical forms."
+          : material === "concrete-slab"
+            ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
+            : mode === "area"
+              ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
+              : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
   </p>
   <p class="input-hint">
     Use decimal measurements. For 5 ft 6 in, enter 5.5 feet or 66 inches.{" "}
-    {material === "concrete-footing"
-      ? "Length, footing width, and thickness have separate units. Perimeter mode counts each corner once."
-      : material === "concrete-tube"
-        ? "Diameter and height have separate units. Zero diameter or height gives zero volume."
-        : mode === "area"
-          ? "Zero is accepted for a zero-area section."
-          : "Zero is accepted for a zero-area or zero-depth section."}
+    {material === "concrete-steps"
+      ? "Count every filled tread, including the uppermost tread in this pour. Width, tread depth, and rise have separate units. Each tread is one rise taller than the previous one."
+      : material === "concrete-footing"
+        ? "Length, footing width, and thickness have separate units. Perimeter mode counts each corner once."
+        : material === "concrete-tube"
+          ? "Diameter and height have separate units. Zero diameter or height gives zero volume."
+          : mode === "area"
+            ? "Zero is accepted for a zero-area section."
+            : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
+  {material === "concrete-steps" && <ConcreteStepsDiagram />}
   <div data-sections>
     <GeometryRow
       mode={mode}
@@ -75,6 +91,7 @@ const { mode, material } = Astro.props;
       slab={material === "concrete-slab"}
       tube={material === "concrete-tube"}
       footing={material === "concrete-footing"}
+      steps={material === "concrete-steps"}
     />
   </div>
   <template data-row-template>
@@ -83,35 +100,38 @@ const { mode, material } = Astro.props;
       slab={material === "concrete-slab"}
       tube={material === "concrete-tube"}
       footing={material === "concrete-footing"}
+      steps={material === "concrete-steps"}
     />
   </template>
   <div class="geometry-actions">
     <button type="button" class="geometry-button geometry-add" data-add>
-      {material === "concrete-footing"
-        ? "Add footing group"
-        : material === "concrete-tube"
-          ? "Add tube group"
-          : material === "concrete-slab"
-            ? "Add slab"
-            : mode === "area"
-              ? "Add area"
-              : "Add section"}
+      {material === "concrete-steps"
+        ? "Add step flight"
+        : material === "concrete-footing"
+          ? "Add footing group"
+          : material === "concrete-tube"
+            ? "Add tube group"
+            : material === "concrete-slab"
+              ? "Add slab"
+              : mode === "area"
+                ? "Add area"
+                : "Add section"}
     </button>
     <button type="button" class="geometry-button" data-reset>
       Reset calculator
     </button>
   </div>
   {material === "gravel" && <GravelOptions />}
-  {(material === "concrete-slab" ||
-    material === "concrete-tube" ||
-    material === "concrete-footing") && (
+  {concrete && (
     <ConcreteSlabOptions
       context={
-        material === "concrete-footing"
-          ? "footing"
-          : material === "concrete-tube"
-            ? "tube"
-            : "slab"
+        material === "concrete-steps"
+          ? "steps"
+          : material === "concrete-footing"
+            ? "footing"
+            : material === "concrete-tube"
+              ? "tube"
+              : "slab"
       }
     />
   )}
@@ -144,9 +164,7 @@ const { mode, material } = Astro.props;
         </p>
       </div>
     )}
-    {(material === "concrete-slab" ||
-      material === "concrete-tube" ||
-      material === "concrete-footing") && (
+    {concrete && (
       <div class="slab-results">
         <p data-slab-measured></p>
         <p data-slab-bags></p>
@@ -231,10 +249,11 @@ const { mode, material } = Astro.props;
     const priceBasis =
       settings?.querySelector<HTMLSelectElement>("[data-price-basis]");
     let previousDensityUnit: DensityUnit = "kg-m3";
+    const steps = root.dataset.materialEstimate === "concrete-steps";
     const footing = root.dataset.materialEstimate === "concrete-footing";
     const tube = root.dataset.materialEstimate === "concrete-tube";
     const slab =
-      root.dataset.materialEstimate === "concrete-slab" || tube || footing;
+      root.dataset.materialEstimate?.startsWith("concrete-") ?? false;
     const slabSettings = root.querySelector<HTMLElement>("[data-slab-options]");
     const slabAllowance = slabSettings?.querySelector<HTMLInputElement>(
       "[data-slab-allowance]",
@@ -252,15 +271,17 @@ const { mode, material } = Astro.props;
     const slabYieldNote = slabSettings?.querySelector<HTMLElement>(
       "[data-slab-yield-note]",
     );
-    const sectionLabel = footing
-      ? "Footing group"
-      : tube
-        ? "Tube group"
-        : slab
-          ? "Slab"
-          : mode === "area"
-            ? "Area"
-            : "Section";
+    const sectionLabel = steps
+      ? "Step flight"
+      : footing
+        ? "Footing group"
+        : tube
+          ? "Tube group"
+          : slab
+            ? "Slab"
+            : mode === "area"
+              ? "Area"
+              : "Section";
     let copyText = "";
     function select(row: HTMLElement, key: string): string {
       return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
@@ -273,13 +294,16 @@ const { mode, material } = Astro.props;
         input.validity.badInput ||
         !Number.isFinite(value) ||
         value < 0 ||
-        (key === "quantity" && (!Number.isSafeInteger(value) || value < 1));
+        ((key === "quantity" || key === "tread-count") &&
+          (!Number.isSafeInteger(value) || value < 1));
       if (invalid) {
         input.setAttribute("aria-invalid", "true");
         throw new Error(
-          key === "quantity"
-            ? "Quantity must be a positive whole number."
-            : "Complete every active measurement with a nonnegative number.",
+          key === "tread-count"
+            ? "Filled tread count must be a positive whole number."
+            : key === "quantity"
+              ? "Quantity must be a positive whole number."
+              : "Complete every active measurement with a nonnegative number.",
         );
       }
       return value;
@@ -297,6 +321,17 @@ const { mode, material } = Astro.props;
         row.querySelector<HTMLElement>("[data-width-label]")!.textContent =
           shape === "triangle" ? "Perpendicular height" : "Width";
       } else {
+        if (steps) {
+          dimensionGroup.hidden = false;
+          row.querySelector<HTMLElement>(
+            "[data-length-label]",
+          )!.parentElement!.hidden = true;
+          row.querySelector<HTMLElement>(
+            "[data-width-label]",
+          )!.parentElement!.hidden = false;
+          row.querySelector<HTMLElement>("[data-known-area]")!.hidden = true;
+          return;
+        }
         if (footing) {
           const perimeter = select(row, "method") === "perimeter";
           dimensionGroup.hidden = false;
@@ -349,6 +384,18 @@ const { mode, material } = Astro.props;
               quantity,
             };
       }
+      if (steps)
+        return {
+          mode: "steps",
+          width: number(row, "width"),
+          unit: select(row, "unit"),
+          treadCount: number(row, "tread-count"),
+          treadDepth: number(row, "tread-depth"),
+          treadUnit: select(row, "tread-unit"),
+          depth: number(row, "depth"),
+          depthUnit: select(row, "depth-unit"),
+          quantity,
+        };
       if (footing) {
         const method = select(row, "method") as "strip" | "perimeter";
         return {
@@ -446,7 +493,7 @@ const { mode, material } = Astro.props;
         secondary.textContent = total.secondary
           .map((item) => `${formatResult(item.value, places)} ${item.unit}`)
           .join(" · ");
-        message.textContent = `${rows.length} ${footing ? (rows.length === 1 ? "footing group" : "footing groups") : tube ? (rows.length === 1 ? "tube group" : "tube groups") : rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
+        message.textContent = `${rows.length} ${steps ? (rows.length === 1 ? "step flight" : "step flights") : footing ? (rows.length === 1 ? "footing group" : "footing groups") : tube ? (rows.length === 1 ? "tube group" : "tube groups") : rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
         copyText = [
           primary,
           ...total.secondary.map(
@@ -550,7 +597,7 @@ const { mode, material } = Astro.props;
             "[data-slab-measured]",
           )!;
           measured.hidden = false;
-          measured.textContent = `Measured ${footing ? "footing" : tube ? "tube" : "slab"} volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
+          measured.textContent = `Measured ${steps ? "step" : footing ? "footing" : tube ? "tube" : "slab"} volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
           const bags = root.querySelector<HTMLElement>("[data-slab-bags]")!;
           const note = root.querySelector<HTMLElement>("[data-slab-bag-note]")!;
           bags.hidden = false;

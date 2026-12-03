@@ -58,6 +58,25 @@ function exactSectionM3(section: VolumeSection): ExactVolume {
       circular: multiply(multiply(radius, radius), multiply(height, count)),
     };
   }
+  if (section.mode === "steps") {
+    const width = multiply(
+      decimal(section.width!),
+      unitFactor("length", section.unit!),
+    );
+    const tread = multiply(
+      decimal(section.treadDepth!),
+      unitFactor("length", section.treadUnit!),
+    );
+    const n = decimal(section.treadCount!);
+    const levels = divide(multiply(n, add(n, decimal(1))), decimal(2));
+    return {
+      rational: multiply(
+        multiply(width, tread),
+        multiply(levels, multiply(height, count)),
+      ),
+      circular: fraction(0n),
+    };
+  }
   if (section.mode === "strip" || section.mode === "perimeter") {
     const length = multiply(
       decimal(section.length!),

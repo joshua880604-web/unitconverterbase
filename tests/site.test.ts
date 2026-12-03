@@ -471,6 +471,12 @@ try {
       "rectangular perimeter footing calculator",
       "/construction/concrete-footing-calculator/",
     ],
+    ["concrete step calculator", "/construction/concrete-steps-calculator/"],
+    ["concrete stair calculator", "/construction/concrete-steps-calculator/"],
+    [
+      "concrete staircase calculator",
+      "/construction/concrete-steps-calculator/",
+    ],
     ["concrete tube calculator", "/construction/concrete-tube-calculator/"],
     ["concrete sonotube calculator", "/construction/concrete-tube-calculator/"],
     ["concrete pier calculator", "/construction/concrete-tube-calculator/"],

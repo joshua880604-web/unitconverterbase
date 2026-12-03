@@ -375,3 +375,36 @@ test("strip and perimeter footing content has a separate keyword owner", () => {
     "/construction/concrete-tube-calculator/",
   );
 });
+
+test("solid step and stair searches share one owner and accurate examples", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-steps-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateConcrete(item.sections, item.concrete).bags,
+    ),
+    [20, 45],
+  );
+  assert.deepEqual(
+    tool.table.map((item) => calculateConcrete(item.sections).bags),
+    [10, 20, 34, 50],
+  );
+  for (const keyword of [
+    "concrete step calculator",
+    "concrete steps calculator",
+    "concrete stair calculator",
+    "concrete stairs calculator",
+    "concrete staircase calculator",
+  ])
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-steps-calculator/"],
+    );
+  assert.match(tool.note, /top one/);
+  assert.match(tool.note, /flat base/);
+});

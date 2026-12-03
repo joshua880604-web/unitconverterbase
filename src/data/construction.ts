@@ -6,7 +6,12 @@ export interface ConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
-  estimator?: "gravel" | "concrete-slab" | "concrete-tube" | "concrete-footing";
+  estimator?:
+    | "gravel"
+    | "concrete-slab"
+    | "concrete-tube"
+    | "concrete-footing"
+    | "concrete-steps";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -721,6 +726,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Steps Calculator",
+        url: "/construction/concrete-steps-calculator/",
+      },
+      {
         label: "Concrete Footing Calculator",
         url: "/construction/concrete-footing-calculator/",
       },
@@ -1183,12 +1192,240 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Steps Calculator",
+        url: "/construction/concrete-steps-calculator/",
+      },
+      {
         label: "Concrete Tube Calculator",
         url: "/construction/concrete-tube-calculator/",
       },
       {
         label: "Concrete Slab Calculator",
         url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-steps-calculator",
+    name: "Concrete Steps Calculator",
+    mode: "volume",
+    estimator: "concrete-steps",
+    primaryKeyword: "concrete step calculator",
+    aliases: [
+      "concrete steps calculator",
+      "concrete stair calculator",
+      "concrete stairs calculator",
+      "concrete staircase calculator",
+      "concrete calculator for steps",
+      "concrete calculator for stairs",
+      "stairs concrete calculator",
+    ],
+    description:
+      "Calculate concrete volume and bags for solid steps on a flat base. Enter filled tread count, flight width, tread depth and rise, with separate units and an optional allowance.",
+    introduction:
+      "Estimate the concrete needed for equal-width steps filled solid down to a flat base. Count the horizontal treads included in this pour, including the top tread. Each tread has the same depth and each successive tread is one rise taller. This model sums solid rectangular sections; it assumes no sloping underside, hollow core or fill material beneath the treads.",
+    steps: [
+      "Count all filled treads in the flight, including its uppermost horizontal tread. A separate upper floor or landing outside this pour is not a filled tread. Check that the side profile matches the illustration.",
+      "Enter the flight width across the steps, the horizontal depth of each tread, and the vertical rise per step. Each measurement has its own unit selector. Use the concrete fill dimensions from the project design.",
+      "Use Quantity for identical flights. Add another flight for different dimensions; keep the groups separate and non-overlapping. Any extra landing, base slab or footing needs its own quantity calculation.",
+      "Set any project-specific volume allowance, then choose ready-mix volume or packaged concrete using its labeled mixed yield per bag. Bags round up only after all flights are combined.",
+    ],
+    formulaHeading: "Solid concrete step volume formulas",
+    formulas: [
+      {
+        label: "One filled tread section",
+        equation:
+          "section k volume = width × tread depth × (k × rise), for k = 1 to n",
+      },
+      {
+        label: "One solid flight",
+        equation: "volume = width × tread depth × rise × n × (n + 1) ÷ 2",
+      },
+      {
+        label: "Dimensions in this model",
+        equation:
+          "total run = n × tread depth; total filled height = n × rise (top tread included)",
+      },
+      {
+        label: "Combined volume and bags",
+        equation:
+          "adjusted volume = sum (flight volume × quantity) × (1 + allowance % ÷ 100); bags = round up (adjusted volume ÷ product yield)",
+      },
+    ],
+    note: "Here n is the number of equal-depth filled treads, including the top one. The first tread is one rise above a common flat base and the last is n rises above it. The formula is a sum of rectangles, not a triangle approximation. Enter all dimensions in one consistent length unit when calculating by hand. Use separate calculations for additional landings, base slabs, footings, irregular treads, or a different underside profile. This estimates material quantity from specified dimensions; stair layout, reinforcement and code compliance follow the project design.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "Three filled treads, 4 feet wide",
+        context:
+          "Count three horizontal treads including the top one. Each tread is 12 in deep with a 6 in rise. The flight is 4 ft wide and filled down to a flat base. Use 0% allowance and the nominal 0.60 ft³ bag-yield example.",
+        sections: [
+          {
+            mode: "steps",
+            width: 4,
+            unit: "ft",
+            treadCount: 3,
+            treadDepth: 12,
+            treadUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        explanation:
+          "The three sections are 2, 4 and 6 ft³, totaling 12 ft³ or 0.444444 yd³. Total run is 3 ft and the top filled height is 18 in. At 0.60 ft³ per bag, the estimate is exactly 20 bags before any allowance.",
+      },
+      {
+        title: "Four metric treads with a 5% allowance",
+        context:
+          "Use four filled treads, a 1.2 m flight width, a 300 mm tread depth and a 150 mm rise. Add 5% allowance and use the nominal 0.45 ft³ mixed-concrete yield example.",
+        sections: [
+          {
+            mode: "steps",
+            width: 1.2,
+            unit: "m",
+            treadCount: 4,
+            treadDepth: 300,
+            treadUnit: "mm",
+            depth: 150,
+            depthUnit: "mm",
+            quantity: 1,
+          },
+        ],
+        concrete: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "The measured volume is 1.2 × 0.3 × 0.15 × (1 + 2 + 3 + 4) = 0.54 m³. Allowance raises the estimate to 0.567 m³, approximately 20.023417 ft³. Dividing by the stated yield and rounding up gives 45 whole bags.",
+      },
+    ],
+    table: [
+      {
+        label: "2 filled treads",
+        sections: [
+          {
+            mode: "steps",
+            width: 4,
+            unit: "ft",
+            treadCount: 2,
+            treadDepth: 12,
+            treadUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "3 filled treads",
+        sections: [
+          {
+            mode: "steps",
+            width: 4,
+            unit: "ft",
+            treadCount: 3,
+            treadDepth: 12,
+            treadUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "4 filled treads",
+        sections: [
+          {
+            mode: "steps",
+            width: 4,
+            unit: "ft",
+            treadCount: 4,
+            treadDepth: 12,
+            treadUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "5 filled treads",
+        sections: [
+          {
+            mode: "steps",
+            width: 4,
+            unit: "ft",
+            treadCount: 5,
+            treadDepth: 12,
+            treadUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "4 ft width, 12 in tread depth, 6 in rise; top tread included; 0% allowance; nominal 0.60 ft³ per bag",
+    tableNote:
+      "These dimensions illustrate the volume formula and are not stair design recommendations. Each flight is solid to a flat base. Bag counts use the cited product-yield example.",
+    faqs: [
+      {
+        question: "How much concrete is needed for three solid steps?",
+        answer:
+          "For three filled treads, each 12 in deep with a 6 in rise, across a 4 ft width, the solid-fill volume is 12 ft³ or about 0.444444 yd³. This includes the top tread and assumes a flat base. At a nominal yield of 0.60 ft³ per bag, that is 20 bags before allowance.",
+      },
+      {
+        question: "What does the filled tread count include?",
+        answer:
+          "Count each horizontal tread that belongs to the solid stepped block being poured, including the top tread. Do not count an upper floor or a separate landing outside that block. This model has n equal-depth treads, a total run of n times the tread depth, and a top height of n times the rise. If your drawing has a different side profile, split it into matching simple volumes.",
+      },
+      {
+        question: "Why not use a triangle to estimate the concrete steps?",
+        answer:
+          "A solid stepped side profile is a series of rectangles. With n equal-depth treads, its height multipliers are 1 through n, which sum to n(n + 1)/2. A triangle using the same overall run and height omits the material above its slope and underestimates this model.",
+      },
+      {
+        question:
+          "Does this work for hollow, precast or suspended concrete stairs?",
+        answer:
+          "It assumes the entire stepped block is solid concrete to a flat base. Hollow precast units, suspended stair slabs with a sloping underside, and steps built over compacted fill have different concrete volumes. Use the actual section dimensions or the product specification for those forms.",
+      },
+      {
+        question: "Are a landing, base slab and footing included?",
+        answer:
+          "Only the n equal-depth treads shown by the solid-fill model are included. A larger top landing, separate base slab, and foundations are additional volumes. The linked Slab and Footing Calculators can estimate matching rectangular or strip sections; keep any shared volume from being counted twice.",
+      },
+      {
+        question: "Can this choose code-compliant stair dimensions?",
+        answer:
+          "This is a concrete quantity tool. It does not select rise, tread depth, width, reinforcement, foundations or handrail details. Enter the dimensions established for the project and check applicable design and building requirements.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Slab Calculator",
+        url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
       },
       {
         label: "Cubic Yard Calculator",

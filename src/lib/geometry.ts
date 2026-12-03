@@ -12,7 +12,11 @@ export interface AreaSection {
   quantity: number;
 }
 export interface VolumeSection {
-  mode: "dimensions" | "area-depth" | "cylinder" | "strip" | "perimeter";
+  mode:
+    "dimensions" | "area-depth" | "cylinder" | "strip" | "perimeter" | "steps";
+  treadCount?: number;
+  treadDepth?: number;
+  treadUnit?: string;
   footingWidth?: number;
   footingWidthUnit?: string;
   diameter?: number;
@@ -86,6 +90,16 @@ export function volumeOfSection(section: VolumeSection): number {
     area = product(
       feet(section.length, section.unit),
       feet(section.width, section.unit),
+    );
+  } else if (section.mode === "steps") {
+    if (!Number.isSafeInteger(section.treadCount) || section.treadCount! < 1)
+      throw new Error("Filled tread count must be a positive whole number.");
+    // Solid fill on a flat base: each successive tread is one rise taller.
+    area = product(
+      feet(section.width, section.unit),
+      feet(section.treadDepth, section.treadUnit),
+      section.treadCount!,
+      (section.treadCount! + 1) / 2,
     );
   } else if (section.mode === "strip" || section.mode === "perimeter") {
     const length = feet(section.length, section.unit);
