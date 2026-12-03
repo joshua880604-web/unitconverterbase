@@ -1,4 +1,5 @@
 ---
+import FoundationMeasurementGuide from "./FoundationMeasurementGuide.astro";
 import ConcreteSlabDiagram from "./ConcreteSlabDiagram.astro";
 import ConcreteStepsDiagram from "./ConcreteStepsDiagram.astro";
 import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
@@ -104,6 +105,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </p>
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   {material === "concrete-slab" && <ConcreteSlabDiagram />}
+  {material === "concrete-footing" && <FoundationMeasurementGuide kind="footing" />}
+  {material === "concrete-post-hole" && <FoundationMeasurementGuide kind="post-hole" />}
   <div data-sections>
     <GeometryRow
       mode={mode}
@@ -233,6 +236,13 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import { footingDetails, postHoleDetails } from "../lib/foundation-details";
+  import {
+    validateFoundationExample,
+    fillFoundationSections,
+    type FoundationExample,
+    type FoundationMaterial,
+  } from "../lib/foundation-example";
   import { normalizeSlabPlan, slabPlanLink } from "../lib/slab-plan";
   import {
     fillSlabSections,
@@ -574,6 +584,13 @@ const concrete = material?.startsWith("concrete-") ?? false;
           .querySelectorAll("[aria-invalid]")
           .forEach((input) => input.removeAttribute("aria-invalid"));
         row.querySelector("[data-subtotal]")!.textContent = "";
+        const details = row.querySelector<HTMLElement>(
+          "[data-foundation-details]",
+        );
+        if (details) {
+          details.textContent = "";
+          details.hidden = true;
+        }
         if (wall) {
           const openings = [
             ...row.querySelectorAll<HTMLElement>("[data-opening]"),
@@ -763,6 +780,34 @@ const concrete = material?.startsWith("concrete-") ?? false;
             note.textContent,
           ].join("\n");
         }
+        if (footing || postHole) {
+          const detailsText: string[] = [];
+          rows.forEach((row, index) => {
+            const input = inputs[index] as VolumeSection;
+            const node = row.querySelector<HTMLElement>(
+              "[data-foundation-details]",
+            )!;
+            const fmt = (value: number) => formatResult(value, places);
+            if (footing) {
+              const details = footingDetails(input);
+              node.textContent =
+                details.footprintSquareFeet === null
+                  ? "Footprint detail is unavailable at this numeric scale."
+                  : `Per footing footprint: ${fmt(details.footprintSquareFeet)} ft².${input.mode === "perimeter" && details.innerLengthFeet !== null && details.innerWidthFeet !== null ? ` Inner opening: ${fmt(details.innerLengthFeet)} ft × ${fmt(details.innerWidthFeet)} ft; corners counted once.` : ""} Group quantity: ${input.quantity}. Before allowance.`;
+            } else {
+              const details = postHoleDetails(input);
+              node.textContent =
+                details.holeCubicFeet === null ||
+                details.displacedCubicFeet === null ||
+                details.concreteCubicFeet === null
+                  ? "Per-hole detail is unavailable at this numeric scale; the net total above remains valid."
+                  : `Per hole: fill ${fmt(details.holeCubicFeet)} ft³ − post ${fmt(details.displacedCubicFeet)} ft³ = concrete ${fmt(details.concreteCubicFeet)} ft³. Group quantity: ${input.quantity}. Before allowance.`;
+            }
+            node.hidden = false;
+            detailsText.push(`${sectionLabel} ${index + 1}: ${node.textContent}`);
+          });
+          copyText += "\n" + detailsText.join("\n");
+        }
         copy.disabled = false;
       } catch (error) {
         result.textContent = "—";
@@ -772,6 +817,15 @@ const concrete = material?.startsWith("concrete-") ?? false;
           error instanceof Error ? error.message : "Check the measurements.";
         copyText = "";
         copy.disabled = true;
+        rows.forEach((row) => {
+          const details = row.querySelector<HTMLElement>(
+            "[data-foundation-details]",
+          );
+          if (details) {
+            details.textContent = "";
+            details.hidden = true;
+          }
+        });
       }
     }
     if (
@@ -975,6 +1029,27 @@ const concrete = material?.startsWith("concrete-") ?? false;
             const plan = normalizeSlabPlan(JSON.parse(button.dataset.plan!));
             fillSlabSections(sections, template, plan.sections);
             fillSlabConcrete(root, plan.concrete, plan.product);
+            precision.value = "4";
+            slabYieldNote!.textContent =
+              "Using the example’s stated product yield. Confirm your own packaging before ordering.";
+            updateSlabVisibility();
+            update();
+            focusSlabForm(root);
+          });
+        });
+    }
+    if (footing || postHole) {
+      document
+        .querySelectorAll<HTMLButtonElement>("[data-foundation-example]")
+        .forEach((button) => {
+          button.disabled = false;
+          button.addEventListener("click", () => {
+            const example = validateFoundationExample(
+              JSON.parse(button.dataset.foundation!) as FoundationExample,
+              root.dataset.materialEstimate as FoundationMaterial,
+            );
+            fillFoundationSections(sections, template, example.sections);
+            fillSlabConcrete(root, example.concrete, example.product);
             precision.value = "4";
             slabYieldNote!.textContent =
               "Using the example’s stated product yield. Confirm your own packaging before ordering.";

@@ -335,4 +335,15 @@ const {
   {postHole && <PostHoleFields initial={initial} />}
   {wall && <WallOpenings />}
   <p class="geometry-subtotal" data-subtotal></p>
+  {(footing || postHole) && <p class="foundation-details" data-foundation-details hidden></p>}
 </fieldset>
+
+<style>
+  .foundation-details {
+    font-size: 12px;
+    color: var(--helper-text);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    margin-top: 10px;
+  }
+</style>

@@ -1,3 +1,4 @@
+import { foundationGuidance } from "./foundation-guidance";
 import { slabGuidance } from "./slab-guidance";
 import { boardFootTool, type BoardFootTool } from "./board-foot";
 import type { SlabCostOptions } from "../lib/slab-cost";
@@ -1054,6 +1055,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Estimate concrete volume and bags for straight strip or rectangular perimeter footings. Enter specified width and thickness, choose separate units, and add footing groups.",
     introduction:
       "Calculate concrete quantity for specified strip-footing dimensions. Use straight runs with non-overlapping lengths, or choose rectangular perimeter mode and enter outside dimensions for a closed ring. Width and thickness each have their own unit selector. This tool estimates volume from a design you already have.",
+    guidance: foundationGuidance.footing,
     steps: [
       "Choose Straight strip / run or Rectangular perimeter. For straight runs, enter the length that belongs only to that segment. For a closed rectangular ring, enter its outside length and outside width.",
       "Enter the footing band width and concrete thickness in their own units. Perimeter mode requires the band to leave a positive opening in the center.",
@@ -1093,6 +1095,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "A 20-foot strip, 16 inches wide and 8 inches thick",
+        slabProduct: "quikrete-80",
         context:
           "Use a specified 20 ft straight run with a 16 in band width and 8 in concrete thickness. Keep allowance at 0% and use the nominal 0.60 ft³ bag-yield example.",
         sections: [
@@ -1112,6 +1115,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "A 30 ft × 20 ft outside perimeter",
+        slabProduct: "quikrete-60",
         context:
           "Enter outside dimensions of 30 ft by 20 ft, a uniform 16 in band, and an 8 in thickness. For this example, add 5% allowance and use a nominal 0.45 ft³ mixed yield per bag.",
         sections: [
@@ -1203,6 +1207,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Thicknesses are illustrative inputs, not footing design recommendations. Bag counts use the cited product-yield example.",
     faqs: [
+      ...foundationGuidance.footing.faqs,
       {
         question: "How do I calculate concrete for a strip footing?",
         answer:
@@ -1510,6 +1515,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate concrete around posts in round holes. Subtract actual round or rectangular post displacement, set fill depth and quantity, and estimate volume and bags.",
     introduction:
       "Estimate concrete fill around posts using a cylindrical hole and the outside post profile. Subtract only the post segment inside the concrete. Concrete fill depth is the height of concrete after excluding a gravel layer or other unfilled space; it may be shorter than the excavated hole. Each group can use separate units for hole diameter, fill depth, post size and post depth.",
+    guidance: foundationGuidance.postHole,
     steps: [
       "Enter the actual round-hole diameter and concrete fill depth. Exclude any gravel layer from that depth. The model assumes a cylindrical hole with a uniform diameter.",
       "Choose a rectangular/square post, a round post, or no post. Enter measured outside dimensions, not a nominal lumber label. The post cross-section must fit strictly inside the round hole wherever it overlaps the concrete.",
@@ -1550,6 +1556,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "One 12-inch hole around a measured 3.5-inch square post",
+        slabProduct: "quikrete-80",
         context:
           "Use a 12 in cylindrical hole with 30 in of concrete fill. The actual post cross-section is 3.5 in × 3.5 in, and 30 in of post lies inside that fill. Use 0% allowance and the nominal 0.60 ft³ bag-yield example.",
         sections: [
@@ -1573,6 +1580,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "Eight round posts with concrete below the post ends",
+        slabProduct: "quikrete-60",
         context:
           "Each hole is 10 in in diameter with 30 in of concrete fill. A 4 in outside-diameter round post overlaps 24 in of the fill, leaving 6 in of concrete below it. For this example, use eight identical holes, 5% allowance and a nominal 0.45 ft³ mixed yield per bag.",
         sections: [
@@ -1682,6 +1690,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Hole diameters are examples for comparing quantities, not installation recommendations. The measured post displaces concrete over the specified overlap only.",
     faqs: [
+      ...foundationGuidance.postHole.faqs,
       {
         question: "How many bags of concrete does one fence post need?",
         answer:

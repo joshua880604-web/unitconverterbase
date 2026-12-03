@@ -18,6 +18,7 @@ interface Props {
 const { tool } = Astro.props;
 const cost = tool.estimator === "slab-cost";
 const slab = tool.estimator === "concrete-slab";
+const foundation = tool.estimator === "concrete-footing" || tool.estimator === "concrete-post-hole";
 const blocks = tool.estimator === "block-wall";
 const concrete = tool.estimator?.startsWith("concrete-") ?? false;
 const schema = {
@@ -145,6 +146,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
               <p>{example.context}</p>
               <p class="case-result">{formattedTotal(example)}</p>
               <p>{example.explanation}</p>
+              {foundation && <button type="button" class="geometry-button" data-foundation-example data-foundation={JSON.stringify({ material: tool.estimator, sections: example.sections, concrete: example.concrete ?? defaultConcreteOptions, product: example.slabProduct })} disabled>Use these dimensions</button>}
               {(slab || cost) && (
                 <button type="button" class="geometry-button" data-slab-example
                   data-plan={JSON.stringify({ version: 1, sections: example.sections, product: example.slabProduct, concrete: example.concrete ?? (example.cost?.mode === "itemized" ? { allowancePercent: example.cost.allowancePercent ?? 0, bagYield: example.cost.supply === "bags" ? example.cost.bagYield : undefined, bagYieldUnit: example.cost.bagYieldUnit } : defaultConcreteOptions) })}

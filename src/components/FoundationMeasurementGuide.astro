@@ -1,0 +1,69 @@
+---
+interface Props { kind: "footing" | "post-hole"; }
+const { kind } = Astro.props;
+---
+<details class="foundation-guide" data-foundation-guide={kind}>
+  <summary>{kind === "footing" ? "Footing dimensions and corner guide" : "Hole fill and post overlap guide"}</summary>
+  {kind === "footing" ? (
+    <>
+      <figure>
+        <svg viewBox="0 0 500 205" role="img" aria-label="Straight strip footing with run length along the strip, band width across the strip and vertical concrete thickness">
+          <g fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"><path d="M75 100 340 55 425 105 160 150Z"/><path d="M75 100 160 150 160 175 75 125Z"/><path d="M160 150 425 105 425 130 160 175Z"/></g>
+          <g stroke="var(--diagram-guide)" stroke-width="1.5" fill="none"><path d="M75 75 340 30M75 70V100M340 25V55M50 110 135 160M50 110 75 100M135 160 160 150M450 105V130M425 105H455M425 130H455"/></g>
+          <g fill="var(--diagram-text)" font-size="16" font-family="Arial, sans-serif"><text x="170" y="32">Run length</text><text x="15" y="180">Band width</text><text x="362" y="174">Thickness</text></g>
+        </svg>
+        <figcaption>Straight strip: run length × horizontal band width × vertical concrete thickness. Assign adjoining intersections to one run only. Diagram not to scale.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 500 310" role="img" aria-label="Plan view of a rectangular perimeter footing: outside length and outside width surround a uniform band and an unfilled inner opening">
+          <g fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"><path fill-rule="evenodd" d="M85 65H420V230H85ZM115 95V200H390V95Z" /></g>
+          <g fill="none" stroke="var(--diagram-guide)" stroke-width="1.5"><path d="M85 40H420M85 35V65M420 35V65M55 65V230M50 65H85M50 230H85M420 135H390" /></g>
+          <g fill="var(--diagram-text)" font-size="16" font-family="Arial, sans-serif"><text x="190" y="28">Outside length</text><text x="31" y="195" transform="rotate(-90 31 195)">Outside width</text><text x="184" y="145">Inner opening</text><text x="130" y="175" font-size="13">Subtract 2 × band on each axis</text><text x="328" y="122" font-size="13">Band width</text><text x="124" y="264" font-size="14">Corners belong to the ring once</text></g>
+        </svg>
+        <figcaption>Plan view: enter the outside dimensions for a closed rectangular ring. Band width is horizontal; concrete thickness is vertical.</figcaption>
+      </figure>
+      <p>A straight strip uses run length × band width × thickness. Split adjoining runs so that intersections are included once. For a ring, the calculator subtracts its inner opening automatically.</p>
+    </>
+  ) : (
+    <>
+      <figure>
+        <svg viewBox="0 0 500 340" role="img" aria-label="Section through a round hole with a post: concrete fill depth extends below the post overlap, leaving a full concrete layer below the post end">
+          <g stroke="var(--diagram-stroke)" stroke-width="2"><path d="M115 105V290H320V105Z" fill="var(--diagram-bg)"/><path d="M195 35H240V240H195Z" fill="var(--surface)"/><path d="M115 105H195M240 105H320" fill="none" /></g>
+          <g fill="none" stroke="var(--diagram-guide)" stroke-width="1.5"><path d="M115 77H320M115 71V105M320 71V105M77 105V290M70 105H115M70 290H115M350 105V240M320 105H356M240 240H356M240 265H398" /></g>
+          <g fill="var(--diagram-text)" font-size="16" font-family="Arial, sans-serif"><text x="145" y="64">Hole diameter</text><text x="54" y="270" transform="rotate(-90 54 270)">Concrete fill depth</text><text x="370" y="135">Post</text><text x="370" y="155">depth in</text><text x="370" y="175">concrete</text><text x="368" y="196" font-size="13">(overlap)</text><text x="398" y="257" font-size="13">Concrete</text><text x="398" y="277" font-size="13">below post</text><text x="185" y="323" font-size="13">Illustrative side section</text></g>
+        </svg>
+        <figcaption>Subtract only the post segment inside the concrete fill. A gravel layer below the fill, if present, is outside these measurements. Diagram not to scale.</figcaption>
+      </figure>
+      <p>Use actual outside post dimensions. For positive overlap, a rectangular post must fit across its diagonal. The illustration explains the inputs; it does not specify a required hole size, clearance or bottom layer.</p>
+    </>
+  )}
+</details>
+<style>
+  .foundation-guide {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 20px 0;
+  }
+  summary {
+    font-size: 13px;
+    color: var(--accent-text);
+    font-weight: 650;
+  }
+  figure {
+    margin: 12px 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin: auto;
+  }
+  figcaption,
+  p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+</style>
