@@ -1,3 +1,4 @@
+import { geometryGuidance } from "./geometry-guidance";
 import { concreteFormGuidance } from "./concrete-form-guidance";
 import { wallGuidance } from "./wall-guidance";
 import { gravelGuidance } from "./gravel-guidance";
@@ -74,6 +75,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate square footage from room dimensions. Add rectangular, triangular, or circular areas, combine multiple spaces, and see totals in square feet and square meters.",
     introduction:
       "Measure a room or a flat surface and calculate its area. Split an irregular outline into simple, non-overlapping shapes, add each shape below, and combine the areas. Each area can use its own length unit and quantity.",
+    guidance: geometryGuidance.area,
     steps: [
       "Choose a shape. Enter length and width for a rectangle, base and perpendicular height for a triangle, or diameter for a circle.",
       "Select the unit used for that area's dimensions. Use decimal measurements: 5 ft 6 in is 5.5 feet or 66 inches.",
@@ -131,6 +133,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       ],
     })),
     faqs: [
+      {
+        question: geometryGuidance.area.question,
+        answer: geometryGuidance.area.answer,
+      },
       {
         question: "How do I calculate the square footage of a room?",
         answer:
@@ -193,6 +199,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate cubic yards from length, width, and depth, or from area and depth. Add multiple sections and see volume in cubic yards, cubic feet, and cubic meters.",
     introduction:
       "Find the geometric volume of a uniform-depth space from its dimensions or a known footprint area. Enter depth separately so you can use feet for a footprint and inches for depth. Add sections with different dimensions or depths to calculate the whole volume.",
+    guidance: geometryGuidance.volume,
     steps: [
       "Choose Length × width × depth or Area × depth for each section. Enter the footprint dimensions or the known area.",
       "Choose the footprint unit, then enter depth and its own unit. For a 4-inch layer, enter 4 and select Inches for depth.",
@@ -269,6 +276,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       ],
     })),
     faqs: [
+      {
+        question: geometryGuidance.volume.question,
+        answer: geometryGuidance.volume.answer,
+      },
       {
         question: "How do I calculate cubic yards from dimensions?",
         answer:

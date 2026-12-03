@@ -56,7 +56,7 @@ try {
   await page.locator("[data-copy]").click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    "120 ft²\n11.1484 m²",
+    "120 ft²\n11.1484 m²\nArea 1: Rectangle: 12 ft length × 10 ft width × quantity 1 = 120 ft². Values shown are rounded; the total uses the full inputs.",
   );
   assert.equal(await rows.first().locator("[data-remove]").isDisabled(), true);
   await page.locator("[data-add]").click();
@@ -143,7 +143,7 @@ try {
   await page.locator("[data-copy]").click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    "1.4815 yd³\n40 ft³\n1.1327 m³",
+    "1.4815 yd³\n40 ft³\n1.1327 m³\nSection 1: 12 ft length × 10 ft width × 0.3333 ft depth × quantity 1 = 40 ft³ ÷ 27 = 1.4815 yd³. Values shown are rounded; the total uses the full inputs. No material allowance is added.",
   );
   await rows.first().locator("[data-method]").selectOption("area-depth");
   assert.equal(await result.textContent(), "1.4815");

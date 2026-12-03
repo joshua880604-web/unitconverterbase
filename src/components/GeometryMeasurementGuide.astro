@@ -1,0 +1,26 @@
+---
+import type { GeometryMode } from '../lib/geometry';
+interface Props {mode:GeometryMode;}
+const {mode}=Astro.props;
+---
+<details class="geometry-guide" data-geometry-guide>
+ <summary>{mode==='area'?'Area shape and measurement guide':'Footprint and depth measurement guide'}</summary>
+ {mode==='area'?<div class="shape-guides">
+  <figure><svg viewBox="0 0 240 180" role="img" aria-label="Rectangle with length and perpendicular width"><path d="M55 45H215V135H55Z"/><path class="guide" d="M55 32H215M55 28V45M215 28V45M40 45V135M35 45H55M35 135H55"/><g class="labels"><text x="110" y="24">Length</text><text x="25" y="112" transform="rotate(-90 25 112)">Width</text></g></svg><figcaption>Rectangle: length × width.</figcaption></figure>
+  <figure><svg viewBox="0 0 240 180" role="img" aria-label="Triangle with base and dashed height perpendicular to the base"><path d="M25 135 95 35 215 135Z"/><path class="guide" d="M95 35V135M95 123H107V135"/><g class="labels"><text x="85" y="160">Base</text><text x="106" y="85">Height</text></g></svg><figcaption>Triangle: base × perpendicular height ÷ 2.</figcaption></figure>
+  <figure><svg viewBox="0 0 240 180" role="img" aria-label="Circle with full diameter drawn across its center"><circle cx="120" cy="85" r="52"/><path class="guide" d="M68 85H172"/><g class="labels"><text x="85" y="25">Diameter</text></g></svg><figcaption>Circle: full diameter, not radius. Area = π × (diameter ÷ 2)².</figcaption></figure>
+ </div>:<figure class="volume-guide"><svg viewBox="0 0 550 205" role="img" aria-label="Rectangular volume with footprint length and width, and vertical depth"><path d="M85 85 360 40 465 100 190 145Z"/><path d="M85 85 190 145 190 175 85 115Z"/><path d="M190 145 465 100 465 130 190 175Z"/><path class="guide" d="M85 65 360 20M60 95 165 155M490 100V130M465 100H495M465 130H495"/><g class="labels"><text x="215" y="24">Length</text><text x="30" y="150">Width</text><text x="445" y="165">Depth</text></g></svg><figcaption>Measure the same layer once. A known footprint area still needs depth before it describes a volume.</figcaption></figure>}
+ <p>{mode==='area'?'Diagrams are schematic. Split an irregular outline into simple, non-overlapping areas. Each shape’s quantity repeats that whole area.':'Depth uses its own unit. Changing the input method describes the same space in a different way; it does not create an extra physical section.'}</p>
+</details>
+<style>
+ .geometry-guide{border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:20px 0;}
+ summary{color:var(--accent-text);font-size:13px;font-weight:650;}
+ .shape-guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+ figure{margin:12px 0;}svg{display:block;width:100%;max-width:300px;height:auto;margin:auto;}
+ .volume-guide svg{max-width:550px;}
+ svg path,svg circle{fill:var(--diagram-bg);stroke:var(--diagram-stroke);stroke-width:2;}
+ svg .guide{fill:none;stroke:var(--diagram-guide);stroke-width:1.5;}
+ .labels{fill:var(--diagram-text);font:16px Arial,sans-serif;}
+ figcaption,p{font-size:12px;line-height:1.7;color:var(--muted);}
+ @media(max-width:650px){.shape-guides{grid-template-columns:1fr;}}
+</style>

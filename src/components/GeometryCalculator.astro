@@ -1,4 +1,5 @@
 ---
+import GeometryMeasurementGuide from "./GeometryMeasurementGuide.astro";
 import ConcreteTubeDiagram from "./ConcreteTubeDiagram.astro";
 import WallMeasurementGuide from "./WallMeasurementGuide.astro";
 import GravelMeasurementGuide from "./GravelMeasurementGuide.astro";
@@ -107,6 +108,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
                 ? "Zero is accepted for a zero-area section."
                 : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
+  {!material && <GeometryMeasurementGuide mode={mode} />}
   {material === "concrete-wall" && <WallMeasurementGuide kind="poured" />}
   {material === "gravel" && <GravelMeasurementGuide />}
   {material === "concrete-tube" && <ConcreteTubeDiagram />}
@@ -117,6 +119,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   <div data-sections>
     <GeometryRow
       mode={mode}
+      basic={!material}
       initial
       slab={material === "concrete-slab"}
       tube={material === "concrete-tube"}
@@ -129,6 +132,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   <template data-row-template>
     <GeometryRow
       mode={mode}
+      basic={!material}
       slab={material === "concrete-slab"}
       tube={material === "concrete-tube"}
       footing={material === "concrete-footing"}
@@ -247,6 +251,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
   import { wallMeasurementDetails } from "../lib/wall-details";
   import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
   import { normalizeGravelExample } from "../lib/gravel-example";
+  import { normalizeGeometryExample, fillGeometryExample } from "../lib/geometry-example";
+  import { geometryCalculationDetail } from "../lib/geometry-details";
   import { stepDetails, tubeDetails } from "../lib/concrete-form-details";
   import { footingDetails, postHoleDetails } from "../lib/foundation-details";
   import {
@@ -287,6 +293,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   import { convert, formatResult } from "../lib/conversion";
   document.querySelectorAll<HTMLElement>("[data-geometry]").forEach((root) => {
     const mode = root.dataset.mode as GeometryMode;
+    const basic = !root.dataset.materialEstimate;
     const sections = root.querySelector<HTMLElement>("[data-sections]")!;
     const template = root.querySelector<HTMLTemplateElement>(
       "[data-row-template]",
@@ -596,6 +603,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
           .querySelectorAll("[aria-invalid]")
           .forEach((input) => input.removeAttribute("aria-invalid"));
         row.querySelector("[data-subtotal]")!.textContent = "";
+        const geometryDetail = row.querySelector<HTMLElement>("[data-geometry-calculation]");
+        if (geometryDetail) { geometryDetail.hidden = true; geometryDetail.textContent = ""; }
         const formDetails = row.querySelector<HTMLElement>("[data-form-details]");
         if (formDetails) { formDetails.textContent = ""; formDetails.hidden = true; }
         const details = row.querySelector<HTMLElement>(
@@ -835,6 +844,15 @@ const concrete = material?.startsWith("concrete-") ?? false;
             note.textContent,
           ].join("\n");
         }
+        if (basic) {
+          const detailLines = rows.map((row, index) => {
+            const node = row.querySelector<HTMLElement>("[data-geometry-calculation]")!;
+            node.textContent = geometryCalculationDetail(mode, inputs[index], places);
+            node.hidden = false;
+            return `${sectionLabel} ${index + 1}: ${node.textContent}`;
+          });
+          copyText += "\n" + detailLines.join("\n");
+        }
         if (steps || tube) {
           const detailLines = rows.map((row, index) => {
             const input = inputs[index] as VolumeSection;
@@ -903,6 +921,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
         copyText = "";
         copy.disabled = true;
         rows.forEach((row) => {
+          const geometryDetail = row.querySelector<HTMLElement>("[data-geometry-calculation]");
+          if (geometryDetail) { geometryDetail.hidden = true; geometryDetail.textContent = ""; }
           const formDetails = row.querySelector<HTMLElement>("[data-form-details]");
           if (formDetails) { formDetails.hidden = true; formDetails.textContent = ""; }
           const wallDetails = row.querySelector<HTMLElement>("[data-wall-details]");
@@ -1158,6 +1178,16 @@ const concrete = material?.startsWith("concrete-") ?? false;
           precision.value = "4";
           slabYieldNote!.textContent = "Using the example’s stated product yield. Confirm your own packaging before ordering.";
           updateSlabVisibility(); update(); focusSlabForm(root);
+        });
+      });
+    }
+    if (basic) {
+      document.querySelectorAll<HTMLButtonElement>("[data-geometry-example]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const example = normalizeGeometryExample(JSON.parse(button.dataset.example!), mode);
+          fillGeometryExample(sections, template, example);
+          precision.value = "4"; update(); focusSlabForm(root);
         });
       });
     }
