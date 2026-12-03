@@ -5,7 +5,7 @@ import GeometryRow from "./GeometryRow.astro";
 import type { GeometryMode } from "../lib/geometry";
 interface Props {
   mode: GeometryMode;
-  material?: "gravel" | "concrete-slab";
+  material?: "gravel" | "concrete-slab" | "concrete-tube";
 }
 const { mode, material } = Astro.props;
 ---
@@ -16,62 +16,85 @@ const { mode, material } = Astro.props;
   data-mode={mode}
   data-material-estimate={material}
   aria-label={
-    material === "concrete-slab"
-      ? "Concrete slab calculator"
-      : material === "gravel"
-        ? "Gravel calculator"
-        : mode === "area"
-          ? "Square footage calculator"
-          : "Cubic yard calculator"
+    material === "concrete-tube"
+      ? "Concrete tube calculator"
+      : material === "concrete-slab"
+        ? "Concrete slab calculator"
+        : material === "gravel"
+          ? "Gravel calculator"
+          : mode === "area"
+            ? "Square footage calculator"
+            : "Cubic yard calculator"
   }
 >
   <div class="calculator-heading">
     <span class="eyebrow">
-      {material === "concrete-slab"
-        ? "CONCRETE SLAB ESTIMATOR"
-        : material === "gravel"
-          ? "GRAVEL ESTIMATOR"
-          : mode === "area"
-            ? "AREA CALCULATOR"
-            : "VOLUME CALCULATOR"}
+      {material === "concrete-tube"
+        ? "CONCRETE TUBE ESTIMATOR"
+        : material === "concrete-slab"
+          ? "CONCRETE SLAB ESTIMATOR"
+          : material === "gravel"
+            ? "GRAVEL ESTIMATOR"
+            : mode === "area"
+              ? "AREA CALCULATOR"
+              : "VOLUME CALCULATOR"}
     </span>
     <span class="local-label">
       <span></span> Calculated on your device
     </span>
   </div>
   <p class="geometry-help">
-    {material === "concrete-slab"
-      ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
-      : mode === "area"
-        ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
-        : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
+    {material === "concrete-tube"
+      ? "Add up to 20 groups of solid round tubes or piers. Enter inside diameter, filled height, and the number of identical forms."
+      : material === "concrete-slab"
+        ? "Add up to 20 rectangular slabs. Enter thickness in its own unit, or start from a measured slab area."
+        : mode === "area"
+          ? "Add up to 20 non-overlapping areas. Each area can use its own shape and unit."
+          : "Add up to 20 sections. Enter depth in its own unit, or start from a known area."}
   </p>
   <p class="input-hint">
     Use decimal measurements. For 5 ft 6 in, enter 5.5 feet or 66 inches.{" "}
-    {mode === "area"
-      ? "Zero is accepted for a zero-area section."
-      : "Zero is accepted for a zero-area or zero-depth section."}
+    {material === "concrete-tube"
+      ? "Diameter and height have separate units. Zero diameter or height gives zero volume."
+      : mode === "area"
+        ? "Zero is accepted for a zero-area section."
+        : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
   <div data-sections>
-    <GeometryRow mode={mode} initial slab={material === "concrete-slab"} />
+    <GeometryRow
+      mode={mode}
+      initial
+      slab={material === "concrete-slab"}
+      tube={material === "concrete-tube"}
+    />
   </div>
   <template data-row-template>
-    <GeometryRow mode={mode} slab={material === "concrete-slab"} />
+    <GeometryRow
+      mode={mode}
+      slab={material === "concrete-slab"}
+      tube={material === "concrete-tube"}
+    />
   </template>
   <div class="geometry-actions">
     <button type="button" class="geometry-button geometry-add" data-add>
-      {material === "concrete-slab"
-        ? "Add slab"
-        : mode === "area"
-          ? "Add area"
-          : "Add section"}
+      {material === "concrete-tube"
+        ? "Add tube group"
+        : material === "concrete-slab"
+          ? "Add slab"
+          : mode === "area"
+            ? "Add area"
+            : "Add section"}
     </button>
     <button type="button" class="geometry-button" data-reset>
       Reset calculator
     </button>
   </div>
   {material === "gravel" && <GravelOptions />}
-  {material === "concrete-slab" && <ConcreteSlabOptions />}
+  {(material === "concrete-slab" || material === "concrete-tube") && (
+    <ConcreteSlabOptions
+      context={material === "concrete-tube" ? "tube" : "slab"}
+    />
+  )}
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">
       {material
@@ -101,7 +124,7 @@ const { mode, material } = Astro.props;
         </p>
       </div>
     )}
-    {material === "concrete-slab" && (
+    {(material === "concrete-slab" || material === "concrete-tube") && (
       <div class="slab-results">
         <p data-slab-measured></p>
         <p data-slab-bags></p>
@@ -132,10 +155,7 @@ const { mode, material } = Astro.props;
   </noscript>
 </section>
 <script>
-  import {
-    calculateConcreteSlab,
-    defaultConcreteSlabOptions,
-  } from "../lib/concrete-slab";
+  import { calculateConcrete, defaultConcreteOptions } from "../lib/concrete";
   import {
     concreteBagPresets,
     type ConcreteYieldUnit,
@@ -189,7 +209,8 @@ const { mode, material } = Astro.props;
     const priceBasis =
       settings?.querySelector<HTMLSelectElement>("[data-price-basis]");
     let previousDensityUnit: DensityUnit = "kg-m3";
-    const slab = root.dataset.materialEstimate === "concrete-slab";
+    const tube = root.dataset.materialEstimate === "concrete-tube";
+    const slab = root.dataset.materialEstimate === "concrete-slab" || tube;
     const slabSettings = root.querySelector<HTMLElement>("[data-slab-options]");
     const slabAllowance = slabSettings?.querySelector<HTMLInputElement>(
       "[data-slab-allowance]",
@@ -207,7 +228,13 @@ const { mode, material } = Astro.props;
     const slabYieldNote = slabSettings?.querySelector<HTMLElement>(
       "[data-slab-yield-note]",
     );
-    const sectionLabel = slab ? "Slab" : mode === "area" ? "Area" : "Section";
+    const sectionLabel = tube
+      ? "Tube group"
+      : slab
+        ? "Slab"
+        : mode === "area"
+          ? "Area"
+          : "Section";
     let copyText = "";
     function select(row: HTMLElement, key: string): string {
       return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
@@ -244,6 +271,14 @@ const { mode, material } = Astro.props;
         row.querySelector<HTMLElement>("[data-width-label]")!.textContent =
           shape === "triangle" ? "Perpendicular height" : "Width";
       } else {
+        if (tube) {
+          dimensionGroup.hidden = true;
+          row.querySelector<HTMLElement>("[data-circle]")!.hidden = false;
+          row.querySelector<HTMLElement>("[data-known-area]")!.hidden = true;
+          row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden =
+            false;
+          return;
+        }
         const knownArea = select(row, "method") === "area-depth";
         dimensionGroup.hidden = knownArea;
         row.querySelector<HTMLElement>("[data-dimension-unit]")!.hidden =
@@ -271,6 +306,15 @@ const { mode, material } = Astro.props;
               quantity,
             };
       }
+      if (tube)
+        return {
+          mode: "cylinder",
+          diameter: number(row, "diameter"),
+          unit: select(row, "unit"),
+          depth: number(row, "depth"),
+          depthUnit: select(row, "depth-unit"),
+          quantity,
+        };
       const inputMode = select(row, "method") as VolumeSection["mode"];
       const common = {
         mode: inputMode,
@@ -345,7 +389,7 @@ const { mode, material } = Astro.props;
         secondary.textContent = total.secondary
           .map((item) => `${formatResult(item.value, places)} ${item.unit}`)
           .join(" · ");
-        message.textContent = `${rows.length} ${rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
+        message.textContent = `${rows.length} ${tube ? (rows.length === 1 ? "tube group" : "tube groups") : rows.length === 1 ? "section" : "sections"} included. Values are rounded for display.`;
         copyText = [
           primary,
           ...total.secondary.map(
@@ -438,7 +482,7 @@ const { mode, material } = Astro.props;
             slabYield.setAttribute("aria-invalid", "true");
             throw new Error("Enter a positive mixed-concrete yield per bag.");
           }
-          const estimate = calculateConcreteSlab(inputs, {
+          const estimate = calculateConcrete(inputs, {
             allowancePercent: percent,
             bagYield,
             bagYieldUnit: slabUnit.value as ConcreteYieldUnit,
@@ -449,7 +493,7 @@ const { mode, material } = Astro.props;
             "[data-slab-measured]",
           )!;
           measured.hidden = false;
-          measured.textContent = `Measured slab volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
+          measured.textContent = `Measured ${tube ? "tube" : "slab"} volume: ${formatResult(estimate.measuredYards, places)} yd³. Volume allowance: ${formatResult(percent, places)}%.`;
           const bags = root.querySelector<HTMLElement>("[data-slab-bags]")!;
           const note = root.querySelector<HTMLElement>("[data-slab-bag-note]")!;
           bags.hidden = false;
@@ -633,7 +677,7 @@ const { mode, material } = Astro.props;
         slabAllowance.value = "0";
         slabSupply.value = "bags";
         slabProduct.value = "quikrete-80";
-        slabYield.value = String(defaultConcreteSlabOptions.bagYield);
+        slabYield.value = String(defaultConcreteOptions.bagYield);
         slabUnit.value = "ft3";
         slabYieldNote.textContent =
           "Use the mixed-concrete volume stated on your product packaging. These QUIKRETE No. 1101 yields are approximate manufacturer examples. Other products of the same bag weight can have different yields.";

@@ -1,4 +1,4 @@
-import type { ConcreteSlabOptions } from "../lib/concrete-slab";
+import type { ConcreteOptions } from "../lib/concrete";
 import type { GravelOptions } from "../lib/gravel";
 import type { GeometryMode, GeometrySection } from "../lib/geometry";
 
@@ -6,7 +6,7 @@ export interface ConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
-  estimator?: "gravel" | "concrete-slab";
+  estimator?: "gravel" | "concrete-slab" | "concrete-tube";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -24,7 +24,7 @@ export interface ConstructionTool {
     explanation: string;
     sections: GeometrySection[];
     gravel?: GravelOptions;
-    concreteSlab?: ConcreteSlabOptions;
+    concrete?: ConcreteOptions;
   }[];
   table: { label: string; sections: GeometrySection[] }[];
   faqs: { question: string; answer: string }[];
@@ -598,7 +598,7 @@ export const constructionTools: ConstructionTool[] = [
             quantity: 2,
           },
         ],
-        concreteSlab: {
+        concrete: {
           allowancePercent: 5,
           bagYield: 0.45,
           bagYieldUnit: "ft3",
@@ -721,6 +721,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Tube Calculator",
+        url: "/construction/concrete-tube-calculator/",
+      },
+      {
         label: "Cubic Yard Calculator",
         url: "/construction/cubic-yard-calculator/",
       },
@@ -735,6 +739,236 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Cubic feet to cubic yards",
         url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-tube-calculator",
+    name: "Concrete Tube Calculator",
+    mode: "volume",
+    estimator: "concrete-tube",
+    primaryKeyword: "concrete tube calculator",
+    aliases: [
+      "concrete sonotube calculator",
+      "sonotube concrete calculator",
+      "concrete cylinder calculator",
+      "concrete pier calculator",
+      "concrete column calculator",
+      "round concrete footing calculator",
+      "concrete for round tubes",
+    ],
+    description:
+      "Calculate concrete for round tubes, cylindrical piers, and columns using inside diameter, filled height, and quantity. Estimate volume, allowance, and bags from product yield.",
+    introduction:
+      "Estimate the concrete needed to fill solid round forms. Enter the clear inside diameter and actual filled height for each group of identical cylinders. Add another group for a different diameter or height. Use the ready-mix option for volume only or a stated product yield to estimate packaged mix bags.",
+    steps: [
+      "Enter the inside diameter and its unit. Use the fill diameter from the form specification or a measurement, rather than including the form wall.",
+      "Enter the filled height with its own unit and the quantity of identical forms. Add a new tube group when dimensions differ.",
+      "Choose a project-specific volume allowance if needed. The starting value is 0%, and measured volume is shown separately.",
+      "Choose ready-mix volume or bagged mix. For bags, use the mixed-concrete yield printed on the exact product; the combined quantity rounds up once to whole bags.",
+    ],
+    formulaHeading: "Round concrete form formulas",
+    formulas: [
+      {
+        label: "One solid cylinder",
+        equation: "volume = π × (inside diameter ÷ 2)² × filled height",
+      },
+      {
+        label: "Inch diameter and foot height",
+        equation: "volume (ft³) = π × diameter (in)² × height (ft) ÷ 576",
+      },
+      {
+        label: "Multiple forms",
+        equation: "total volume = sum of (each cylinder volume × quantity)",
+      },
+      {
+        label: "Allowance and bags",
+        equation:
+          "bags = round up (total volume × (1 + allowance % ÷ 100) ÷ mixed yield per bag)",
+      },
+    ],
+    note: "Use consistent units in the cylinder formula. One cubic yard contains 27 cubic feet. Volume changes with the square of the diameter: doubling diameter makes four times the volume when height and quantity stay fixed. This is a solid cylindrical-fill estimate. Bell-shaped bases, separate pads, hollow cores, and other shapes require their own volumes. Form size, embedment, reinforcement, and load capacity follow the project design.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "Four 12-inch forms filled 4 feet high",
+        context:
+          "Each solid round form has a 12-inch inside diameter and a 4-foot filled height. Enter Quantity 4, no allowance, and the nominal 0.60 ft³-per-bag example.",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 12,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 4,
+          },
+        ],
+        explanation:
+          "Each cylinder holds π ft³. Four hold approximately 12.566371 ft³, or 0.465421 yd³. At the nominal 0.60 ft³ yield, the combined estimate rounds up to 21 bags.",
+      },
+      {
+        title: "Two 24-inch piers with an example allowance",
+        context:
+          "Each cylinder has a 24-inch inside diameter and a filled height of 3 feet. Use Quantity 2, an illustrative 5% volume allowance, and 0.45 ft³ mixed yield per bag.",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 24,
+            unit: "inch",
+            depth: 3,
+            depthUnit: "ft",
+            quantity: 2,
+          },
+        ],
+        concrete: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "The measured volume is 6π ft³, approximately 18.849556 ft³. With the example allowance it is about 19.792034 ft³. Dividing by the nominal bag yield and rounding up gives 44 bags.",
+      },
+    ],
+    table: [
+      {
+        label: "8 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 8,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "10 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 10,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "12 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 12,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "16 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 16,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "18 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 18,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "24 in × 4 ft high",
+        sections: [
+          {
+            mode: "cylinder",
+            diameter: 24,
+            unit: "inch",
+            depth: 4,
+            depthUnit: "ft",
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "One solid round form, 4 ft filled height, 0% allowance and nominal 0.60 ft³ per bag",
+    tableNote:
+      "Diameters are inside fill dimensions. Bag estimates use the documented 80 lb product-yield example and round up.",
+    faqs: [
+      {
+        question: "How much concrete fills a 12-inch tube 4 feet high?",
+        answer:
+          "A solid cylinder with a 12-inch inside diameter and 4-foot filled height holds π ft³, approximately 3.141593 ft³ or 0.116355 yd³. At a nominal yield of 0.60 ft³ per bag, round up to 6 bags before adding any allowance.",
+      },
+      {
+        question: "Can I use this as a Sonotube concrete calculator?",
+        answer:
+          "Yes, when the form creates a solid round cylinder. Sonotube is a brand of concrete forms. Enter the specified inside fill diameter and filled height for your form. A bell-shaped base, pad, or other additional shape must be included separately.",
+      },
+      {
+        question:
+          "Should I enter inside or outside diameter for a concrete form?",
+        answer:
+          "Use the inside diameter of the space that will be filled. An outside measurement includes the form wall and can overestimate concrete. Confirm the actual fill dimensions when the nominal product size and measured opening differ.",
+      },
+      {
+        question: "Can I add round piers with different sizes?",
+        answer:
+          "Yes. Put identical dimensions in one group and set its quantity. Add a separate group for each different diameter or filled height. The calculator combines their volumes before estimating total bags.",
+      },
+      {
+        question: "Does this choose a footing diameter or depth for my load?",
+        answer:
+          "It calculates quantity from dimensions you supply. It does not determine footing diameter, embedment, reinforcement, bearing capacity, or frost requirements. Use the dimensions established for the project design.",
+      },
+      {
+        question: "Does the tube calculation subtract a hollow core?",
+        answer:
+          "This tool estimates a solid cylindrical fill. If the concrete surrounds a hollow core, the core volume must be subtracted in a separate calculation. A tube-shaped form around a solid concrete pier is not itself a hollow concrete section.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Slab Calculator",
+        url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+      {
+        label: "Inches to centimeters",
+        url: "/length/inches-to-cm/",
       },
     ],
   },

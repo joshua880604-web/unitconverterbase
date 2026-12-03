@@ -4,6 +4,10 @@ import {
   concreteYieldUnits,
   concreteYieldReference,
 } from "../data/concrete-slab";
+interface Props {
+  context?: "slab" | "tube";
+}
+const { context = "slab" } = Astro.props;
 ---
 
 <fieldset class="geometry-section concrete-slab-options" data-slab-options>
@@ -75,8 +79,8 @@ import {
     </p>
   </div>
   <p class="input-hint">
-    The calculator estimates material quantity for the slab dimensions you
-    enter. Slab thickness, reinforcement, and suitability follow the project
-    design.
+    {context === "tube"
+      ? "The calculator estimates a solid cylindrical fill from the inside diameter and filled height you enter. Footing diameter, embedment, reinforcement, and load capacity follow the project design."
+      : "The calculator estimates material quantity for the slab dimensions you enter. Slab thickness, reinforcement, and suitability follow the project design."}
   </p>
 </fieldset>

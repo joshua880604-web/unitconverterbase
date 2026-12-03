@@ -5,18 +5,29 @@ interface Props {
   mode: GeometryMode;
   initial?: boolean;
   slab?: boolean;
+  tube?: boolean;
 }
-const { mode, initial = false, slab = false } = Astro.props;
+const { mode, initial = false, slab = false, tube = false } = Astro.props;
 ---
 
 <fieldset class="geometry-section" data-section>
   <legend data-section-name>
-    {slab ? "Slab 1" : mode === "area" ? "Area 1" : "Section 1"}
+    {tube
+      ? "Tube group 1"
+      : slab
+        ? "Slab 1"
+        : mode === "area"
+          ? "Area 1"
+          : "Section 1"}
   </legend>
   <div class="geometry-row-top">
     <label>
-      {mode === "area" ? "Shape" : "Input method"}
-      {mode === "area" ? (
+      {tube ? "Shape" : mode === "area" ? "Shape" : "Input method"}
+      {tube ? (
+        <select data-method>
+          <option value="cylinder">Solid round cylinder</option>
+        </select>
+      ) : mode === "area" ? (
         <select data-shape>
           <option value="rectangle">Rectangle</option>
           <option value="triangle">Triangle</option>
@@ -49,7 +60,7 @@ const { mode, initial = false, slab = false } = Astro.props;
       Remove
     </button>
   </div>
-  <div class="geometry-fields" data-dimensions>
+  <div class="geometry-fields" data-dimensions hidden={tube}>
     <label>
       <span data-length-label>Length</span>
       <input
@@ -73,10 +84,10 @@ const { mode, initial = false, slab = false } = Astro.props;
       />
     </label>
   </div>
-  {mode === "area" && (
-    <div data-circle hidden>
+  {(mode === "area" || tube) && (
+    <div data-circle hidden={!tube}>
       <label>
-        Diameter
+        {tube ? "Inside diameter" : "Diameter"}
         <input
           data-diameter
           type="number"
@@ -90,10 +101,13 @@ const { mode, initial = false, slab = false } = Astro.props;
   )}
   <div data-dimension-unit>
     <label>
-      Dimension unit
+      {tube ? "Diameter unit" : "Dimension unit"}
       <select data-unit>
         {dimensionUnits.map((unit) => (
-          <option value={unit.id}>
+          <option
+            value={unit.id}
+            selected={tube ? unit.id === "inch" : unit.id === "ft"}
+          >
             {unit.name} ({unit.symbol})
           </option>
         ))}
@@ -127,7 +141,7 @@ const { mode, initial = false, slab = false } = Astro.props;
       </div>
       <div class="geometry-fields">
         <label>
-          {slab ? "Slab thickness" : "Depth"}
+          {tube ? "Filled height" : slab ? "Slab thickness" : "Depth"}
           <input
             data-depth
             type="number"
@@ -138,10 +152,13 @@ const { mode, initial = false, slab = false } = Astro.props;
           />
         </label>
         <label>
-          {slab ? "Thickness unit" : "Depth unit"}
+          {tube ? "Height unit" : slab ? "Thickness unit" : "Depth unit"}
           <select data-depth-unit>
             {dimensionUnits.map((unit) => (
-              <option value={unit.id} selected={unit.id === "inch"}>
+              <option
+                value={unit.id}
+                selected={unit.id === (tube ? "ft" : "inch")}
+              >
                 {unit.name} ({unit.symbol})
               </option>
             ))}

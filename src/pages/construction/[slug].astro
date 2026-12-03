@@ -1,8 +1,5 @@
 ---
-import {
-  calculateConcreteSlab,
-  defaultConcreteSlabOptions,
-} from "../../lib/concrete-slab";
+import { calculateConcrete, defaultConcreteOptions } from "../../lib/concrete";
 import Layout from "../../layouts/Layout.astro";
 import { calculateGravel, defaultGravelOptions } from "../../lib/gravel";
 import GeometryCalculator from "../../components/GeometryCalculator.astro";
@@ -32,10 +29,13 @@ const schema = {
   })),
 };
 const formattedTotal = (example: ConstructionTool["cases"][number]) => {
-  if (tool.estimator === "concrete-slab") {
-    const result = calculateConcreteSlab(
+  if (
+    tool.estimator === "concrete-slab" ||
+    tool.estimator === "concrete-tube"
+  ) {
+    const result = calculateConcrete(
       example.sections,
-      example.concreteSlab ?? defaultConcreteSlabOptions,
+      example.concrete ?? defaultConcreteOptions,
     );
     return `${formatResult(result.estimatedYards, 6)} yd³ · ${formatResult(result.cubicFeet, 6)} ft³${result.bags === null ? "" : ` · ${result.bags} bags`}`;
   }
@@ -150,7 +150,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
           <table
             class:list={{
               "gravel-table": tool.estimator === "gravel",
-              "slab-table": tool.estimator === "concrete-slab",
+              "slab-table":
+                tool.estimator === "concrete-slab" ||
+                tool.estimator === "concrete-tube",
             }}
           >
             <caption>
@@ -166,7 +168,8 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                 {tool.estimator === "gravel" && (
                   <th scope="col">US short tons</th>
                 )}
-                {tool.estimator === "concrete-slab" && (
+                {(tool.estimator === "concrete-slab" ||
+                  tool.estimator === "concrete-tube") && (
                   <th scope="col">80 lb bags</th>
                 )}
               </tr>
@@ -181,8 +184,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                       6,
                     )}
                   </td>
-                  {tool.estimator === "concrete-slab" && (
-                    <td>{calculateConcreteSlab(row.sections).bags}</td>
+                  {(tool.estimator === "concrete-slab" ||
+                    tool.estimator === "concrete-tube") && (
+                    <td>{calculateConcrete(row.sections).bags}</td>
                   )}
                   {tool.estimator === "gravel" && (
                     <td>

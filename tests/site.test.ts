@@ -462,6 +462,9 @@ try {
     ["how to convert inches to cm", "/length/inches-to-cm/"],
     ["gallons to liters", "/volume/us-gallons-to-liters/"],
     ["milligrams", "/weight/"],
+    ["concrete tube calculator", "/construction/concrete-tube-calculator/"],
+    ["concrete sonotube calculator", "/construction/concrete-tube-calculator/"],
+    ["concrete pier calculator", "/construction/concrete-tube-calculator/"],
     ["concrete slab calculator", "/construction/concrete-slab-calculator/"],
     ["concrete pad calculator", "/construction/concrete-slab-calculator/"],
     [

@@ -11,7 +11,8 @@ export interface AreaSection {
   quantity: number;
 }
 export interface VolumeSection {
-  mode: "dimensions" | "area-depth";
+  mode: "dimensions" | "area-depth" | "cylinder";
+  diameter?: number;
   unit?: string;
   length?: number;
   width?: number;
@@ -38,7 +39,11 @@ function quantity(value: number): number {
 function feet(value: number | undefined, unit: string | undefined): number {
   if (!dimensionUnits.some((item) => item.id === unit))
     throw new Error("Choose a supported length unit.");
-  return convert(dimension(value), "length", unit!, "ft");
+  const input = dimension(value);
+  const result = convert(input, "length", unit!, "ft");
+  if (input > 0 && result === 0)
+    throw new Error("This positive dimension is too small to represent.");
+  return result;
 }
 function product(...values: number[]): number {
   if (values.includes(0)) return 0;
@@ -54,7 +59,10 @@ function product(...values: number[]): number {
 export function areaOfSection(section: AreaSection): number {
   const count = quantity(section.quantity);
   if (section.shape === "circle") {
-    const radius = feet(section.diameter, section.unit) / 2;
+    const diameter = feet(section.diameter, section.unit);
+    const radius = diameter / 2;
+    if (diameter > 0 && radius === 0)
+      throw new Error("This positive radius is too small to represent.");
     return product(Math.PI, radius, radius, count);
   }
   if (section.shape !== "rectangle" && section.shape !== "triangle")
@@ -76,11 +84,18 @@ export function volumeOfSection(section: VolumeSection): number {
       feet(section.length, section.unit),
       feet(section.width, section.unit),
     );
+  } else if (section.mode === "cylinder") {
+    area = areaOfSection({
+      shape: "circle",
+      diameter: section.diameter,
+      unit: section.unit!,
+      quantity: 1,
+    });
   } else if (section.mode === "area-depth") {
     if (!areaInputUnits.some((unit) => unit.id === section.areaUnit))
       throw new Error("Choose square feet or square meters for the area.");
     area = convert(dimension(section.area), "area", section.areaUnit!, "ft2");
-  } else throw new Error("Choose dimensions or area and depth.");
+  } else throw new Error("Choose dimensions, area and depth, or a cylinder.");
   return product(area, feet(section.depth, section.depthUnit), count);
 }
 

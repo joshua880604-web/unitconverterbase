@@ -1,3 +1,4 @@
+import { calculateConcrete } from "../src/lib/concrete";
 import { calculateConcreteSlab } from "../src/lib/concrete-slab";
 import { calculateGravel } from "../src/lib/gravel";
 import { constructionTools, constructionUrl } from "../src/data/construction";
@@ -269,7 +270,7 @@ test("concrete slab content owns specific slab and pad searches", () => {
   );
   assert.deepEqual(
     tool.cases.map(
-      (item) => calculateConcreteSlab(item.sections, item.concreteSlab).bags,
+      (item) => calculateConcreteSlab(item.sections, item.concrete).bags,
     ),
     [56, 38],
   );
@@ -292,6 +293,45 @@ test("concrete slab content owns specific slab and pad searches", () => {
       [page.primaryKeyword, ...page.supportingKeywords].includes(
         "concrete calculator",
       ),
+    ),
+  );
+});
+
+test("round concrete form keywords have a separate owner from rectangular slabs", () => {
+  const tube = constructionTools.find(
+    (tool) => tool.slug === "concrete-tube-calculator",
+  )!;
+  assert.deepEqual(
+    tube.cases.map(
+      (item) => calculateConcrete(item.sections, item.concrete).bags,
+    ),
+    [21, 44],
+  );
+  for (const keyword of [
+    "concrete tube calculator",
+    "concrete sonotube calculator",
+    "sonotube concrete calculator",
+    "concrete pier calculator",
+    "concrete cylinder calculator",
+  ]) {
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-tube-calculator/"],
+    );
+  }
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete slab calculator",
+    )?.url,
+    "/construction/concrete-slab-calculator/",
+  );
+  assert.ok(
+    !pageIntents.some(
+      (page) => page.primaryKeyword === "concrete footing calculator",
     ),
   );
 });
