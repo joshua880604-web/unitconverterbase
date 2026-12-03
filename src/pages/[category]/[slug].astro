@@ -76,6 +76,7 @@ const schema = {
         to={tool.to}
         quickValues={content.quickValues}
         inputHint={content.inputHint}
+        listValues={content.listValues}
         reverseTool={
           reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
         }
@@ -83,6 +84,7 @@ const schema = {
     )}
     <nav class="article-nav" aria-label="On this page">
       <a href="#instructions">How to use</a>
+      {content.guidance && <a href="#measurement-guide">Measurement guide</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -103,6 +105,7 @@ const schema = {
             rounding, while the calculation uses the full conversion factor.
           </p>
         </section>
+        {content.guidance && <section id="measurement-guide" class="section"><h2>{content.guidance.title}</h2>{content.guidance.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>
@@ -137,6 +140,7 @@ const schema = {
                 {targetSymbol}
               </p>
               <p>{example.explanation}</p>
+              {content.listValues && <button type="button" class="geometry-button" data-conversion-example data-case-value={example.value} disabled>Use this value</button>}
             </article>
           ))}
         </section>

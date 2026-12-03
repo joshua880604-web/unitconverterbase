@@ -1,0 +1,74 @@
+---
+interface Props {values:number[];}
+const {values}=Astro.props;
+---
+<details class="conversion-list" data-conversion-list data-example={JSON.stringify(values)}>
+ <summary>Convert a list</summary>
+ <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. Enter one plain number per line, without unit labels or grouping commas. Up to 50 values; blank lines are ignored.</p>
+ <label class="list-label">Values to convert, one per line
+  <textarea data-list-input rows="5" maxlength="5000" spellcheck="false" autocomplete="off" placeholder={values.join('\n')} disabled></textarea>
+ </label>
+ <div class="list-actions">
+  <button type="button" class="geometry-button" data-list-example disabled>Try a sample list</button>
+  <button type="button" class="geometry-button" data-list-clear disabled>Clear list</button>
+  <button type="button" class="geometry-button" data-list-copy disabled>Copy CSV</button>
+ </div>
+ <p class="list-direction" data-list-direction></p>
+ <ol class="list-rows" data-list-rows aria-label="Converted values"></ol>
+ <p class="list-status" data-list-status role="status" aria-live="polite">Enter values to convert a list.</p>
+ <noscript><p class="list-help">Enable JavaScript for list conversions. The reference table below remains available.</p></noscript>
+</details>
+<style>
+ .conversion-list{margin-top:24px;border-top:1px solid var(--border);padding-top:16px;}
+ summary{color:var(--accent-text);font-size:14px;font-weight:650;}
+ .list-help,.list-status,.list-direction{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0;}
+ .list-label{display:block;font-size:12px;color:var(--label-text);font-weight:600;}
+ textarea{display:block;width:100%;min-height:120px;margin-top:8px;padding:10px 12px;border:1px solid var(--input-border);border-radius:6px;background:var(--input-bg);color:var(--ink);font:16px ui-monospace,monospace;resize:vertical;}
+ textarea[aria-invalid="true"]{border-color:var(--invalid);}
+ textarea::placeholder{color:var(--subtle-text);opacity:1;}
+ .list-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+ .list-direction{font-weight:650;}
+ .list-rows{margin:0;padding:0;list-style:none;}
+ .list-rows :global(li){display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--row-border);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ .list-rows :global(strong){color:var(--blue);font-weight:650;}
+</style>
+<script>
+ import {convertList,conversionListCSV,type ConversionListSettings} from '../lib/conversion-list';
+ import {getCategory} from '../data/units';
+ document.querySelectorAll<HTMLElement>('[data-conversion-list]').forEach(panel=>{
+  const root=panel.closest<HTMLElement>('[data-converter]')!;
+  const input=panel.querySelector<HTMLTextAreaElement>('[data-list-input]')!;
+  const rows=panel.querySelector<HTMLOListElement>('[data-list-rows]')!;
+  const copy=panel.querySelector<HTMLButtonElement>('[data-list-copy]')!;
+  const status=panel.querySelector<HTMLElement>('[data-list-status]')!;
+  const direction=panel.querySelector<HTMLElement>('[data-list-direction]')!;
+  const select=(key:string)=>root.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
+  let settings:ConversionListSettings={category:root.dataset.category!,from:select('from'),to:select('to'),precision:Number(select('precision'))};
+  let csv='';
+  function update(){
+   const category=getCategory(settings.category);
+   const from=category.units.find(unit=>unit.id===settings.from)!;
+   const to=category.units.find(unit=>unit.id===settings.to)!;
+   direction.textContent=`${from.name} (${from.symbol}) → ${to.name} (${to.symbol}) · ${settings.precision} decimal places`;
+   rows.replaceChildren();copy.disabled=true;csv='';input.removeAttribute('aria-invalid');
+   try{
+    const converted=convertList(input.value,settings);
+    for(const row of converted){
+     const item=document.createElement('li');const source=document.createElement('span');const arrow=document.createElement('span');const target=document.createElement('strong');
+     source.textContent=`${row.input} ${from.symbol}`;arrow.textContent='→';arrow.setAttribute('aria-hidden','true');target.textContent=`${row.formatted} ${to.symbol}`;
+     item.append(source,arrow,target);rows.append(item);
+    }
+    if(converted.length){csv=conversionListCSV(converted,`${from.name} (${from.symbol})`,`${to.name} (${to.symbol})`);copy.disabled=false;status.textContent=`${converted.length} ${converted.length===1?'value':'values'} converted. Copy CSV includes these displayed results.`;}
+    else status.textContent='Enter values to convert a list.';
+   }catch(error){status.textContent=error instanceof Error?error.message:'Check the list.';input.setAttribute('aria-invalid','true');}
+  }
+  input.disabled=false;input.addEventListener('input',update);
+  panel.querySelector<HTMLButtonElement>('[data-list-example]')!.disabled=false;
+  panel.querySelector<HTMLButtonElement>('[data-list-clear]')!.disabled=false;
+  panel.querySelector('[data-list-example]')!.addEventListener('click',()=>{input.value=(JSON.parse(panel.dataset.example!) as number[]).join('\n');update();input.focus();});
+  panel.querySelector('[data-list-clear]')!.addEventListener('click',()=>{input.value='';update();input.focus();});
+  root.addEventListener('conversionchange',event=>{settings=(event as CustomEvent<ConversionListSettings>).detail;update();});
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv);status.textContent='List copied as CSV.';}catch{status.textContent='Copy unavailable. Select and copy the displayed values.';}});
+  update();
+ });
+</script>

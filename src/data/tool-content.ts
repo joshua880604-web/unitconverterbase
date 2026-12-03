@@ -1,5 +1,8 @@
+import { conversionGuidance } from "./conversion-guidance";
 export interface ToolContent {
   primaryKeyword: string;
+  listValues?: number[];
+  guidance?: { title: string; paragraphs: string[] };
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -26,6 +29,8 @@ export const toolContent: Record<string, ToolContent> = {
       "convert cm to inches",
       "cm to inches conversion",
     ],
+    listValues: [10, 15, 30, 40],
+    guidance: conversionGuidance.cm,
     introduction:
       "Use this calculator to read a metric product dimension in decimal inches. It works for a single length such as a shelf width, a package edge, or a clothing measurement. Convert each dimension separately when a product lists length, width, and height.",
     inputHint:
@@ -55,6 +60,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several centimeter measurements together?",
+        answer:
+          "Yes. Open Convert a list, enter one plain number per line and use the selected units and decimal places above. The list converts each length separately and can copy the displayed results as CSV. Unit labels and grouping commas are not accepted in input lines.",
+      },
       {
         question: "How many decimal places should I keep?",
         answer:
@@ -190,6 +200,8 @@ export const toolContent: Record<string, ToolContent> = {
   "kg-to-lbs": {
     primaryKeyword: "kg to lbs",
     aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs"],
+    listValues: [23, 32, 60, 80],
+    guidance: conversionGuidance.kg,
     introduction:
       "Express a kilogram mass in avoirdupois pounds for luggage, equipment specifications, or personal weight records. The calculator applies the full pound definition before rounding the displayed result.",
     inputHint:
@@ -219,6 +231,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of kilogram measurements?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numbers, one per line, and converts each separately using the selected unit pair. It does not total their weights. Changing display precision updates the list, and Copy CSV includes the displayed rounded results.",
+      },
       {
         question: "Should I round a luggage weight before comparing a limit?",
         answer:

@@ -1,4 +1,5 @@
 ---
+import ConversionList from "./ConversionList.astro";
 import { categories, getCategory } from "../data/units";
 interface Props {
   category?: string;
@@ -7,6 +8,7 @@ interface Props {
   showCategories?: boolean;
   quickValues?: number[];
   inputHint?: string;
+  listValues?: number[];
   reverseTool?: { href: string; label: string };
 }
 const {
@@ -16,6 +18,7 @@ const {
   showCategories = false,
   quickValues = [],
   inputHint,
+  listValues = [],
   reverseTool,
 } = Astro.props;
 const selected = getCategory(category);
@@ -146,6 +149,7 @@ const toId = to ?? selected.defaults[1];
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
     </a>
   )}
+  {listValues.length > 0 && <ConversionList values={listValues} />}
   <noscript>
     <p class="notice">
       Enable JavaScript for live conversion. The formulas and reference tables
@@ -203,7 +207,16 @@ const toId = to ?? selected.defaults[1];
         copy.disabled = true;
         if (input.value) input.setAttribute("aria-invalid", "true");
       }
+      root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
     }
+    document.querySelectorAll<HTMLButtonElement>("[data-conversion-example]").forEach(button => {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        from.value = defaultFrom; to.value = defaultTo;
+        input.value = button.dataset.caseValue!;
+        update(); root.scrollIntoView({ block: "start" }); input.focus();
+      });
+    });
     root
       .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
       .forEach((button) => {
