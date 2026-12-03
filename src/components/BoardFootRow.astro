@@ -1,0 +1,64 @@
+---
+import { dimensionUnits } from '../data/geometry-units';
+import { defaultBoard } from '../data/board-foot';
+---
+<fieldset class="geometry-section" data-board-row>
+  <legend data-board-legend>Board size 1</legend>
+  <div class="board-dimensions">
+    {(['thickness', 'width', 'length'] as const).map(key => (
+      <div class="board-measurement">
+        <label>
+          {key[0].toUpperCase() + key.slice(1)}
+          <input type="number" min="0" step="any" inputmode="decimal" data-measure={key} value={defaultBoard[key]} />
+        </label>
+        <label>
+          <span class="sr-only">{key[0].toUpperCase() + key.slice(1)} </span>Unit
+          <select data-unit={key}>
+            {dimensionUnits.map(unit => <option value={unit.id} selected={unit.id === defaultBoard[`${key}Unit`]}>{unit.name} ({unit.symbol})</option>)}
+          </select>
+        </label>
+      </div>
+    ))}
+  </div>
+  <div class="board-order-fields">
+    <label>Quantity (pieces)<input type="number" min="1" step="1" inputmode="numeric" data-quantity value="1" /></label>
+    <label>Price per board foot (USD, optional)<input type="number" min="0" step="any" inputmode="decimal" data-price placeholder="Not quoted" /></label>
+  </div>
+  <p class="geometry-subtotal" data-line-result></p>
+  <p class="board-calculation" data-line-formula></p>
+  <button type="button" class="geometry-button" data-remove disabled>Remove board size</button>
+</fieldset>
+<style>
+  .board-dimensions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .board-measurement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(95px, 1fr);
+    gap: 8px;
+  }
+  .board-order-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .board-calculation {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    margin: 8px 0 14px;
+  }
+  @media (max-width: 1000px) {
+    .board-dimensions {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .board-order-fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BoardFootCalculator from './BoardFootCalculator.astro';
+import type { BoardFootTool } from '../data/board-foot';
+import { calculateBoardFeet, formatBoardFootCost } from '../lib/board-foot';
+import { formatResult } from '../lib/conversion';
+interface Props { tool: BoardFootTool; }
+const { tool } = Astro.props;
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faqs.map(faq=>({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) };
+---
+<Layout title="Board Foot Calculator: Lumber Volume & Cost | Unit Converter Base" description={tool.description}>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
+    <header class="page-heading"><span class="eyebrow blue">LUMBER CALCULATOR</span><h1>{tool.name}</h1><p>{tool.description}</p></header>
+    <BoardFootCalculator />
+    <nav class="article-nav" aria-label="On this page"><a href="#instructions">How to use</a><a href="#formula">Formulas</a><a href="#dimensions">Dimension guide</a><a href="#examples">Examples</a><a href="#reference-table">Reference table</a><a href="#faq">FAQ</a></nav>
+    <div class="article-grid construction-article-grid">
+      <article class="prose">
+        <section id="instructions"><h2>How to calculate lumber board feet</h2><p>{tool.introduction}</p><ol class="instruction-list">{tool.steps.map(step=><li>{step}</li>)}</ol></section>
+        <section id="formula" class="section">
+          <h2>Board foot formulas</h2>
+          {tool.formulas.map(formula => <div><h3>{formula.label}</h3><div class="formula">{formula.equation}</div></div>)}
+          <p>{tool.formulaNote}</p>
+          <p class="definition-source">See the <a href="https://www.woodworkerssource.com/how-to-calculate-board-feet/board-foot-calculator.html">Woodworkers Source board-foot explanation</a> and <a href="https://www.nist.gov/pml/special-publication-811">NIST unit definitions</a>.</p>
+        </section>
+        <section id="dimensions" class="section">
+          <h2>Choose the right lumber dimensions</h2>
+          <figure class="board-diagram">
+            <svg viewBox="0 0 540 210" role="img" aria-labelledby="board-diagram-title board-diagram-desc">
+              <title id="board-diagram-title">Thickness, width and length of a rectangular board</title>
+              <desc id="board-diagram-desc">A rectangular board with its long dimension labeled Length, its crosswise dimension Width, and its short edge Thickness.</desc>
+              <g fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"><path d="M80 110 390 60 465 105 155 155Z"/><path d="M80 110 155 155 155 177 80 132Z"/><path d="M155 155 465 105 465 127 155 177Z"/></g>
+              <g fill="var(--diagram-text)" font-size="17" font-family="Arial, sans-serif"><text x="220" y="40">Length</text><text x="15" y="94">Width</text><text x="420" y="170">Thickness</text></g>
+              <g stroke="var(--diagram-guide)" fill="none" stroke-width="1.5"><path d="M80 85 390 35M80 85 80 110M390 35 390 60M55 115 130 160M55 115 80 110M130 160 155 155M60 99 55 115M490 105 490 127M465 105 495 105M465 127 495 127M480 152 490 127"/></g>
+            </svg>
+            <figcaption>Measure the three perpendicular dimensions. The diagram is illustrative and not to scale.</figcaption>
+          </figure>
+          {tool.dimensionGuide.map(paragraph => <p>{paragraph}</p>)}
+        </section>
+        <section id="examples" class="section"><h2>Worked lumber examples</h2>{tool.cases.map(example=>{
+          const result = calculateBoardFeet(example.boards);
+          return <article class="case-study"><h3>{example.title}</h3><p>{example.context}</p><p class="case-result">{formatResult(result.boardFeet,6)} BF · {result.pieces} {result.pieces===1?'piece':'pieces'}{result.totalCostCents===null?'':` · ${formatBoardFootCost(result.totalCostCents)} USD`}</p><p>{example.explanation}</p><button type="button" class="geometry-button" data-board-example data-boards={JSON.stringify(example.boards)} disabled>Use this example</button></article>;
+        })}</section>
+        <section id="faq" class="section"><h2>Frequently asked questions</h2>{tool.faqs.map(faq=><details open><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
+      </article>
+      <aside><section id="reference-table" class="table-card"><h2>Board foot reference table</h2><table><caption>One rectangular board at each entered size</caption><thead><tr><th scope="col">Thickness × width × length</th><th scope="col">BF</th></tr></thead><tbody>{tool.table.map(row=><tr><td>{row.label}</td><td>{formatResult(calculateBoardFeet([row.board]).boardFeet,6)}</td></tr>)}</tbody></table><p>These are calculation dimensions, not automatic nominal-to-actual conversions. Results round to 6 decimal places where needed. Quantity is 1; waste and supplier tally rounding are excluded.</p></section></aside>
+    </div>
+    <section class="section"><h2>Related tools</h2><div class="popular-grid">{tool.related.map(link=><a href={link.url}><span>{link.label}</span><span aria-hidden="true">→</span></a>)}<a href="/construction/"><span>All construction calculators</span><span aria-hidden="true">→</span></a></div></section>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+</Layout>
+<style>
+  .board-diagram {
+    margin: 24px 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    margin: auto;
+    height: auto;
+  }
+  figcaption {
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>

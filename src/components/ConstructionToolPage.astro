@@ -1,0 +1,252 @@
+---
+import SlabCostCalculator from "./SlabCostCalculator.astro";
+import { calculateSlabCost } from "../lib/slab-cost";
+import BlockWallCalculator from "./BlockWallCalculator.astro";
+import { calculateBlockWall } from "../lib/block-wall";
+import { calculateConcrete, defaultConcreteOptions } from "../lib/concrete";
+import Layout from "../layouts/Layout.astro";
+import { calculateGravel, defaultGravelOptions } from "../lib/gravel";
+import GeometryCalculator from "./GeometryCalculator.astro";
+import {
+  type GeometryConstructionTool,
+} from "../data/construction";
+import { calculateGeometry } from "../lib/geometry";
+import { formatResult } from "../lib/conversion";
+interface Props {
+  tool: GeometryConstructionTool;
+}
+const { tool } = Astro.props;
+const cost = tool.estimator === "slab-cost";
+const blocks = tool.estimator === "block-wall";
+const concrete = tool.estimator?.startsWith("concrete-") ?? false;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: tool.faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
+  if (cost) {
+    const result = calculateSlabCost(example.sections, example.cost!);
+    return `${formatResult(result.areaSquareFeet, 6)} ft² · ${formatResult(result.adjustedYards, 6)} yd³ · ${result.total.toLocaleString("en-US", { style: "currency", currency: "USD" })} estimated total`;
+  }
+  if (blocks) {
+    const result = calculateBlockWall(example.sections, example.blocks);
+    return `${formatResult(result.netSquareFeet, 6)} ft² · ${result.estimatedBlocks.toLocaleString("en-US")} blocks${result.cost === null ? "" : ` · ${result.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} block material`}`;
+  }
+  if (concrete) {
+    const result = calculateConcrete(
+      example.sections,
+      example.concrete ?? defaultConcreteOptions,
+    );
+    return `${formatResult(result.estimatedYards, 6)} yd³ · ${formatResult(result.cubicFeet, 6)} ft³${result.bags === null ? "" : ` · ${result.bags} bags`}`;
+  }
+  if (tool.estimator === "gravel") {
+    const result = calculateGravel(
+      example.sections,
+      example.gravel ?? defaultGravelOptions,
+    );
+    return `${formatResult(result.volumeYards, 6)} yd³ · ${formatResult(result.shortTons, 6)} US short tons · ${formatResult(result.tonnes, 6)} metric tonnes`;
+  }
+  const result = calculateGeometry(tool.mode, example.sections);
+  return [
+    `${formatResult(result.primary, 6)} ${result.unit}`,
+    ...result.secondary.map(
+      (item) => `${formatResult(item.value, 6)} ${item.unit}`,
+    ),
+  ].join(" · ");
+};
+---
+
+<Layout
+  title={`${tool.name} | Unit Converter Base`}
+  description={tool.description}
+>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/construction/">Construction</a>
+      <span>/</span>
+      <span>{tool.name}</span>
+    </nav>
+    <header class="page-heading">
+      <span class="eyebrow blue">CONSTRUCTION CALCULATOR</span>
+      <h1>{tool.name}</h1>
+      <p>{tool.description}</p>
+    </header>
+    {tool.estimator === "slab-cost" ? (
+      <SlabCostCalculator />
+    ) : tool.estimator === "block-wall" ? (
+      <BlockWallCalculator />
+    ) : (
+      <GeometryCalculator mode={tool.mode} material={tool.estimator} />
+    )}
+    <nav class="article-nav" aria-label="On this page">
+      <a href="#instructions">How to use</a>
+      <a href="#formula">Formulas</a>
+      <a href="#examples">Examples</a>
+      <a href="#reference-table">Reference table</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="article-grid construction-article-grid">
+      <article class="prose">
+        <section id="instructions">
+          <h2>How to use this calculator</h2>
+          <p>{tool.introduction}</p>
+          <ol class="instruction-list">
+            {tool.steps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+          <p>
+            Calculations run locally in your browser. Changing decimal places
+            rounds the display while totals use the full input values.
+          </p>
+        </section>
+        <section id="formula" class="section">
+          <h2>
+            {tool.formulaHeading ??
+              (tool.mode === "area"
+                ? "Square footage formulas"
+                : "Cubic yard formulas")}
+          </h2>
+          {tool.formulas.map((formula) => (
+            <div>
+              <h3>{formula.label}</h3>
+              <div class="formula">{formula.equation}</div>
+            </div>
+          ))}
+          <p>{tool.note}</p>
+          {tool.sources?.map((source) => (
+            <p class="definition-source">
+              <a href={source.url}>{source.label}</a>
+            </p>
+          ))}
+          <p class="definition-source">
+            Unit definitions reference the{" "}
+            <a href="https://www.nist.gov/pml/special-publication-811">
+              NIST Guide for the Use of the International System of Units
+            </a>
+            .
+          </p>
+        </section>
+        <section id="examples" class="section">
+          <h2>Practical examples</h2>
+          {tool.cases.map((example) => (
+            <article class="case-study">
+              <h3>{example.title}</h3>
+              <p>{example.context}</p>
+              <p class="case-result">{formattedTotal(example)}</p>
+              <p>{example.explanation}</p>
+            </article>
+          ))}
+        </section>
+        <section id="faq" class="section">
+          <h2>Frequently asked questions</h2>
+          {tool.faqs.map((faq) => (
+            <details open>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </section>
+      </article>
+      <aside>
+        <section id="reference-table" class="table-card">
+          <h2>Reference table</h2>
+          <table
+            class:list={{
+              "gravel-table": tool.estimator === "gravel",
+              "slab-table": concrete || blocks || cost,
+            }}
+          >
+            <caption>
+              {tool.tableCaption ??
+                (tool.mode === "area"
+                  ? "Rectangles with a 10-foot width"
+                  : "A 100-square-foot area at common depths")}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Measurement</th>
+                <th scope="col">
+                  {cost || tool.mode === "area" ? "ft²" : "yd³"}
+                </th>
+                {tool.estimator === "gravel" && (
+                  <th scope="col">US short tons</th>
+                )}
+                {concrete && <th scope="col">80 lb bags</th>}
+                {blocks && <th scope="col">Blocks</th>}
+                {cost && <th scope="col">Total USD</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {tool.table.map((row) => (
+                <tr>
+                  <td>{row.label}</td>
+                  <td>
+                    {formatResult(
+                      cost
+                        ? calculateSlabCost(row.sections, row.cost!)
+                            .areaSquareFeet
+                        : calculateGeometry(tool.mode, row.sections).primary,
+                      6,
+                    )}
+                  </td>
+                  {cost && (
+                    <td>
+                      {calculateSlabCost(
+                        row.sections,
+                        row.cost!,
+                      ).total.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "USD",
+                      })}
+                    </td>
+                  )}
+                  {concrete && <td>{calculateConcrete(row.sections).bags}</td>}
+                  {blocks && (
+                    <td>{calculateBlockWall(row.sections).estimatedBlocks}</td>
+                  )}
+                  {tool.estimator === "gravel" && (
+                    <td>
+                      {formatResult(calculateGravel(row.sections).shortTons, 6)}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {tool.tableNote && <p>{tool.tableNote}</p>}
+          <p>
+            Rounded to 6 decimal places where needed. Each row represents one
+            shape or section.
+          </p>
+        </section>
+      </aside>
+    </div>
+    <section class="section">
+      <h2>Related tools</h2>
+      <div class="popular-grid">
+        {tool.related.map((related) => (
+          <a href={related.url}>
+            <span>{related.label}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+        <a href="/construction/">
+          <span>All construction calculators</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </div>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+  />
+</Layout>

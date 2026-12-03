@@ -1,0 +1,232 @@
+---
+import BoardFootRow from './BoardFootRow.astro';
+---
+<section class="converter geometry-calculator" data-board-foot aria-label="Lumber board foot calculator">
+  <div class="calculator-heading">
+    <span class="eyebrow">LUMBER VOLUME & COST</span>
+    <span class="local-label"><span></span>Calculated on your device</span>
+  </div>
+  <p class="geometry-help">Add board sizes to your lumber list. Each dimension has its own unit; prices are optional.</p>
+  <p class="input-hint">Use decimal measurements, such as 1.25 in for 5/4 thickness. For physical volume use measured sizes; for pricing use your supplier’s dimension and tally basis. Nominal sizes are not changed automatically.</p>
+  <div data-boards><BoardFootRow /></div>
+  <template data-board-template><BoardFootRow /></template>
+  <div class="geometry-actions">
+    <button type="button" class="geometry-button geometry-add" data-add disabled>Add board size</button>
+    <button type="button" class="geometry-button" data-reset disabled>Reset calculator</button>
+  </div>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">TOTAL LUMBER VOLUME</span>
+    <div class="result-line"><output data-result>—</output><span>board feet (BF)</span><button type="button" class="copy-button" data-copy disabled>Copy lumber list</button></div>
+    <p data-volume></p>
+    <p class="board-cost" data-cost></p>
+    <p data-message>Enter board dimensions to calculate volume. Prices are optional.</p>
+  </div>
+  <div class="calculator-footer">
+    <label>Volume decimal places<select data-precision>{[0,2,4,6,8].map(n => <option value={n} selected={n===4}>{n}</option>)}</select></label>
+    <span data-status role="status">Results update as you type</span>
+  </div>
+  <p class="input-hint">Costs use your entered USD prices. Each line rounds half up to cents; the price total adds those line costs. Waste, tax, delivery and supplier tally rules are not included.</p>
+  <noscript><p class="notice">Enable JavaScript for the live lumber list. The formulas, worked examples and reference table below remain available.</p></noscript>
+</section>
+<style>
+  .board-cost {
+    font-weight: 650;
+  }
+</style>
+<script>
+  import {
+    calculateBoardFeet,
+    formatBoardFootCost,
+    type BoardFootRow,
+  } from "../lib/board-foot";
+  import { formatResult } from "../lib/conversion";
+  const root = document.querySelector<HTMLElement>("[data-board-foot]");
+  if (root) {
+    const boards = root.querySelector<HTMLElement>("[data-boards]")!;
+    const template = root.querySelector<HTMLTemplateElement>(
+      "[data-board-template]",
+    )!;
+    const original = boards.innerHTML;
+    const add = root.querySelector<HTMLButtonElement>("[data-add]")!;
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const result = root.querySelector<HTMLElement>("[data-result]")!;
+    const volume = root.querySelector<HTMLElement>("[data-volume]")!;
+    const cost = root.querySelector<HTMLElement>("[data-cost]")!;
+    const message = root.querySelector<HTMLElement>("[data-message]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const precision = root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    let copyText = "";
+    const rows = () => [
+      ...boards.querySelectorAll<HTMLElement>("[data-board-row]"),
+    ];
+    const field = (row: HTMLElement, selector: string) =>
+      row.querySelector<HTMLInputElement>(selector)!;
+    function read(
+      row: HTMLElement,
+      selector: string,
+      quantity = false,
+      optional = false,
+    ) {
+      const input = field(row, selector);
+      if (optional && !input.value.trim() && !input.validity.badInput)
+        return undefined;
+      const value = Number(input.value);
+      if (
+        !input.value.trim() ||
+        input.validity.badInput ||
+        !Number.isFinite(value) ||
+        (optional ? value < 0 : value <= 0) ||
+        (quantity && !Number.isSafeInteger(value))
+      ) {
+        input.setAttribute("aria-invalid", "true");
+        throw new Error(
+          quantity
+            ? "Quantity must be a positive whole number."
+            : optional
+              ? "Enter a nonnegative price or leave it blank."
+              : "Complete every thickness, width and length with a positive number.",
+        );
+      }
+      return value;
+    }
+    function values(row: HTMLElement): BoardFootRow {
+      return {
+        thickness: read(row, '[data-measure="thickness"]')!,
+        thicknessUnit: field(row, '[data-unit="thickness"]').value,
+        width: read(row, '[data-measure="width"]')!,
+        widthUnit: field(row, '[data-unit="width"]').value,
+        length: read(row, '[data-measure="length"]')!,
+        lengthUnit: field(row, '[data-unit="length"]').value,
+        quantity: read(row, "[data-quantity]", true)!,
+        price: read(row, "[data-price]", false, true),
+      };
+    }
+    function update() {
+      const list = rows();
+      add.disabled = list.length >= 20;
+      list.forEach((row, i) => {
+        row.querySelector("[data-board-legend]")!.textContent =
+          `Board size ${i + 1}`;
+        const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
+        remove.disabled = list.length === 1;
+        remove.setAttribute("aria-label", `Remove board size ${i + 1}`);
+        row.querySelector("[data-line-result]")!.textContent = "";
+        row.querySelector("[data-line-formula]")!.textContent = "";
+      });
+      root!
+        .querySelectorAll("[aria-invalid]")
+        .forEach((input) => input.removeAttribute("aria-invalid"));
+      status.textContent =
+        list.length === 20
+          ? "20 board sizes maximum"
+          : `${list.length} board ${list.length === 1 ? "size" : "sizes"} · Results update as you type`;
+      try {
+        const inputs = list.map(values);
+        const answer = calculateBoardFeet(inputs);
+        const fmt = (n: number) => formatResult(n, Number(precision.value));
+        result.textContent = fmt(answer.boardFeet);
+        volume.textContent = `${answer.pieces.toLocaleString("en-US")} pieces · ${fmt(answer.cubicFeet)} ft³ · ${fmt(answer.cubicMeters)} m³`;
+        cost.textContent =
+          answer.totalCostCents !== null
+            ? `Lumber cost: ${formatBoardFootCost(answer.totalCostCents)} USD`
+            : answer.pricedRows
+              ? `Priced rows subtotal: ${formatBoardFootCost(answer.pricedCostCents)} USD · ${inputs.length - answer.pricedRows} unpriced ${inputs.length - answer.pricedRows === 1 ? "row" : "rows"}`
+              : "Cost not quoted — enter optional prices per board foot.";
+        message.textContent =
+          answer.pricedRows && answer.totalCostCents === null
+            ? "Some rows are not quoted. This subtotal is not the cost of the entire list."
+            : "Measured volume only; cutting waste and extra charges are not added.";
+        const lines = answer.lines.map((line, i) => {
+          const row = inputs[i];
+          list[i].querySelector("[data-line-result]")!.textContent =
+            `${fmt(line.eachBoardFeet)} BF per piece × ${row.quantity} = ${fmt(line.boardFeet)} BF${line.costCents === null ? " · Price not quoted" : ` · ${formatBoardFootCost(line.costCents)} USD`}`;
+          list[i].querySelector("[data-line-formula]")!.textContent =
+            `In inches and feet: ${fmt(line.thicknessInches)} × ${fmt(line.widthInches)} × ${fmt(line.lengthFeet)} × ${row.quantity} ÷ 12. Values shown are rounded; calculation uses full inputs.`;
+          const unit = (id: string) => (id === "inch" ? "in" : id);
+          return `Board size ${i + 1}: ${row.thickness} ${unit(row.thicknessUnit)} × ${row.width} ${unit(row.widthUnit)} × ${row.length} ${unit(row.lengthUnit)}; quantity ${row.quantity}; ${fmt(line.boardFeet)} BF; ${line.costCents === null ? "price not quoted" : `${row.price} USD/BF; ${formatBoardFootCost(line.costCents)} USD`}`;
+        });
+        copyText = [
+          "Lumber board foot list",
+          ...lines,
+          `Total: ${fmt(answer.boardFeet)} BF`,
+          volume.textContent,
+          cost.textContent,
+          message.textContent,
+          "https://unitconverterbase.com/construction/board-foot-calculator/",
+        ].join("\n");
+        copy.disabled = false;
+      } catch (error) {
+        result.textContent = "—";
+        volume.textContent = "";
+        cost.textContent = "";
+        copyText = "";
+        copy.disabled = true;
+        message.textContent =
+          error instanceof Error ? error.message : "Check every board size.";
+      }
+    }
+    function populate(row: HTMLElement, value: BoardFootRow) {
+      for (const key of ["thickness", "width", "length"] as const) {
+        field(row, `[data-measure="${key}"]`).value = String(value[key]);
+        field(row, `[data-unit="${key}"]`).value = value[`${key}Unit`];
+      }
+      field(row, "[data-quantity]").value = String(value.quantity);
+      field(row, "[data-price]").value =
+        value.price === undefined ? "" : String(value.price);
+    }
+    root.querySelector<HTMLButtonElement>("[data-reset]")!.disabled = false;
+    root.addEventListener("input", update);
+    root.addEventListener("change", update);
+    add.addEventListener("click", () => {
+      if (rows().length >= 20) return;
+      boards.append(template.content.cloneNode(true));
+      update();
+      rows().at(-1)!.querySelector("input")!.focus();
+    });
+    boards.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>(
+        "[data-remove]",
+      );
+      if (!button || rows().length === 1) return;
+      const index = rows().indexOf(
+        button.closest<HTMLElement>("[data-board-row]")!,
+      );
+      button.closest("[data-board-row]")!.remove();
+      update();
+      rows()[Math.min(index, rows().length - 1)].querySelector("input")!.focus();
+    });
+    root.querySelector("[data-reset]")!.addEventListener("click", () => {
+      boards.innerHTML = original;
+      precision.value = "4";
+      update();
+      rows()[0].querySelector("input")!.focus();
+    });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-board-example]")
+      .forEach((button) => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const example: BoardFootRow[] = JSON.parse(button.dataset.boards!);
+          boards.replaceChildren();
+          for (const row of example) {
+            boards.append(template.content.cloneNode(true));
+            populate(rows().at(-1)!, row);
+          }
+          precision.value = "4";
+          update();
+          root!.scrollIntoView({ block: "start" });
+          rows()[0].querySelector("input")!.focus();
+        });
+      });
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        message.textContent = "Lumber list copied.";
+      } catch {
+        message.textContent =
+          "Copy is unavailable. Select and copy the displayed results.";
+      }
+    });
+    update();
+  }
+</script>

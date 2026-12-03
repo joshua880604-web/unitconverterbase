@@ -3,7 +3,11 @@ import { calculateBlockWall } from "../src/lib/block-wall";
 import { calculateConcrete } from "../src/lib/concrete";
 import { calculateConcreteSlab } from "../src/lib/concrete-slab";
 import { calculateGravel } from "../src/lib/gravel";
-import { constructionTools, constructionUrl } from "../src/data/construction";
+import {
+  constructionTools,
+  geometryConstructionTools,
+  constructionUrl,
+} from "../src/data/construction";
 import { calculateGeometry } from "../src/lib/geometry";
 import { informationPages } from "../src/data/site";
 import { test } from "node:test";
@@ -201,7 +205,7 @@ test("gram and pound aliases and numeric queries have one directional owner", ()
 });
 
 test("construction content assigns geometry tasks separately from conversions", () => {
-  for (const tool of constructionTools) {
+  for (const tool of geometryConstructionTools) {
     assert.ok(tool.steps.length >= 3);
     assert.equal(tool.cases.length, 2);
     assert.ok(tool.table.length >= 4);
@@ -235,7 +239,7 @@ test("construction content assigns geometry tasks separately from conversions", 
 });
 
 test("gravel content keeps material-specific searches on one tool and calculates case masses", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "gravel-calculator",
   )!;
   assert.equal(tool.estimator, "gravel");
@@ -263,7 +267,7 @@ test("gravel content keeps material-specific searches on one tool and calculates
 });
 
 test("concrete slab content owns specific slab and pad searches", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-slab-calculator",
   )!;
   assert.equal(tool.estimator, "concrete-slab");
@@ -300,7 +304,7 @@ test("concrete slab content owns specific slab and pad searches", () => {
 });
 
 test("round concrete form keywords have a separate owner from rectangular slabs", () => {
-  const tube = constructionTools.find(
+  const tube = geometryConstructionTools.find(
     (tool) => tool.slug === "concrete-tube-calculator",
   )!;
   assert.deepEqual(
@@ -340,7 +344,7 @@ test("round concrete form keywords have a separate owner from rectangular slabs"
 });
 
 test("strip and perimeter footing content has a separate keyword owner", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-footing-calculator",
   )!;
   assert.deepEqual(
@@ -379,7 +383,7 @@ test("strip and perimeter footing content has a separate keyword owner", () => {
 });
 
 test("solid step and stair searches share one owner and accurate examples", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-steps-calculator",
   )!;
   assert.deepEqual(
@@ -412,7 +416,7 @@ test("solid step and stair searches share one owner and accurate examples", () =
 });
 
 test("post-hole intent is distinct from full cylindrical fills and examples subtract posts", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "post-hole-concrete-calculator",
   )!;
   assert.deepEqual(
@@ -447,7 +451,7 @@ test("post-hole intent is distinct from full cylindrical fills and examples subt
 });
 
 test("poured wall intent owns its aliases and accurate opening examples", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-wall-calculator",
   )!;
   assert.deepEqual(
@@ -478,7 +482,7 @@ test("poured wall intent owns its aliases and accurate opening examples", () => 
 });
 
 test("masonry block quantities own their aliases separately from poured-wall volume", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-block-wall-calculator",
   )!;
   assert.deepEqual(
@@ -523,7 +527,7 @@ test("masonry block quantities own their aliases separately from poured-wall vol
 });
 
 test("slab cost searches have a separate quote-calculation owner with priced examples", () => {
-  const tool = constructionTools.find(
+  const tool = geometryConstructionTools.find(
     (item) => item.slug === "concrete-slab-cost-calculator",
   )!;
   assert.deepEqual(

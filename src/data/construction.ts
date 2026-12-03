@@ -1,10 +1,11 @@
+import { boardFootTool, type BoardFootTool } from "./board-foot";
 import type { SlabCostOptions } from "../lib/slab-cost";
 import type { BlockWallOptions } from "../lib/block-wall";
 import type { ConcreteOptions } from "../lib/concrete";
 import type { GravelOptions } from "../lib/gravel";
 import type { GeometryMode, GeometrySection } from "../lib/geometry";
 
-export interface ConstructionTool {
+export interface GeometryConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
@@ -47,7 +48,7 @@ export interface ConstructionTool {
   faqs: { question: string; answer: string }[];
   related: { label: string; url: string }[];
 }
-export const constructionTools: ConstructionTool[] = [
+export const geometryConstructionTools: GeometryConstructionTool[] = [
   {
     slug: "square-footage-calculator",
     name: "Square Footage Calculator",
@@ -144,6 +145,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Board Foot Calculator",
+        url: "/construction/board-foot-calculator/",
+      },
       {
         label: "Concrete Block Wall Calculator",
         url: "/construction/concrete-block-wall-calculator/",
@@ -278,6 +283,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Board Foot Calculator",
+        url: "/construction/board-foot-calculator/",
+      },
       {
         label: "Concrete Slab Calculator",
         url: "/construction/concrete-slab-calculator/",
@@ -2419,6 +2428,11 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
   },
+];
+export type ConstructionTool = GeometryConstructionTool | BoardFootTool;
+export const constructionTools: ConstructionTool[] = [
+  ...geometryConstructionTools,
+  boardFootTool,
 ];
 export const constructionUrl = (tool: ConstructionTool) =>
   `/construction/${tool.slug}/`;

@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 56 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 57 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 11 construction calculators, with 56 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 12 construction calculators, with 57 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -159,3 +159,11 @@ The UI reuses wall rows and opening fields, supports up to 20 walls and 20 openi
 Day retains the original palette and remains the default, including on devices with a dark system preference. `src/styles/themes.css` centralizes the matching Day values and the black Night palette. The header offers explicit Day and Night buttons on every page, including the custom 404. Native form colors, browser theme color, tables, results, search menus and the step diagram follow the selected theme.
 
 A small inline head script applies the validated saved choice before stylesheet rendering. `ThemeSwitch.astro` updates pressed states and stores only `unitconverterbase-theme` in local storage; storage failures leave the current-page controls usable. Storage changes synchronize open tabs. With JavaScript disabled the Day page remains readable and theme controls are disabled. The privacy policy documents this display preference.
+
+## Lumber board feet
+
+`src/data/board-foot.ts` defines the single Board Foot Calculator page, lumber examples, reference table and keyword ownership. `src/lib/board-foot.ts` uses exact decimal fractions with the shared dimension registry (1 BF = 144 in³ = 1/12 ft³). All dimensions and quantities must be positive; up to 20 board sizes may use independent thickness, width and length units. No nominal-size substitution or supplier tally rounding is applied.
+
+Per-row USD prices are optional. Missing prices remain unquoted; a partial priced subtotal is explicitly separate from the entire-list cost. Each row is priced using unrounded board feet, rounded half up to cents, and those displayed line charges are summed. Volume precision never changes cost. Costs over $9,999,999,999.99 and unsafe volume/piece totals are rejected. The list can be copied, reset or filled from static worked examples; it is not persisted or submitted. Log recovery, standing timber and spray foam remain separate, unpublished intents.
+
+The construction catalog distinguishes geometry calculators from the board-foot tool; they share navigation, search and static paths while retaining their own typed calculation/content models. `ConstructionToolPage.astro` renders existing geometry tools; `BoardFootPage.astro` renders lumber content.
