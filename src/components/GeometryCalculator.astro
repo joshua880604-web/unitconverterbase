@@ -1,4 +1,5 @@
 ---
+import WallMeasurementGuide from "./WallMeasurementGuide.astro";
 import GravelMeasurementGuide from "./GravelMeasurementGuide.astro";
 import GravelCalculationDetails from "./GravelCalculationDetails.astro";
 import FoundationMeasurementGuide from "./FoundationMeasurementGuide.astro";
@@ -105,6 +106,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
                 ? "Zero is accepted for a zero-area section."
                 : "Zero is accepted for a zero-area or zero-depth section."}
   </p>
+  {material === "concrete-wall" && <WallMeasurementGuide kind="poured" />}
   {material === "gravel" && <GravelMeasurementGuide />}
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   {material === "concrete-slab" && <ConcreteSlabDiagram />}
@@ -240,6 +242,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import { wallMeasurementDetails } from "../lib/wall-details";
+  import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
   import { normalizeGravelExample } from "../lib/gravel-example";
   import { footingDetails, postHoleDetails } from "../lib/foundation-details";
   import {
@@ -597,6 +601,9 @@ const concrete = material?.startsWith("concrete-") ?? false;
           details.hidden = true;
         }
         if (wall) {
+          const wallDetails = row.querySelector<HTMLElement>("[data-wall-details]")!;
+          wallDetails.textContent = "";
+          wallDetails.hidden = true;
           const openings = [
             ...row.querySelectorAll<HTMLElement>("[data-opening]"),
           ];
@@ -823,6 +830,19 @@ const concrete = material?.startsWith("concrete-") ?? false;
             note.textContent,
           ].join("\n");
         }
+        if (wall) {
+          const detailsText: string[] = [];
+          rows.forEach((row, index) => {
+            const input = inputs[index] as VolumeSection;
+            const values = wallMeasurementDetails(input);
+            const node = row.querySelector<HTMLElement>("[data-wall-details]")!;
+            const fmt = (value: number) => formatResult(value, places);
+            node.textContent = values.grossSquareFeet === null || values.openingSquareFeet === null || values.netSquareFeet === null || values.netCubicFeet === null ? "Per-wall breakdown is unavailable at this numeric scale; the net total above remains valid." : `Per wall: ${fmt(values.grossSquareFeet)} ft² gross − ${fmt(values.openingSquareFeet)} ft² openings = ${fmt(values.netSquareFeet)} ft² net; with thickness = ${fmt(values.netCubicFeet)} ft³. Group quantity: ${input.quantity}. Before allowance. Opening positions and overlap are not checked.`;
+            node.hidden = false;
+            detailsText.push(`Wall group ${index + 1}: ${node.textContent}`);
+          });
+          copyText += "\n" + detailsText.join("\n");
+        }
         if (footing || postHole) {
           const detailsText: string[] = [];
           rows.forEach((row, index) => {
@@ -861,6 +881,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
         copyText = "";
         copy.disabled = true;
         rows.forEach((row) => {
+          const wallDetails = row.querySelector<HTMLElement>("[data-wall-details]");
+          if (wallDetails) { wallDetails.hidden = true; wallDetails.textContent = ""; }
           const details = row.querySelector<HTMLElement>(
             "[data-foundation-details]",
           );
@@ -1100,6 +1122,20 @@ const concrete = material?.startsWith("concrete-") ?? false;
             focusSlabForm(root);
           });
         });
+    }
+    if (wall) {
+      document.querySelectorAll<HTMLButtonElement>("[data-wall-example]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const example = normalizeWallExample(JSON.parse(button.dataset.wall!), "poured");
+          if (example.kind !== "poured") return;
+          fillWallSections(sections, template, example.sections);
+          fillSlabConcrete(root, example.concrete, example.product);
+          precision.value = "4";
+          slabYieldNote!.textContent = "Using the example’s stated product yield. Confirm your own packaging before ordering.";
+          updateSlabVisibility(); update(); focusSlabForm(root);
+        });
+      });
     }
     if (footing || postHole) {
       document

@@ -1,4 +1,6 @@
 ---
+import WallMeasurementGuide from "./WallMeasurementGuide.astro";
+import BlockCoverageDetails from "./BlockCoverageDetails.astro";
 import GeometryRow from "./GeometryRow.astro";
 import { dimensionUnits } from "../data/geometry-units";
 ---
@@ -24,6 +26,7 @@ import { dimensionUnits } from "../data/geometry-units";
     need the joint thickness added once. This is an area estimate; cuts, bond
     patterns and special units need a separate layout check.
   </p>
+  <WallMeasurementGuide kind="block" />
   <div data-sections>
     <GeometryRow mode="area" wall initial />
   </div>
@@ -145,6 +148,7 @@ import { dimensionUnits } from "../data/geometry-units";
     <p data-block-base></p>
     <p data-block-cost hidden></p>
     <p data-message></p>
+    <BlockCoverageDetails />
   </div>
   <div class="calculator-footer">
     <label>
@@ -185,6 +189,9 @@ import { dimensionUnits } from "../data/geometry-units";
   }
 </style>
 <script>
+  import { wallMeasurementDetails } from "../lib/wall-details";
+  import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
+  import { focusSlabForm } from "../lib/slab-form";
   import {
     calculateBlockWall,
     defaultBlockWallOptions,
@@ -281,6 +288,8 @@ import { dimensionUnits } from "../data/geometry-units";
         remove.disabled = rows.length === 1;
         remove.setAttribute("aria-label", `Remove wall group ${index + 1}`);
         row.querySelector("[data-subtotal]")!.textContent = "";
+        const details = row.querySelector<HTMLElement>("[data-wall-details]")!;
+        details.hidden = true; details.textContent = "";
         const openings = [
           ...row.querySelectorAll<HTMLElement>("[data-opening]"),
         ];
@@ -302,6 +311,10 @@ import { dimensionUnits } from "../data/geometry-units";
       status.textContent = add.disabled
         ? "Maximum of 20 wall groups reached"
         : "Results update as you type";
+      const details = root!.querySelector<HTMLDetailsElement>("[data-block-details]")!;
+      details.hidden = true;
+      const equations = details.querySelector("dl")!;
+      equations.replaceChildren();
       cost.hidden = true;
       cost.textContent = "";
       base.textContent = "";
@@ -344,8 +357,33 @@ import { dimensionUnits } from "../data/geometry-units";
           cost.textContent = `Estimated block material cost: ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })}`;
           copyText += `\n${cost.textContent}`;
         }
+        const fmt = (value: number | null) => value === null ? "unavailable at this numeric scale" : formatResult(value, places);
+        const lines = [
+          ["Effective face module", `${fmt(estimate.moduleLengthInches)} in × ${fmt(estimate.moduleHeightInches)} in, joints included`],
+          ["Coverage per block", `${fmt(estimate.coverageSquareFeet)} ft²`],
+          ["Combined net face", `${fmt(estimate.netSquareFeet)} ft²`],
+          ["Unrounded equivalents", `${fmt(estimate.unroundedBlocks)} blocks before allowance`],
+          ["Allowance calculation", `${fmt(estimate.unroundedBlocks)} × (1 + ${field("allowance").value} ÷ 100) = ${fmt(estimate.adjustedBlocks)}`],
+          ["Final whole blocks", `Round up once to ${result.textContent} ${resultUnit.textContent}`],
+          ["Block quote", estimate.cost === null ? "Not entered — no material cost assumed." : `${result.textContent} blocks × ${field("price").value} USD per block = ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} USD`],
+        ];
+        for (const [label, value] of lines) {
+          const term = document.createElement("dt"); const definition = document.createElement("dd");
+          term.textContent = label; definition.textContent = value; equations.append(term, definition);
+        }
+        const wallLines = rows.map((row, i) => {
+          const parts = wallMeasurementDetails(walls[i]);
+          const node = row.querySelector<HTMLElement>("[data-wall-details]")!;
+          node.textContent = parts.grossSquareFeet === null || parts.openingSquareFeet === null || parts.netSquareFeet === null ? "Per-wall face breakdown is unavailable at this numeric scale." : `Per wall: ${fmt(parts.grossSquareFeet)} ft² gross − ${fmt(parts.openingSquareFeet)} ft² openings = ${fmt(parts.netSquareFeet)} ft² net. Group quantity: ${walls[i].quantity}. Before allowance. Opening positions and overlap are not checked.`;
+          node.hidden = false;
+          return `Wall group ${i + 1}: ${node.textContent}`;
+        });
+        copyText += "\n" + wallLines.join("\n") + "\n" + lines.map(([label, value]) => `${label}: ${value}`).join("\n") + "\nMortar, grout, reinforcement, special units, delivery, labor and tax are separate.";
+        details.hidden = false;
         copy.disabled = false;
       } catch (error) {
+        details.hidden = true; equations.replaceChildren();
+        rows.forEach(row => { const node = row.querySelector<HTMLElement>("[data-wall-details]")!; node.hidden = true; node.textContent = ""; });
         result.textContent = "—";
         resultUnit.textContent = "";
         secondary.textContent = "";
@@ -435,6 +473,22 @@ import { dimensionUnits } from "../data/geometry-units";
         message.textContent =
           "Copy is unavailable in this browser. Select and copy the displayed result.";
       }
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-wall-example]").forEach(button => {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        const example = normalizeWallExample(JSON.parse(button.dataset.wall!), "block");
+        if (example.kind !== "block") return;
+        fillWallSections(sections, template, example.sections);
+        basis.value = example.blocks.basis;
+        field("length").value = String(example.blocks.blockLength);
+        field("height").value = String(example.blocks.blockHeight);
+        root!.querySelector<HTMLSelectElement>("[data-block-unit]")!.value = example.blocks.unit;
+        field("joint").value = example.blocks.joint === undefined ? "" : String(example.blocks.joint);
+        field("allowance").value = String(example.blocks.wastePercent);
+        field("price").value = example.blocks.unitPrice === undefined ? "" : String(example.blocks.unitPrice);
+        precision.value = "4"; configureSize(); update(); focusSlabForm(root!);
+      });
     });
     configureSize();
     update();

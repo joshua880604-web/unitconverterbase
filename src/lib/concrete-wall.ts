@@ -20,8 +20,8 @@ export interface WallFace {
   unit?: string;
   openings?: WallOpening[];
 }
-/** Exact net face area for one wall, in m². Positions and overlap are supplied by the user. */
-export function wallFaceAreaM2(wall: WallFace) {
+/** Exact gross, opening and net face areas for one wall in m². Positions and overlap are supplied by the user. */
+export function wallFacePartsM2(wall: WallFace) {
   const length = lengthFraction(wall.length, wall.unit);
   const height = lengthFraction(wall.width, wall.unit);
   const face = multiply(length, height);
@@ -42,7 +42,10 @@ export function wallFaceAreaM2(wall: WallFace) {
   }
   if (compare(removed, face) > 0)
     throw new Error("Combined opening area cannot exceed the wall face area.");
-  return subtract(face, removed);
+  return { gross: face, openings: removed, net: subtract(face, removed) };
+}
+export function wallFaceAreaM2(wall: WallFace) {
+  return wallFacePartsM2(wall).net;
 }
 export interface WallDimensions extends WallFace {
   depth: number;

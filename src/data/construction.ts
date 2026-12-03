@@ -1,3 +1,4 @@
+import { wallGuidance } from "./wall-guidance";
 import { gravelGuidance } from "./gravel-guidance";
 import { foundationGuidance } from "./foundation-guidance";
 import { slabGuidance } from "./slab-guidance";
@@ -1766,6 +1767,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Estimate poured concrete for walls from length, height and thickness. Subtract door and window openings, combine wall groups, and calculate volume, allowance and bags.",
     introduction:
       "Calculate the material volume of rectangular poured-concrete wall segments. Start with the wall face, subtract rectangular through-openings, and multiply by the uniform wall thickness. Add wall groups for different dimensions. This tool estimates concrete volume; it does not count masonry blocks or choose a structural wall design.",
+    guidance: wallGuidance.poured,
     steps: [
       "Enter the wall segment length and height in one unit, then select thickness in its own unit. Use non-overlapping segment lengths so corners and intersections are counted once.",
       "For each door or window opening, enter width, height and quantity. Openings must pass through the full thickness, fit within the wall face, and be non-overlapping. Their total area cannot exceed the wall face area.",
@@ -1805,6 +1807,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "A 20 ft × 8 ft wall, 8 inches thick",
+        slabProduct: "quikrete-80",
         context:
           "Use one rectangular wall segment with no openings. Length is 20 ft, height is 8 ft and uniform thickness is 8 in. Keep allowance at 0%.",
         sections: [
@@ -1824,6 +1827,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "One door and two windows in the same wall",
+        slabProduct: "quikrete-60",
         context:
           "Start with the same 20 ft × 8 ft × 8 in wall. Subtract one 3 ft × 7 ft opening and two 3 ft × 4 ft openings. This example adds 5% allowance and uses a nominal 0.45 ft³ mixed yield per bag.",
         sections: [
@@ -1928,6 +1932,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Thicknesses are example inputs for comparing material quantities. They are not wall design recommendations. Bag quantities use the cited product-yield example.",
     faqs: [
       {
+        question: wallGuidance.poured.question,
+        answer: wallGuidance.poured.answer,
+      },
+      {
         question: "How much concrete is in a 20-foot wall?",
         answer:
           "Length alone is not enough; height and thickness also matter. A 20 ft long, 8 ft high wall that is 8 in thick contains about 3.950617 yd³ before openings or allowance. Enter the actual dimensions and subtract only the through-openings included in that wall.",
@@ -1999,6 +2007,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Estimate concrete blocks from net wall area, openings and block face dimensions. Use nominal modules or actual sizes plus joints, add allowance, and estimate block material cost.",
     introduction:
       "Estimate the number of concrete masonry units for a single-layer rectangular wall. Subtract non-overlapping door and window openings, divide net face area by the block coverage module, and apply your project allowance before rounding up. Choose a nominal module that includes joints, or actual block face dimensions with a joint thickness added once. The estimate is based on area rather than an exact course-by-course layout.",
+    guidance: wallGuidance.block,
     steps: [
       "Enter the wall length and height, then add any rectangular door or window openings. Keep the openings inside the wall and non-overlapping. Quantity repeats one single-layer wall and its complete opening schedule.",
       "Choose Nominal module if your face dimensions already include joints. Choose Actual block to enter the block face and a separate joint thickness in the same selected unit. Switching the size basis clears the size fields so that the previous basis is not reused accidentally.",
@@ -2153,6 +2162,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Whole blocks are rounded up from net face area. These counts do not resolve special units, cuts or supplier packaging.",
     faqs: [
+      {
+        question: wallGuidance.block.question,
+        answer: wallGuidance.block.answer,
+      },
       {
         question: "How many concrete blocks cover one square foot?",
         answer:

@@ -64,14 +64,14 @@ export function calculateBlockWall(
       throw new Error("Wall quantity must be a positive whole number.");
     total = add(total, multiply(wallFaceAreaM2(wall), decimal(wall.quantity)));
   }
-  const equivalents = divide(total, multiply(length, height));
-  const baseBlocks = wholeBlocks(equivalents);
-  const estimatedBlocks = wholeBlocks(
-    multiply(
-      equivalents,
-      divide(add(decimal(100), decimal(options.wastePercent)), decimal(100)),
-    ),
+  const coverage = multiply(length, height);
+  const equivalents = divide(total, coverage);
+  const adjusted = multiply(
+    equivalents,
+    divide(add(decimal(100), decimal(options.wastePercent)), decimal(100)),
   );
+  const baseBlocks = wholeBlocks(equivalents);
+  const estimatedBlocks = wholeBlocks(adjusted);
   let cost: number | null = null;
   if (options.unitPrice !== undefined) {
     if (!Number.isFinite(options.unitPrice) || options.unitPrice < 0)
@@ -82,7 +82,21 @@ export function calculateBlockWall(
     if (!Number.isFinite(cost))
       throw new Error("This material cost is too large to calculate.");
   }
+  // Explanatory components can exceed Number's range even when the block count is valid.
+  const display = (value: Fraction) => {
+    const result = fractionNumber(value);
+    return Number.isFinite(result) && (value.n === 0n || result > 0)
+      ? result
+      : null;
+  };
+  const inch = decimal(0.0254);
+  const foot = decimal(0.3048);
   return {
+    moduleLengthInches: display(divide(length, inch)),
+    moduleHeightInches: display(divide(height, inch)),
+    coverageSquareFeet: display(divide(coverage, multiply(foot, foot))),
+    unroundedBlocks: display(equivalents),
+    adjustedBlocks: display(adjusted),
     baseBlocks,
     estimatedBlocks,
     netSquareFeet: areaFeet(total, 1),

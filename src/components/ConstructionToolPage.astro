@@ -2,7 +2,7 @@
 import SlabCostCalculator from "./SlabCostCalculator.astro";
 import { calculateSlabCost } from "../lib/slab-cost";
 import BlockWallCalculator from "./BlockWallCalculator.astro";
-import { calculateBlockWall } from "../lib/block-wall";
+import { calculateBlockWall, defaultBlockWallOptions } from "../lib/block-wall";
 import { calculateConcrete, defaultConcreteOptions } from "../lib/concrete";
 import Layout from "../layouts/Layout.astro";
 import { calculateGravel, defaultGravelOptions } from "../lib/gravel";
@@ -147,6 +147,8 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
               <p class="case-result">{formattedTotal(example)}</p>
               <p>{example.explanation}</p>
               {tool.estimator === "gravel" && <button type="button" class="geometry-button" data-gravel-example data-gravel={JSON.stringify({ sections: example.sections, material: example.gravelMaterial, options: example.gravel ?? defaultGravelOptions })} disabled>Use this gravel example</button>}
+              {tool.estimator === "concrete-wall" && <button type="button" class="geometry-button" data-wall-example data-wall={JSON.stringify({ kind: "poured", sections: example.sections, concrete: example.concrete ?? defaultConcreteOptions, product: example.slabProduct })} disabled>Use this wall example</button>}
+              {blocks && <button type="button" class="geometry-button" data-wall-example data-wall={JSON.stringify({ kind: "block", sections: example.sections, blocks: example.blocks ?? defaultBlockWallOptions })} disabled>Use this block wall example</button>}
               {foundation && <button type="button" class="geometry-button" data-foundation-example data-foundation={JSON.stringify({ material: tool.estimator, sections: example.sections, concrete: example.concrete ?? defaultConcreteOptions, product: example.slabProduct })} disabled>Use these dimensions</button>}
               {(slab || cost) && (
                 <button type="button" class="geometry-button" data-slab-example
