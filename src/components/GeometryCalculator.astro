@@ -1,4 +1,5 @@
 ---
+import ConcreteTubeDiagram from "./ConcreteTubeDiagram.astro";
 import WallMeasurementGuide from "./WallMeasurementGuide.astro";
 import GravelMeasurementGuide from "./GravelMeasurementGuide.astro";
 import GravelCalculationDetails from "./GravelCalculationDetails.astro";
@@ -108,6 +109,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </p>
   {material === "concrete-wall" && <WallMeasurementGuide kind="poured" />}
   {material === "gravel" && <GravelMeasurementGuide />}
+  {material === "concrete-tube" && <ConcreteTubeDiagram />}
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   {material === "concrete-slab" && <ConcreteSlabDiagram />}
   {material === "concrete-footing" && <FoundationMeasurementGuide kind="footing" />}
@@ -245,13 +247,14 @@ const concrete = material?.startsWith("concrete-") ?? false;
   import { wallMeasurementDetails } from "../lib/wall-details";
   import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
   import { normalizeGravelExample } from "../lib/gravel-example";
+  import { stepDetails, tubeDetails } from "../lib/concrete-form-details";
   import { footingDetails, postHoleDetails } from "../lib/foundation-details";
   import {
-    validateFoundationExample,
-    fillFoundationSections,
-    type FoundationExample,
-    type FoundationMaterial,
-  } from "../lib/foundation-example";
+    validateConcreteExample,
+    fillConcreteSections,
+    type ConcreteExample,
+    type ConcreteExampleMaterial,
+  } from "../lib/concrete-example";
   import { normalizeSlabPlan, slabPlanLink } from "../lib/slab-plan";
   import {
     fillSlabSections,
@@ -593,6 +596,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
           .querySelectorAll("[aria-invalid]")
           .forEach((input) => input.removeAttribute("aria-invalid"));
         row.querySelector("[data-subtotal]")!.textContent = "";
+        const formDetails = row.querySelector<HTMLElement>("[data-form-details]");
+        if (formDetails) { formDetails.textContent = ""; formDetails.hidden = true; }
         const details = row.querySelector<HTMLElement>(
           "[data-foundation-details]",
         );
@@ -830,6 +835,23 @@ const concrete = material?.startsWith("concrete-") ?? false;
             note.textContent,
           ].join("\n");
         }
+        if (steps || tube) {
+          const detailLines = rows.map((row, index) => {
+            const input = inputs[index] as VolumeSection;
+            const node = row.querySelector<HTMLElement>("[data-form-details]")!;
+            const fmt = (value: number | null) => value === null ? "unavailable at this numeric scale" : formatResult(value, places);
+            if (tube) {
+              const values = tubeDetails(input);
+              node.textContent = `Per form: radius ${fmt(values.radiusFeet)} ft; π × radius² = ${fmt(values.crossSectionSquareFeet)} ft²; filled height ${fmt(values.heightFeet)} ft; volume ${fmt(values.cubicFeet)} ft³. π is approximate for display. Group quantity: ${input.quantity}. Before allowance.`;
+            } else {
+              const values = stepDetails(input);
+              node.textContent = `Per flight: ${input.treadCount} filled treads including the top; total run ${fmt(values.runFeet)} ft; top filled height ${fmt(values.heightFeet)} ft. Volume: ${fmt(values.widthFeet)} ft × ${fmt(values.treadFeet)} ft × ${fmt(values.riseFeet)} ft × ${fmt(values.layerFactor)} = ${fmt(values.cubicFeet)} ft³. Layer factor n × (n + 1) ÷ 2. Group quantity: ${input.quantity}. Before allowance; solid fill on a flat base.`;
+            }
+            node.hidden = false;
+            return `${sectionLabel} ${index + 1}: ${node.textContent}`;
+          });
+          copyText += "\n" + detailLines.join("\n");
+        }
         if (wall) {
           const detailsText: string[] = [];
           rows.forEach((row, index) => {
@@ -881,6 +903,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
         copyText = "";
         copy.disabled = true;
         rows.forEach((row) => {
+          const formDetails = row.querySelector<HTMLElement>("[data-form-details]");
+          if (formDetails) { formDetails.hidden = true; formDetails.textContent = ""; }
           const wallDetails = row.querySelector<HTMLElement>("[data-wall-details]");
           if (wallDetails) { wallDetails.hidden = true; wallDetails.textContent = ""; }
           const details = row.querySelector<HTMLElement>(
@@ -1137,17 +1161,30 @@ const concrete = material?.startsWith("concrete-") ?? false;
         });
       });
     }
+    if (steps || tube) {
+      document.querySelectorAll<HTMLButtonElement>("[data-form-example]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const example = validateConcreteExample(JSON.parse(button.dataset.form!) as ConcreteExample, root.dataset.materialEstimate as ConcreteExampleMaterial);
+          fillConcreteSections(sections, template, example.sections);
+          fillSlabConcrete(root, example.concrete, example.product);
+          precision.value = "4";
+          slabYieldNote!.textContent = "Using the example’s stated product yield. Confirm your own packaging before ordering.";
+          updateSlabVisibility(); update(); focusSlabForm(root);
+        });
+      });
+    }
     if (footing || postHole) {
       document
         .querySelectorAll<HTMLButtonElement>("[data-foundation-example]")
         .forEach((button) => {
           button.disabled = false;
           button.addEventListener("click", () => {
-            const example = validateFoundationExample(
-              JSON.parse(button.dataset.foundation!) as FoundationExample,
-              root.dataset.materialEstimate as FoundationMaterial,
+            const example = validateConcreteExample(
+              JSON.parse(button.dataset.foundation!) as ConcreteExample,
+              root.dataset.materialEstimate as ConcreteExampleMaterial,
             );
-            fillFoundationSections(sections, template, example.sections);
+            fillConcreteSections(sections, template, example.sections);
             fillSlabConcrete(root, example.concrete, example.product);
             precision.value = "4";
             slabYieldNote!.textContent =

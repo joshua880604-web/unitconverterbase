@@ -1,3 +1,4 @@
+import { concreteFormGuidance } from "./concrete-form-guidance";
 import { wallGuidance } from "./wall-guidance";
 import { gravelGuidance } from "./gravel-guidance";
 import { foundationGuidance } from "./foundation-guidance";
@@ -827,6 +828,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate concrete for round tubes, cylindrical piers, and columns using inside diameter, filled height, and quantity. Estimate volume, allowance, and bags from product yield.",
     introduction:
       "Estimate the concrete needed to fill solid round forms. Enter the clear inside diameter and actual filled height for each group of identical cylinders. Add another group for a different diameter or height. Use the ready-mix option for volume only or a stated product yield to estimate packaged mix bags.",
+    guidance: concreteFormGuidance.tube,
     steps: [
       "Enter the inside diameter and its unit. Use the fill diameter from the form specification or a measurement, rather than including the form wall.",
       "Enter the filled height with its own unit and the quantity of identical forms. Add a new tube group when dimensions differ.",
@@ -864,6 +866,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "Four 12-inch forms filled 4 feet high",
+        slabProduct: "quikrete-80",
         context:
           "Each solid round form has a 12-inch inside diameter and a 4-foot filled height. Enter Quantity 4, no allowance, and the nominal 0.60 ft³-per-bag example.",
         sections: [
@@ -881,6 +884,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "Two 24-inch piers with an example allowance",
+        slabProduct: "quikrete-60",
         context:
           "Each cylinder has a 24-inch inside diameter and a filled height of 3 feet. Use Quantity 2, an illustrative 5% volume allowance, and 0.45 ft³ mixed yield per bag.",
         sections: [
@@ -987,6 +991,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "Diameters are inside fill dimensions. Bag estimates use the documented 80 lb product-yield example and round up.",
     faqs: [
+      {
+        question: concreteFormGuidance.tube.question,
+        answer: concreteFormGuidance.tube.answer,
+      },
       {
         question: "How much concrete fills a 12-inch tube 4 feet high?",
         answer:
@@ -1301,6 +1309,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Calculate concrete volume and bags for solid steps on a flat base. Enter filled tread count, flight width, tread depth and rise, with separate units and an optional allowance.",
     introduction:
       "Estimate the concrete needed for equal-width steps filled solid down to a flat base. Count the horizontal treads included in this pour, including the top tread. Each tread has the same depth and each successive tread is one rise taller. This model sums solid rectangular sections; it assumes no sloping underside, hollow core or fill material beneath the treads.",
+    guidance: concreteFormGuidance.steps,
     steps: [
       "Count all filled treads in the flight, including its uppermost horizontal tread. A separate upper floor or landing outside this pour is not a filled tread. Check that the side profile matches the illustration.",
       "Enter the flight width across the steps, the horizontal depth of each tread, and the vertical rise per step. Each measurement has its own unit selector. Use the concrete fill dimensions from the project design.",
@@ -1340,6 +1349,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     cases: [
       {
         title: "Three filled treads, 4 feet wide",
+        slabProduct: "quikrete-80",
         context:
           "Count three horizontal treads including the top one. Each tread is 12 in deep with a 6 in rise. The flight is 4 ft wide and filled down to a flat base. Use 0% allowance and the nominal 0.60 ft³ bag-yield example.",
         sections: [
@@ -1360,6 +1370,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
       {
         title: "Four metric treads with a 5% allowance",
+        slabProduct: "quikrete-60",
         context:
           "Use four filled treads, a 1.2 m flight width, a 300 mm tread depth and a 150 mm rise. Add 5% allowance and use the nominal 0.45 ft³ mixed-concrete yield example.",
         sections: [
@@ -1455,6 +1466,10 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     tableNote:
       "These dimensions illustrate the volume formula and are not stair design recommendations. Each flight is solid to a flat base. Bag counts use the cited product-yield example.",
     faqs: [
+      {
+        question: concreteFormGuidance.steps.question,
+        answer: concreteFormGuidance.steps.answer,
+      },
       {
         question: "How much concrete is needed for three solid steps?",
         answer:
