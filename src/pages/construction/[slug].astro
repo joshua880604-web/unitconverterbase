@@ -1,4 +1,6 @@
 ---
+import BlockWallCalculator from "../../components/BlockWallCalculator.astro";
+import { calculateBlockWall } from "../../lib/block-wall";
 import { calculateConcrete, defaultConcreteOptions } from "../../lib/concrete";
 import Layout from "../../layouts/Layout.astro";
 import { calculateGravel, defaultGravelOptions } from "../../lib/gravel";
@@ -19,6 +21,7 @@ interface Props {
   tool: ConstructionTool;
 }
 const { tool } = Astro.props;
+const blocks = tool.estimator === "block-wall";
 const concrete = tool.estimator?.startsWith("concrete-") ?? false;
 const schema = {
   "@context": "https://schema.org",
@@ -30,6 +33,10 @@ const schema = {
   })),
 };
 const formattedTotal = (example: ConstructionTool["cases"][number]) => {
+  if (blocks) {
+    const result = calculateBlockWall(example.sections, example.blocks);
+    return `${formatResult(result.netSquareFeet, 6)} ft² · ${result.estimatedBlocks.toLocaleString("en-US")} blocks${result.cost === null ? "" : ` · ${result.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })} block material`}`;
+  }
   if (concrete) {
     const result = calculateConcrete(
       example.sections,
@@ -71,7 +78,11 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
       <h1>{tool.name}</h1>
       <p>{tool.description}</p>
     </header>
-    <GeometryCalculator mode={tool.mode} material={tool.estimator} />
+    {tool.estimator === "block-wall" ? (
+      <BlockWallCalculator />
+    ) : (
+      <GeometryCalculator mode={tool.mode} material={tool.estimator} />
+    )}
     <nav class="article-nav" aria-label="On this page">
       <a href="#instructions">How to use</a>
       <a href="#formula">Formulas</a>
@@ -148,7 +159,7 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
           <table
             class:list={{
               "gravel-table": tool.estimator === "gravel",
-              "slab-table": concrete,
+              "slab-table": concrete || blocks,
             }}
           >
             <caption>
@@ -165,6 +176,7 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                   <th scope="col">US short tons</th>
                 )}
                 {concrete && <th scope="col">80 lb bags</th>}
+                {blocks && <th scope="col">Blocks</th>}
               </tr>
             </thead>
             <tbody>
@@ -178,6 +190,9 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                     )}
                   </td>
                   {concrete && <td>{calculateConcrete(row.sections).bags}</td>}
+                  {blocks && (
+                    <td>{calculateBlockWall(row.sections).estimatedBlocks}</td>
+                  )}
                   {tool.estimator === "gravel" && (
                     <td>
                       {formatResult(calculateGravel(row.sections).shortTons, 6)}

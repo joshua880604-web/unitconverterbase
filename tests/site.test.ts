@@ -471,6 +471,22 @@ try {
       "rectangular perimeter footing calculator",
       "/construction/concrete-footing-calculator/",
     ],
+    [
+      "concrete block wall calculator",
+      "/construction/concrete-block-wall-calculator/",
+    ],
+    [
+      "concrete block calculator",
+      "/construction/concrete-block-wall-calculator/",
+    ],
+    [
+      "cinder block calculator",
+      "/construction/concrete-block-wall-calculator/",
+    ],
+    [
+      "concrete block wall cost calculator",
+      "/construction/concrete-block-wall-calculator/",
+    ],
     ["concrete wall calculator", "/construction/concrete-wall-calculator/"],
     [
       "poured concrete wall calculator",

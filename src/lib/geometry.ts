@@ -1,4 +1,9 @@
-import { wallVolumeFeet, type WallOpening } from "./concrete-wall";
+import {
+  wallFaceAreaM2,
+  wallVolumeFeet,
+  type WallOpening,
+} from "./concrete-wall";
+import { areaFeet } from "./geometry-fractions";
 import { postHoleVolume, type PostHoleInput } from "./post-hole";
 import { decimal, multiply, compare } from "./decimal-fraction";
 import { convert } from "./conversion";
@@ -6,7 +11,8 @@ import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
 
 export type GeometryMode = "area" | "volume";
 export interface AreaSection {
-  shape: "rectangle" | "triangle" | "circle";
+  shape: "rectangle" | "triangle" | "circle" | "wall";
+  openings?: WallOpening[];
   unit: string;
   length?: number;
   width?: number;
@@ -75,6 +81,7 @@ function product(...values: number[]): number {
 /** Area in square feet. Triangle width is the perpendicular height. */
 export function areaOfSection(section: AreaSection): number {
   const count = quantity(section.quantity);
+  if (section.shape === "wall") return areaFeet(wallFaceAreaM2(section), count);
   if (section.shape === "circle") {
     const diameter = feet(section.diameter, section.unit);
     const radius = diameter / 2;

@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 54 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 55 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 9 construction calculators, with 54 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 10 construction calculators, with 55 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -138,3 +138,10 @@ The shared concrete engine combines the arithmetic-series coefficient with exact
 `/construction/concrete-wall-calculator/` owns poured-wall volume searches. Each rectangular wall group uses length, height and independent thickness units. Up to 20 rectangular through-opening groups per wall have their own units and positive whole quantities. Their dimensions must fit the face and their combined area cannot exceed it. The user supplies a non-overlapping opening layout; positions are not modeled. Wall Quantity repeats the complete wall and its openings. Wall segments must also avoid double-counting corners and intersections. Footings, slabs, partial recesses, tapers and masonry blocks retain separate scopes.
 
 `src/lib/concrete-wall.ts` subtracts opening areas using exact fractions before multiplying thickness. Exact net quantities feed shared bag ceilings and the final display conversion. `src/lib/geometry-fractions.ts` holds shared exact length validation and volume conversion for walls and post holes. The wall UI starts and resets in ready-mix mode, while bagged mix remains available with the same documented yield presets and custom yield units.
+
+
+## Concrete masonry block counts
+
+`/construction/concrete-block-wall-calculator/` owns concrete/cinder block quantity and block material-cost queries. `src/lib/block-wall.ts` uses net face areas from the shared wall-opening engine, positive module dimensions, optional actual face plus joint, allowance and an optional entered USD unit price. Nominal modules already include joints. The area estimate is for a single layer; wall quantity repeats the whole face and openings. Fractions combine areas and apply allowance before whole-block rounding, independently of displayed area precision.
+
+The UI reuses wall rows and opening fields, supports up to 20 walls and 20 opening groups per wall, and clears face/joint dimensions when the size basis changes. The initial 16 × 8 inch nominal module is based on CMHA CMU-TEC-001; actual product and specified joint dimensions still control the estimate. Counts do not resolve courses, cut reuse, bond patterns, special units, supplier pack sizes, mortar, grout or reinforcement. `shape: "wall"` adds exact opening deductions to the area engine without using concrete wall thickness.

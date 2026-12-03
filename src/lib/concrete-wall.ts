@@ -13,20 +13,17 @@ export interface WallOpening {
   unit: string;
   quantity: number;
 }
-interface WallDimensions {
+export interface WallFace {
   length?: number;
   /** Height in the wall face, sharing its length unit. */
   width?: number;
   unit?: string;
-  depth: number;
-  depthUnit: string;
   openings?: WallOpening[];
 }
-/** Exact net concrete volume for one rectangular wall, in m³. */
-export function wallVolumeM3(wall: WallDimensions) {
+/** Exact net face area for one wall, in m². Positions and overlap are supplied by the user. */
+export function wallFaceAreaM2(wall: WallFace) {
   const length = lengthFraction(wall.length, wall.unit);
   const height = lengthFraction(wall.width, wall.unit);
-  const thickness = lengthFraction(wall.depth, wall.depthUnit);
   const face = multiply(length, height);
   let removed = fraction(0n);
   for (const opening of wall.openings ?? []) {
@@ -45,7 +42,17 @@ export function wallVolumeM3(wall: WallDimensions) {
   }
   if (compare(removed, face) > 0)
     throw new Error("Combined opening area cannot exceed the wall face area.");
-  return multiply(subtract(face, removed), thickness);
+  return subtract(face, removed);
+}
+export interface WallDimensions extends WallFace {
+  depth: number;
+  depthUnit: string;
+}
+export function wallVolumeM3(wall: WallDimensions) {
+  return multiply(
+    wallFaceAreaM2(wall),
+    lengthFraction(wall.depth, wall.depthUnit),
+  );
 }
 export function wallVolumeFeet(wall: WallDimensions, quantity: number) {
   return volumeFeet(wallVolumeM3(wall), quantity);

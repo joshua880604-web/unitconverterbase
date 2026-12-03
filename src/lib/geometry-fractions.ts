@@ -31,3 +31,17 @@ export function volumeFeet(cubicMeters: Fraction, quantity: number) {
     );
   return result;
 }
+
+/** Display net face areas in ft² after exact deductions. */
+export function areaFeet(squareMeters: Fraction, quantity: number) {
+  const total = multiply(
+    divide(squareMeters, multiply(foot, foot)),
+    decimal(quantity),
+  );
+  const result = fractionNumber(total);
+  if (!Number.isFinite(result) || result < 0 || (total.n > 0n && result === 0))
+    throw new Error(
+      "These measurements are outside the calculator's numeric range.",
+    );
+  return result;
+}

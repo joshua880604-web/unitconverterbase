@@ -1,3 +1,4 @@
+import type { BlockWallOptions } from "../lib/block-wall";
 import type { ConcreteOptions } from "../lib/concrete";
 import type { GravelOptions } from "../lib/gravel";
 import type { GeometryMode, GeometrySection } from "../lib/geometry";
@@ -13,7 +14,8 @@ export interface ConstructionTool {
     | "concrete-footing"
     | "concrete-steps"
     | "concrete-post-hole"
-    | "concrete-wall";
+    | "concrete-wall"
+    | "block-wall";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -32,6 +34,7 @@ export interface ConstructionTool {
     sections: GeometrySection[];
     gravel?: GravelOptions;
     concrete?: ConcreteOptions;
+    blocks?: BlockWallOptions;
   }[];
   table: { label: string; sections: GeometrySection[] }[];
   faqs: { question: string; answer: string }[];
@@ -134,6 +137,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Concrete Block Wall Calculator",
+        url: "/construction/concrete-block-wall-calculator/",
+      },
       {
         label: "Square feet to square meters",
         url: "/area/square-feet-to-square-meters/",
@@ -1907,6 +1914,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Block Wall Calculator",
+        url: "/construction/concrete-block-wall-calculator/",
+      },
+      {
         label: "Concrete Footing Calculator",
         url: "/construction/concrete-footing-calculator/",
       },
@@ -1921,6 +1932,227 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Cubic feet to cubic yards",
         url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-block-wall-calculator",
+    name: "Concrete Block Wall Calculator",
+    mode: "area",
+    estimator: "block-wall",
+    primaryKeyword: "concrete block wall calculator",
+    aliases: [
+      "concrete block calculator",
+      "cinder block calculator",
+      "cinder block wall calculator",
+      "concrete block quantity calculator",
+      "concrete block wall cost calculator",
+    ],
+    description:
+      "Estimate concrete blocks from net wall area, openings and block face dimensions. Use nominal modules or actual sizes plus joints, add allowance, and estimate block material cost.",
+    introduction:
+      "Estimate the number of concrete masonry units for a single-layer rectangular wall. Subtract non-overlapping door and window openings, divide net face area by the block coverage module, and apply your project allowance before rounding up. Choose a nominal module that includes joints, or actual block face dimensions with a joint thickness added once. The estimate is based on area rather than an exact course-by-course layout.",
+    steps: [
+      "Enter the wall length and height, then add any rectangular door or window openings. Keep the openings inside the wall and non-overlapping. Quantity repeats one single-layer wall and its complete opening schedule.",
+      "Choose Nominal module if your face dimensions already include joints. Choose Actual block to enter the block face and a separate joint thickness in the same selected unit. Switching the size basis clears the size fields so that the previous basis is not reused accidentally.",
+      "Add wall groups for different wall dimensions or openings. All groups use the selected block coverage module. For identical wall layers, repeat the wall quantity; use separate groups when their opening schedules differ.",
+      "Enter a project-specific block allowance if needed. Read the whole-block estimate and, optionally, enter a price per block for block material cost. Check the final order against bond patterns, cuts, special units and supplier pack sizes.",
+    ],
+    formulaHeading: "Block coverage and wall quantity formulas",
+    formulas: [
+      {
+        label: "Net wall face area",
+        equation:
+          "net area = sum ((wall length × height − opening area per wall) × wall quantity)",
+      },
+      {
+        label: "Nominal module coverage",
+        equation:
+          "coverage area per block = module length × module height (joints already included)",
+      },
+      {
+        label: "Actual block plus joint",
+        equation:
+          "coverage area per block = (actual length + joint thickness) × (actual height + joint thickness)",
+      },
+      {
+        label: "Whole blocks and material cost",
+        equation:
+          "blocks = round up (net area ÷ coverage area × (1 + allowance % ÷ 100)); block material cost = whole blocks × entered price per block",
+      },
+    ],
+    note: "Convert all face dimensions to a consistent length unit before dividing areas. A 16 in × 8 in module covers 128 in², or 8/9 ft², so its area factor is 1.125 blocks per ft². An illustrative 15.625 in × 7.625 in specified face with 0.375 in joints gives that same module. Confirm the actual product dimensions and specified joint. The engine combines net areas and applies allowance before whole-block rounding. It does not model courses, cut reuse, bond patterns, special corner or lintel units, or supplier packs. Opening positions are not modeled; verify that they fit and do not overlap. Mortar, grout, reinforcement and structural design are separate tasks.",
+    sources: [
+      {
+        label:
+          "CMHA CMU-TEC-001 — Concrete Masonry Unit Shapes, Sizes, Properties, and Specifications; nominal and specified dimensions",
+        url: "https://www.cmha.org/resource/cmu-tec-001/",
+      },
+    ],
+    cases: [
+      {
+        title: "A 20 ft × 8 ft single-layer block wall",
+        context:
+          "Use a 20 ft by 8 ft wall without openings. Select a 16 in × 8 in nominal face module and 0% allowance. The module already includes the planned joints.",
+        sections: [
+          {
+            shape: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+        explanation:
+          "The net area is 160 ft². Divide by 8/9 ft² per block, or multiply by 1.125, to get exactly 180 area-equivalent blocks. This is the whole-block area estimate before any allowance or special-unit layout adjustments.",
+      },
+      {
+        title: "A wall with one door and two windows",
+        context:
+          "Subtract one 3 ft × 7 ft opening and two 3 ft × 4 ft openings from the same wall. Enter a 15.625 in × 7.625 in actual face and 0.375 in joints, with 5% allowance. For an illustrative material cost only, use an entered price of $2.35 per block.",
+        sections: [
+          {
+            shape: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [
+              {
+                width: 3,
+                height: 7,
+                unit: "ft",
+                quantity: 1,
+              },
+              {
+                width: 3,
+                height: 4,
+                unit: "ft",
+                quantity: 2,
+              },
+            ],
+          },
+        ],
+        blocks: {
+          basis: "actual",
+          blockLength: 15.625,
+          blockHeight: 7.625,
+          unit: "inch",
+          joint: 0.375,
+          wastePercent: 5,
+          unitPrice: 2.35,
+        },
+        explanation:
+          "The openings remove 45 ft², leaving 115 ft². Actual face plus joint gives a 16 in × 8 in coverage module. The unrounded estimate is 129.375 blocks; with 5% allowance it is 135.84375. Round up once to 136 blocks, for $319.60 at the example price. The entered price is illustrative, not a market quote.",
+      },
+    ],
+    table: [
+      {
+        label: "5 ft × 8 ft",
+        sections: [
+          {
+            shape: "wall",
+            length: 5,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "10 ft × 8 ft",
+        sections: [
+          {
+            shape: "wall",
+            length: 10,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "15 ft × 8 ft",
+        sections: [
+          {
+            shape: "wall",
+            length: 15,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+      {
+        label: "20 ft × 8 ft",
+        sections: [
+          {
+            shape: "wall",
+            length: 20,
+            width: 8,
+            unit: "ft",
+            quantity: 1,
+            openings: [],
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "One layer; no openings; 16 in × 8 in nominal module; 0% allowance",
+    tableNote:
+      "Whole blocks are rounded up from net face area. These counts do not resolve special units, cuts or supplier packaging.",
+    faqs: [
+      {
+        question: "How many concrete blocks cover one square foot?",
+        answer:
+          "For a 16 in × 8 in nominal face module including joints, the coverage is 128 in² or 8/9 ft² per block. The area factor is therefore 1.125 blocks per ft². For example, 100 ft² corresponds to 112.5 area-equivalent blocks, rounded up to 113 before allowance. Other face modules have different factors.",
+      },
+      {
+        question: "Should mortar joints be added to nominal block dimensions?",
+        answer:
+          "Do not add a joint again when the entered dimensions are the nominal coverage module. In actual-block mode, add the specified joint once to length and once to height. The example 15.625 in × 7.625 in face with 0.375 in joints produces a 16 in × 8 in module. Verify the product and layout dimensions being used.",
+      },
+      {
+        question: "Are window openings deducted from the block estimate?",
+        answer:
+          "Yes. Enter rectangular openings with their dimensions and quantities for each wall. Their areas are subtracted before dividing by block coverage. Wall quantity repeats those openings too. The calculator checks size and total area, but does not place the openings or detect overlaps.",
+      },
+      {
+        question: "Does block thickness change the face-area count?",
+        answer:
+          "With the same length-height face module, changing block thickness does not change the single-layer area count. It can change the selected product, strength, grout needs and price. For identical parallel layers, repeat the wall quantity; use separate groups if their openings differ.",
+      },
+      {
+        question: "Why can an exact block layout differ from this estimate?",
+        answer:
+          "Bond patterns, wall ends, corners, cuts around openings, cut reuse and special lintel or corner units affect the order. This tool treats all net wall area as equivalent block coverage and rounds the combined estimate once. Use a layout or takeoff to determine the mix of full, half and special units.",
+      },
+      {
+        question: "What does the block material cost include?",
+        answer:
+          "It multiplies the estimated whole-block quantity, including the entered allowance, by your price per block. It does not assume a local price and does not include mortar, grout, reinforcement, delivery, labor, tax or supplier pack rounding.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Wall Calculator — poured volume",
+        url: "/construction/concrete-wall-calculator/",
+      },
+      {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
+        label: "Square Footage Calculator",
+        url: "/construction/square-footage-calculator/",
+      },
+      {
+        label: "Square feet to square meters",
+        url: "/area/square-feet-to-square-meters/",
       },
     ],
   },

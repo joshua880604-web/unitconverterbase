@@ -1,3 +1,4 @@
+import { calculateBlockWall } from "../src/lib/block-wall";
 import { calculateConcrete } from "../src/lib/concrete";
 import { calculateConcreteSlab } from "../src/lib/concrete-slab";
 import { calculateGravel } from "../src/lib/gravel";
@@ -473,4 +474,49 @@ test("poured wall intent owns its aliases and accurate opening examples", () => 
     );
   assert.ok(!tool.aliases.includes("concrete block wall calculator"));
   assert.match(tool.note, /does not position openings/);
+});
+
+test("masonry block quantities own their aliases separately from poured-wall volume", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-block-wall-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateBlockWall(item.sections, item.blocks).estimatedBlocks,
+    ),
+    [180, 136],
+  );
+  assert.deepEqual(
+    tool.table.map((item) => calculateBlockWall(item.sections).estimatedBlocks),
+    [45, 90, 135, 180],
+  );
+  assert.equal(
+    calculateBlockWall(tool.cases[1].sections, tool.cases[1].blocks).cost,
+    319.6,
+  );
+  for (const keyword of [
+    "concrete block wall calculator",
+    "concrete block calculator",
+    "cinder block calculator",
+    "concrete block wall cost calculator",
+  ])
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-block-wall-calculator/"],
+    );
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete wall calculator",
+    )?.url,
+    "/construction/concrete-wall-calculator/",
+  );
+  assert.ok(
+    tool.sources?.some(
+      (source) => source.url === "https://www.cmha.org/resource/cmu-tec-001/",
+    ),
+  );
 });

@@ -1,0 +1,442 @@
+---
+import GeometryRow from "./GeometryRow.astro";
+import { dimensionUnits } from "../data/geometry-units";
+---
+
+<section
+  class="converter geometry-calculator"
+  data-block-wall
+  aria-label="Concrete block wall calculator"
+>
+  <div class="calculator-heading">
+    <span class="eyebrow">BLOCK WALL ESTIMATOR</span>
+    <span class="local-label">
+      <span></span>Calculated on your device
+    </span>
+  </div>
+  <p class="geometry-help">
+    Estimate blocks for a single-layer wall from net face area. Add
+    non-overlapping door and window openings. Quantity repeats the wall and its
+    openings.
+  </p>
+  <p class="input-hint">
+    Nominal module dimensions already include joints. Actual block dimensions
+    need the joint thickness added once. This is an area estimate; cuts, bond
+    patterns and special units need a separate layout check.
+  </p>
+  <div data-sections>
+    <GeometryRow mode="area" wall initial />
+  </div>
+  <template data-row-template>
+    <GeometryRow mode="area" wall />
+  </template>
+  <div class="geometry-actions">
+    <button type="button" class="geometry-button geometry-add" data-add>
+      Add wall group
+    </button>
+    <button type="button" class="geometry-button" data-reset>
+      Reset calculator
+    </button>
+  </div>
+  <fieldset class="geometry-section">
+    <legend>Block coverage and allowance</legend>
+    <label>
+      Size basis
+      <select data-block-basis>
+        <option value="module">Nominal module — joints included</option>
+        <option value="actual">Actual block — add joint thickness</option>
+      </select>
+    </label>
+    <p class="block-hint" data-size-note>
+      The starting face module is 16 in long × 8 in high, including joints.
+      Enter the module used by your product and layout.
+    </p>
+    <div class="geometry-fields">
+      <label>
+        <span data-block-length-label>Module length</span>
+        <input
+          data-block-length
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value="16"
+        />
+      </label>
+      <label>
+        <span data-block-height-label>Module height</span>
+        <input
+          data-block-height
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value="8"
+        />
+      </label>
+    </div>
+    <div class="geometry-fields">
+      <label>
+        Block dimension unit
+        <select data-block-unit>
+          {dimensionUnits.map((unit) => (
+            <option value={unit.id} selected={unit.id === "inch"}>
+              {unit.name} ({unit.symbol})
+            </option>
+          ))}
+        </select>
+      </label>
+      <label data-joint-fields hidden>
+        Joint thickness (same unit)
+        <input
+          data-block-joint
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+        />
+      </label>
+    </div>
+    <div class="geometry-fields">
+      <label>
+        Block allowance (%)
+        <input
+          data-block-allowance
+          type="number"
+          min="0"
+          max="100"
+          step="any"
+          inputmode="decimal"
+          value="0"
+        />
+      </label>
+      <label>
+        Price per block (USD, optional)
+        <input
+          data-block-price
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+        />
+      </label>
+    </div>
+    <p class="block-hint">
+      Allowance starts at 0%. Apply your project allowance before rounding the
+      combined estimate up to whole blocks. Unit price estimates block material
+      only; mortar, grout, reinforcement, delivery, labor and tax are separate.
+    </p>
+    <p class="definition-source">
+      <a href="https://www.cmha.org/resource/cmu-tec-001/">
+        CMHA reference: nominal and specified concrete masonry unit dimensions
+      </a>
+    </p>
+  </fieldset>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">ESTIMATED BLOCKS INCLUDING ALLOWANCE</span>
+    <div class="result-line">
+      <output data-result></output>
+      <span data-result-unit>blocks</span>
+      <button type="button" class="copy-button" data-copy>
+        Copy total <span aria-hidden="true">⧉</span>
+      </button>
+    </div>
+    <p data-secondary></p>
+    <p data-block-base></p>
+    <p data-block-cost hidden></p>
+    <p data-message></p>
+  </div>
+  <div class="calculator-footer">
+    <label>
+      Area decimal places
+      <select data-precision>
+        {[0, 2, 4, 6, 8].map((n) => (
+          <option value={n} selected={n === 4}>
+            {n}
+          </option>
+        ))}
+      </select>
+    </label>
+    <span data-status role="status">
+      Results update as you type
+    </span>
+  </div>
+  <noscript>
+    <p class="notice">
+      Enable JavaScript for live block estimates. The formulas, examples and
+      reference table below remain available.
+    </p>
+  </noscript>
+</section>
+<style>
+  .block-hint {
+    margin: 12px 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #627491;
+  }
+  .definition-source {
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 8px 0;
+  }
+  [data-block-cost] {
+    font-weight: 650;
+  }
+</style>
+<script>
+  import {
+    calculateBlockWall,
+    defaultBlockWallOptions,
+    type BlockWallSection,
+  } from "../lib/block-wall";
+  import { wallFaceAreaM2 } from "../lib/concrete-wall";
+  import { areaFeet } from "../lib/geometry-fractions";
+  import { formatResult } from "../lib/conversion";
+  const root = document.querySelector<HTMLElement>("[data-block-wall]");
+  if (root) {
+    const sections = root.querySelector<HTMLElement>("[data-sections]")!;
+    const template = root.querySelector<HTMLTemplateElement>(
+      "[data-row-template]",
+    )!;
+    const original = sections.innerHTML;
+    const add = root.querySelector<HTMLButtonElement>("[data-add]")!;
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const result = root.querySelector<HTMLElement>("[data-result]")!;
+    const resultUnit = root.querySelector<HTMLElement>("[data-result-unit]")!;
+    const secondary = root.querySelector<HTMLElement>("[data-secondary]")!;
+    const base = root.querySelector<HTMLElement>("[data-block-base]")!;
+    const cost = root.querySelector<HTMLElement>("[data-block-cost]")!;
+    const message = root.querySelector<HTMLElement>("[data-message]")!;
+    const precision =
+      root.querySelector<HTMLSelectElement>("[data-precision]")!;
+    const basis = root.querySelector<HTMLSelectElement>("[data-block-basis]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    let copyText = "";
+    function field(key: string) {
+      return root!.querySelector<HTMLInputElement>(`[data-block-${key}]`)!;
+    }
+    function select(row: HTMLElement, key: string) {
+      return row.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
+    }
+    function number(row: HTMLElement, key: string) {
+      const input = row.querySelector<HTMLInputElement>(`[data-${key}]`)!;
+      const value = Number(input.value);
+      const whole = key === "quantity" || key === "opening-quantity";
+      if (
+        !input.value.trim() ||
+        input.validity.badInput ||
+        !Number.isFinite(value) ||
+        value < 0 ||
+        (whole && (!Number.isSafeInteger(value) || value < 1))
+      ) {
+        input.setAttribute("aria-invalid", "true");
+        throw new Error(
+          whole
+            ? "Wall and opening quantities must be positive whole numbers."
+            : "Complete every active measurement with a nonnegative number.",
+        );
+      }
+      return value;
+    }
+    function read(row: HTMLElement): BlockWallSection {
+      return {
+        length: number(row, "length"),
+        width: number(row, "width"),
+        unit: select(row, "unit"),
+        quantity: number(row, "quantity"),
+        openings: [...row.querySelectorAll<HTMLElement>("[data-opening]")].map(
+          (opening) => ({
+            width: number(opening, "opening-width"),
+            height: number(opening, "opening-height"),
+            unit: select(opening, "opening-unit"),
+            quantity: number(opening, "opening-quantity"),
+          }),
+        ),
+      };
+    }
+    function configureSize() {
+      const actual = basis.value === "actual";
+      root!.querySelector<HTMLElement>("[data-joint-fields]")!.hidden = !actual;
+      root!.querySelector<HTMLElement>(
+        "[data-block-length-label]",
+      )!.textContent = actual ? "Actual block length" : "Module length";
+      root!.querySelector<HTMLElement>(
+        "[data-block-height-label]",
+      )!.textContent = actual ? "Actual block height" : "Module height";
+      root!.querySelector<HTMLElement>("[data-size-note]")!.textContent = actual
+        ? "Enter the actual face size and joint thickness in the selected block unit. Joint thickness is added once to both face dimensions."
+        : "Nominal module dimensions already include joints. Do not add a joint again. The starting example is a 16 in × 8 in face module.";
+    }
+    function update() {
+      root!
+        .querySelectorAll("[aria-invalid]")
+        .forEach((input) => input.removeAttribute("aria-invalid"));
+      const rows = [
+        ...sections.querySelectorAll<HTMLElement>("[data-section]"),
+      ];
+      rows.forEach((row, index) => {
+        row.querySelector("legend")!.textContent = `Wall group ${index + 1}`;
+        const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
+        remove.disabled = rows.length === 1;
+        remove.setAttribute("aria-label", `Remove wall group ${index + 1}`);
+        row.querySelector("[data-subtotal]")!.textContent = "";
+        const openings = [
+          ...row.querySelectorAll<HTMLElement>("[data-opening]"),
+        ];
+        openings.forEach((opening, i) => {
+          opening.querySelector("[data-opening-name]")!.textContent =
+            `Opening ${i + 1}`;
+          opening.setAttribute("aria-label", `Opening ${i + 1}`);
+          opening
+            .querySelector("[data-remove-opening]")!
+            .setAttribute(
+              "aria-label",
+              `Remove opening ${i + 1} from wall group ${index + 1}`,
+            );
+        });
+        row.querySelector<HTMLButtonElement>("[data-add-opening]")!.disabled =
+          openings.length >= 20;
+      });
+      add.disabled = rows.length >= 20;
+      status.textContent = add.disabled
+        ? "Maximum of 20 wall groups reached"
+        : "Results update as you type";
+      cost.hidden = true;
+      cost.textContent = "";
+      base.textContent = "";
+      copyText = "";
+      try {
+        const walls = rows.map(read);
+        const estimate = calculateBlockWall(walls, {
+          basis: basis.value as "module" | "actual",
+          blockLength: number(root!, "block-length"),
+          blockHeight: number(root!, "block-height"),
+          unit: select(root!, "block-unit"),
+          joint:
+            basis.value === "actual" ? number(root!, "block-joint") : undefined,
+          wastePercent: number(root!, "block-allowance"),
+          unitPrice:
+            field("price").value.trim() === ""
+              ? undefined
+              : number(root!, "block-price"),
+        });
+        const places = Number(precision.value);
+        result.textContent = estimate.estimatedBlocks.toLocaleString("en-US");
+        resultUnit.textContent =
+          estimate.estimatedBlocks === 1 ? "block" : "blocks";
+        secondary.textContent = `Net wall area: ${formatResult(estimate.netSquareFeet, places)} ft² · ${formatResult(estimate.netSquareMeters, places)} m²`;
+        base.textContent = `Base blocks before allowance, rounded up: ${estimate.baseBlocks.toLocaleString("en-US")}`;
+        message.textContent =
+          "Area estimate for a single layer. Allowance is applied before final whole-block rounding; cuts, special units and supplier pack sizes are not resolved.";
+        rows.forEach(
+          (row, i) =>
+            (row.querySelector("[data-subtotal]")!.textContent =
+              `Net area: ${formatResult(areaFeet(wallFaceAreaM2(walls[i]), walls[i].quantity), places)} ft²`),
+        );
+        copyText = [
+          `${result.textContent} ${resultUnit.textContent} including ${field("allowance").value}% allowance`,
+          secondary.textContent,
+          base.textContent,
+        ].join("\n");
+        if (estimate.cost !== null) {
+          cost.hidden = false;
+          cost.textContent = `Estimated block material cost: ${estimate.cost.toLocaleString("en-US", { style: "currency", currency: "USD" })}`;
+          copyText += `\n${cost.textContent}`;
+        }
+        copy.disabled = false;
+      } catch (error) {
+        result.textContent = "—";
+        resultUnit.textContent = "";
+        secondary.textContent = "";
+        message.textContent =
+          error instanceof Error ? error.message : "Check the measurements.";
+        copy.disabled = true;
+      }
+    }
+    sections.addEventListener("input", update);
+    sections.addEventListener("change", update);
+    sections.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const row = target.closest<HTMLElement>("[data-section]");
+      if (!row) return;
+      if (target.closest("[data-add-opening]")) {
+        const list = row.querySelector<HTMLElement>("[data-openings]")!;
+        if (list.children.length >= 20) return;
+        list.append(
+          row
+            .querySelector<HTMLTemplateElement>("[data-opening-template]")!
+            .content.cloneNode(true),
+        );
+        update();
+        list.lastElementChild?.querySelector<HTMLElement>("input")?.focus();
+      } else if (target.closest("[data-remove-opening]")) {
+        const opening = target.closest<HTMLElement>("[data-opening]")!;
+        const adjacent =
+          opening.previousElementSibling ?? opening.nextElementSibling;
+        opening.remove();
+        update();
+        if (adjacent) adjacent.querySelector<HTMLElement>("input")?.focus();
+        else row.querySelector<HTMLElement>("[data-add-opening]")?.focus();
+      } else if (
+        target.closest("[data-remove]") &&
+        sections.children.length > 1
+      ) {
+        const adjacent = row.previousElementSibling ?? row.nextElementSibling;
+        row.remove();
+        update();
+        adjacent?.querySelector<HTMLElement>("input,select")?.focus();
+      }
+    });
+    add.addEventListener("click", () => {
+      if (sections.children.length >= 20) return;
+      sections.append(template.content.cloneNode(true));
+      update();
+      sections.lastElementChild
+        ?.querySelector<HTMLElement>("input,select")
+        ?.focus();
+    });
+    root.querySelector("[data-reset]")!.addEventListener("click", () => {
+      sections.innerHTML = original;
+      basis.value = "module";
+      field("length").value = String(defaultBlockWallOptions.blockLength);
+      field("height").value = String(defaultBlockWallOptions.blockHeight);
+      root!.querySelector<HTMLSelectElement>("[data-block-unit]")!.value =
+        "inch";
+      field("joint").value = "";
+      field("allowance").value = "0";
+      field("price").value = "";
+      precision.value = "4";
+      configureSize();
+      update();
+    });
+    basis.addEventListener("change", () => {
+      field("length").value = "";
+      field("height").value = "";
+      field("joint").value = "";
+      configureSize();
+      update();
+    });
+    root
+      .querySelectorAll(
+        "[data-block-length],[data-block-height],[data-block-joint],[data-block-allowance],[data-block-price]",
+      )
+      .forEach((input) => input.addEventListener("input", update));
+    root.querySelector("[data-block-unit]")!.addEventListener("change", update);
+    precision.addEventListener("change", update);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        copy.textContent = "Copied";
+        setTimeout(() => {
+          copy.textContent = "Copy total";
+        }, 1400);
+      } catch {
+        message.textContent =
+          "Copy is unavailable in this browser. Select and copy the displayed result.";
+      }
+    });
+    configureSize();
+    update();
+  }
+</script>
