@@ -152,3 +152,10 @@ The UI reuses wall rows and opening fields, supports up to 20 walls and 20 openi
 `/construction/concrete-slab-cost-calculator/` owns slab/pad cost queries separately from slab material quantities. It uses entered USD quotes only. Installed mode prices measured area and ignores material/labor fields. Itemized mode prices allowed ready-mix volume or exact whole-bag counts plus optional labor/finishing per measured area. Other quoted costs must exclude items already in those rates. Optional added tax applies to the entire displayed subtotal; zero is the starting rate. The tool does not choose local tax rules or market prices.
 
 `src/lib/slab-cost.ts` combines rectangular slab faces, thicknesses and quantities as exact fractions. Monetary lines round half up to cents, subtotal sums those lines, and added tax rounds from that subtotal. Display precision never controls prices or bag counts. Supplier minimum loads, delivery increments, bag packs and unquoted project items are not inferred. Shared concrete yield controls accept a supply default while retaining prior defaults on every existing tool.
+
+
+## Day and Night themes
+
+Day retains the original palette and remains the default, including on devices with a dark system preference. `src/styles/themes.css` centralizes the matching Day values and the black Night palette. The header offers explicit Day and Night buttons on every page, including the custom 404. Native form colors, browser theme color, tables, results, search menus and the step diagram follow the selected theme.
+
+A small inline head script applies the validated saved choice before stylesheet rendering. `ThemeSwitch.astro` updates pressed states and stores only `unitconverterbase-theme` in local storage; storage failures leave the current-page controls usable. Storage changes synchronize open tabs. With JavaScript disabled the Day page remains readable and theme controls are disabled. The privacy policy documents this display preference.

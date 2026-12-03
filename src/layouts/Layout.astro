@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import ThemeSwitch from "../components/ThemeSwitch.astro";
 import { categories } from "../data/units";
 import { informationPages } from "../data/site";
 interface Props {
@@ -11,10 +12,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#155ce7" />
+    <script is:inline>
+      // Apply the saved choice before styles paint, without relying on storage availability.
+      (() => {
+        let theme = "day";
+        try {
+          if (localStorage.getItem("unitconverterbase-theme") === "night")
+            theme = "night";
+        } catch {}
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme =
+          theme === "night" ? "dark" : "light";
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", theme === "night" ? "#08090b" : "#155ce7");
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -23,7 +41,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Unit Converter Base" />
-    <meta name="theme-color" content="#155ce7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -47,6 +64,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
             About
           </a>
         </nav>
+        <ThemeSwitch />
       </div>
     </header>
     <main id="main">

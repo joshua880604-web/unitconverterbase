@@ -1,0 +1,130 @@
+<div
+  class="theme-switch"
+  data-theme-switch
+  role="group"
+  aria-label="Color theme"
+>
+  <button type="button" data-theme-choice="day" aria-pressed="true" disabled>
+    <svg
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+    </svg>
+    Day
+  </button>
+  <button type="button" data-theme-choice="night" aria-pressed="false" disabled>
+    <svg
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" />
+    </svg>
+    Night
+  </button>
+</div>
+<script>
+  const key = "unitconverterbase-theme";
+  const switcher = document.querySelector<HTMLElement>("[data-theme-switch]");
+  if (switcher) {
+    const choices = [
+      ...switcher.querySelectorAll<HTMLButtonElement>("[data-theme-choice]"),
+    ];
+    function apply(theme: "day" | "night", persist = false) {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme =
+        theme === "night" ? "dark" : "light";
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", theme === "night" ? "#08090b" : "#155ce7");
+      choices.forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.themeChoice === theme),
+        ),
+      );
+      if (persist) {
+        try {
+          localStorage.setItem(key, theme);
+        } catch {
+          /* The selected theme still works when storage is unavailable. */
+        }
+      }
+    }
+    apply(document.documentElement.dataset.theme === "night" ? "night" : "day");
+    choices.forEach((button) => {
+      button.disabled = false;
+      button.addEventListener("click", () =>
+        apply(button.dataset.themeChoice === "night" ? "night" : "day", true),
+      );
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key === key || event.key === null)
+        apply(
+          event.key === key && event.newValue === "night" ? "night" : "day",
+        );
+    });
+  }
+</script>
+<style>
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    min-width: 62px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  button:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+  button:hover {
+    color: var(--blue);
+  }
+  :global(html[data-theme="day"]) [data-theme-choice="day"],
+  :global(html[data-theme="night"]) [data-theme-choice="night"] {
+    background: var(--result-bg);
+    color: var(--blue);
+    border-color: var(--result-border);
+  }
+  @media (max-width: 600px) {
+    button {
+      min-width: 41px;
+      padding: 5px 6px;
+      font-size: 11px;
+    }
+    svg {
+      display: none;
+    }
+  }
+</style>
