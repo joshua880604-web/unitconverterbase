@@ -1,3 +1,12 @@
+import {
+  fraction,
+  decimal,
+  multiply,
+  add,
+  subtract,
+  divide,
+  type Fraction,
+} from "./decimal-fraction";
 import { getCategory } from "../data/units";
 import {
   concreteYieldUnits,
@@ -21,35 +30,6 @@ export const defaultConcreteOptions: ConcreteOptions = {
 };
 
 // Exact decimal fractions prevent binary residue at whole-bag boundaries.
-type Fraction = { n: bigint; d: bigint };
-function fraction(n: bigint, d = 1n): Fraction {
-  let a = n < 0n ? -n : n;
-  let b = d;
-  while (b) {
-    const remainder = a % b;
-    a = b;
-    b = remainder;
-  }
-  return { n: n / a, d: d / a };
-}
-function decimal(value: number): Fraction {
-  const [coefficient, power = "0"] = String(value).toLowerCase().split("e");
-  const [whole, places = ""] = coefficient.split(".");
-  const digits = BigInt(whole + places);
-  const exponent = Number(power) - places.length;
-  return exponent >= 0
-    ? fraction(digits * 10n ** BigInt(exponent))
-    : fraction(digits, 10n ** BigInt(-exponent));
-}
-function multiply(a: Fraction, b: Fraction) {
-  return fraction(a.n * b.n, a.d * b.d);
-}
-function add(a: Fraction, b: Fraction) {
-  return fraction(a.n * b.d + b.n * a.d, a.d * b.d);
-}
-function divide(a: Fraction, b: Fraction) {
-  return fraction(a.n * b.d, a.d * b.n);
-}
 function unitFactor(category: string, id: string) {
   return decimal(
     getCategory(category).units.find((unit) => unit.id === id)!.factor,
@@ -76,6 +56,36 @@ function exactSectionM3(section: VolumeSection): ExactVolume {
     return {
       rational: fraction(0n),
       circular: multiply(multiply(radius, radius), multiply(height, count)),
+    };
+  }
+  if (section.mode === "strip" || section.mode === "perimeter") {
+    const length = multiply(
+      decimal(section.length!),
+      unitFactor("length", section.unit!),
+    );
+    const band = multiply(
+      decimal(section.footingWidth!),
+      unitFactor("length", section.footingWidthUnit!),
+    );
+    const area =
+      section.mode === "strip"
+        ? multiply(length, band)
+        : multiply(
+            multiply(decimal(2), band),
+            subtract(
+              add(
+                length,
+                multiply(
+                  decimal(section.width!),
+                  unitFactor("length", section.unit!),
+                ),
+              ),
+              multiply(decimal(2), band),
+            ),
+          );
+    return {
+      rational: multiply(area, multiply(height, count)),
+      circular: fraction(0n),
     };
   }
   const area =

@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 50 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 51 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 5 construction calculators, with 50 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 6 construction calculators, with 51 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -109,4 +109,11 @@ The slab engine uses the existing numeric geometry engine for volume displays. B
 
 `/construction/concrete-tube-calculator/` owns cylindrical fill, Sonotube-related quantity, round pier and round column searches. It uses inside diameter, independently selected filled-height units, quantity and multiple size groups. Generic footing design and rectangular slab searches retain separate scopes. The calculator estimates a solid fill and does not subtract hollow cores or add bell-shaped bases automatically.
 
-`src/lib/concrete.ts` is the shared quantity engine. `src/lib/concrete-slab.ts` preserves the slab API as compatibility exports. Decimal inputs and standard factors are combined as exact rational coefficients. Cylindrical bag counts use lower and upper bounds for pi at 60 decimal places, accepting a ceiling only when both bounds establish the same whole-bag count. Ambiguous or unsafe-integer counts are rejected. Volume display uses the existing double-precision geometry engine, and display rounding never controls bag quantities. Both concrete pages reuse the same cited nominal product yields and ready-mix mode.
+`src/lib/concrete.ts` is the shared quantity engine. `src/lib/concrete-slab.ts` preserves the slab API as compatibility exports. Decimal inputs and standard factors are combined as exact rational coefficients. Cylindrical bag counts use lower and upper bounds for pi at 60 decimal places, accepting a ceiling only when both bounds establish the same whole-bag count. Ambiguous or unsafe-integer counts are rejected. Volume display uses the existing double-precision geometry engine, and display rounding never controls bag quantities. All concrete pages reuse the same cited nominal product yields and ready-mix mode.
+
+
+## Strip and perimeter concrete footings
+
+`/construction/concrete-footing-calculator/` owns concrete strip and continuous-footing quantity searches. Straight runs use length, band width and thickness with independent units. Closed rectangular perimeters use outside length and outside width, subtract the central opening, and count each corner once. The uniform band must be less than half both outside dimensions. Exact decimal comparisons validate that limit across mixed units, and exact rational footprint arithmetic feeds bag ceilings. Display volume uses the stable equivalent band-area formula. The common decimal-fraction helper is shared with the concrete engine.
+
+Use non-overlapping straight groups for other layouts and assign intersections once. The tool does not choose footing dimensions, reinforcement, embedment or bearing capacity. Round piers link to the Tube Calculator; slabs and pads link to the Slab Calculator. Allowance, documented product-yield examples, custom yield and ready-mix mode retain the shared behavior.

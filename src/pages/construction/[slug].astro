@@ -31,7 +31,8 @@ const schema = {
 const formattedTotal = (example: ConstructionTool["cases"][number]) => {
   if (
     tool.estimator === "concrete-slab" ||
-    tool.estimator === "concrete-tube"
+    tool.estimator === "concrete-tube" ||
+    tool.estimator === "concrete-footing"
   ) {
     const result = calculateConcrete(
       example.sections,
@@ -152,7 +153,8 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
               "gravel-table": tool.estimator === "gravel",
               "slab-table":
                 tool.estimator === "concrete-slab" ||
-                tool.estimator === "concrete-tube",
+                tool.estimator === "concrete-tube" ||
+                tool.estimator === "concrete-footing",
             }}
           >
             <caption>
@@ -169,7 +171,8 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                   <th scope="col">US short tons</th>
                 )}
                 {(tool.estimator === "concrete-slab" ||
-                  tool.estimator === "concrete-tube") && (
+                  tool.estimator === "concrete-tube" ||
+                  tool.estimator === "concrete-footing") && (
                   <th scope="col">80 lb bags</th>
                 )}
               </tr>
@@ -185,7 +188,8 @@ const formattedTotal = (example: ConstructionTool["cases"][number]) => {
                     )}
                   </td>
                   {(tool.estimator === "concrete-slab" ||
-                    tool.estimator === "concrete-tube") && (
+                    tool.estimator === "concrete-tube" ||
+                    tool.estimator === "concrete-footing") && (
                     <td>{calculateConcrete(row.sections).bags}</td>
                   )}
                   {tool.estimator === "gravel" && (

@@ -6,24 +6,40 @@ interface Props {
   initial?: boolean;
   slab?: boolean;
   tube?: boolean;
+  footing?: boolean;
 }
-const { mode, initial = false, slab = false, tube = false } = Astro.props;
+const {
+  mode,
+  initial = false,
+  slab = false,
+  tube = false,
+  footing = false,
+} = Astro.props;
 ---
 
 <fieldset class="geometry-section" data-section>
   <legend data-section-name>
-    {tube
-      ? "Tube group 1"
-      : slab
-        ? "Slab 1"
-        : mode === "area"
-          ? "Area 1"
-          : "Section 1"}
+    {footing
+      ? "Footing group 1"
+      : tube
+        ? "Tube group 1"
+        : slab
+          ? "Slab 1"
+          : mode === "area"
+            ? "Area 1"
+            : "Section 1"}
   </legend>
   <div class="geometry-row-top">
     <label>
       {tube ? "Shape" : mode === "area" ? "Shape" : "Input method"}
-      {tube ? (
+      {footing ? (
+        <select data-method>
+          <option value="strip">Straight strip / run</option>
+          <option value="perimeter">
+            Rectangular perimeter (outside size)
+          </option>
+        </select>
+      ) : tube ? (
         <select data-method>
           <option value="cylinder">Solid round cylinder</option>
         </select>
@@ -62,18 +78,18 @@ const { mode, initial = false, slab = false, tube = false } = Astro.props;
   </div>
   <div class="geometry-fields" data-dimensions hidden={tube}>
     <label>
-      <span data-length-label>Length</span>
+      <span data-length-label>{footing ? "Run length" : "Length"}</span>
       <input
         data-length
         type="number"
         min="0"
         step="any"
         inputmode="decimal"
-        value={initial ? 12 : undefined}
+        value={initial ? (footing ? 20 : 12) : undefined}
       />
     </label>
-    <label>
-      <span data-width-label>Width</span>
+    <label hidden={footing}>
+      <span data-width-label>{footing ? "Outside width" : "Width"}</span>
       <input
         data-width
         type="number"
@@ -101,7 +117,9 @@ const { mode, initial = false, slab = false, tube = false } = Astro.props;
   )}
   <div data-dimension-unit>
     <label>
-      {tube ? "Diameter unit" : "Dimension unit"}
+      <span data-dimension-unit-label>
+        {footing ? "Length unit" : tube ? "Diameter unit" : "Dimension unit"}
+      </span>
       <select data-unit>
         {dimensionUnits.map((unit) => (
           <option
@@ -114,6 +132,31 @@ const { mode, initial = false, slab = false, tube = false } = Astro.props;
       </select>
     </label>
   </div>
+  {footing && (
+    <div class="geometry-fields" data-footing-width-group>
+      <label>
+        Footing width
+        <input
+          data-footing-width
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 16 : undefined}
+        />
+      </label>
+      <label>
+        Footing width unit
+        <select data-footing-width-unit>
+          {dimensionUnits.map((unit) => (
+            <option value={unit.id} selected={unit.id === "inch"}>
+              {unit.name} ({unit.symbol})
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )}
   {mode === "volume" && (
     <>
       <div class="geometry-fields" data-known-area hidden>
@@ -141,18 +184,30 @@ const { mode, initial = false, slab = false, tube = false } = Astro.props;
       </div>
       <div class="geometry-fields">
         <label>
-          {tube ? "Filled height" : slab ? "Slab thickness" : "Depth"}
+          {footing
+            ? "Footing thickness"
+            : tube
+              ? "Filled height"
+              : slab
+                ? "Slab thickness"
+                : "Depth"}
           <input
             data-depth
             type="number"
             min="0"
             step="any"
             inputmode="decimal"
-            value={initial ? 4 : undefined}
+            value={initial ? (footing ? 8 : 4) : undefined}
           />
         </label>
         <label>
-          {tube ? "Height unit" : slab ? "Thickness unit" : "Depth unit"}
+          {footing
+            ? "Thickness unit"
+            : tube
+              ? "Height unit"
+              : slab
+                ? "Thickness unit"
+                : "Depth unit"}
           <select data-depth-unit>
             {dimensionUnits.map((unit) => (
               <option

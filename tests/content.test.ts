@@ -329,9 +329,49 @@ test("round concrete form keywords have a separate owner from rectangular slabs"
     )?.url,
     "/construction/concrete-slab-calculator/",
   );
-  assert.ok(
-    !pageIntents.some(
+  assert.equal(
+    pageIntents.find(
       (page) => page.primaryKeyword === "concrete footing calculator",
+    )?.url,
+    "/construction/concrete-footing-calculator/",
+  );
+});
+
+test("strip and perimeter footing content has a separate keyword owner", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "concrete-footing-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateConcrete(item.sections, item.concrete).bags,
     ),
+    [30, 197],
+  );
+  for (const keyword of [
+    "concrete footing calculator",
+    "strip footing calculator",
+    "continuous footing calculator",
+    "rectangular perimeter footing calculator",
+  ]) {
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/concrete-footing-calculator/"],
+    );
+  }
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete slab calculator",
+    )?.url,
+    "/construction/concrete-slab-calculator/",
+  );
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete tube calculator",
+    )?.url,
+    "/construction/concrete-tube-calculator/",
   );
 });

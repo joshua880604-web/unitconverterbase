@@ -1,3 +1,4 @@
+import { decimal, multiply, compare } from "./decimal-fraction";
 import { convert } from "./conversion";
 import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
 
@@ -11,7 +12,9 @@ export interface AreaSection {
   quantity: number;
 }
 export interface VolumeSection {
-  mode: "dimensions" | "area-depth" | "cylinder";
+  mode: "dimensions" | "area-depth" | "cylinder" | "strip" | "perimeter";
+  footingWidth?: number;
+  footingWidthUnit?: string;
   diameter?: number;
   unit?: string;
   length?: number;
@@ -84,6 +87,43 @@ export function volumeOfSection(section: VolumeSection): number {
       feet(section.length, section.unit),
       feet(section.width, section.unit),
     );
+  } else if (section.mode === "strip" || section.mode === "perimeter") {
+    const length = feet(section.length, section.unit);
+    const band = feet(section.footingWidth, section.footingWidthUnit);
+    if (section.mode === "strip") area = product(length, band);
+    else {
+      const width = feet(section.width, section.unit);
+      const twiceBandM = multiply(
+        multiply(
+          decimal(section.footingWidth!),
+          decimal(
+            dimensionUnits.find((unit) => unit.id === section.footingWidthUnit)!
+              .factor,
+          ),
+        ),
+        decimal(2),
+      );
+      const lengthM = multiply(
+        decimal(section.length!),
+        decimal(
+          dimensionUnits.find((unit) => unit.id === section.unit)!.factor,
+        ),
+      );
+      const widthM = multiply(
+        decimal(section.width!),
+        decimal(
+          dimensionUnits.find((unit) => unit.id === section.unit)!.factor,
+        ),
+      );
+      if (
+        band > 0 &&
+        (compare(twiceBandM, lengthM) >= 0 || compare(twiceBandM, widthM) >= 0)
+      )
+        throw new Error(
+          "Footing width must be less than half of both outside dimensions to leave a central opening.",
+        );
+      area = product(2, band, length + width - 2 * band);
+    }
   } else if (section.mode === "cylinder") {
     area = areaOfSection({
       shape: "circle",

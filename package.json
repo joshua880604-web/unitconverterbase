@@ -7,8 +7,8 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 0.0.0.0 --port 3000",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 0.0.0.0 --port 3000",
-    "test": "tsx --test tests/conversion.test.ts tests/content.test.ts tests/height.test.ts tests/geometry.test.ts tests/gravel.test.ts tests/concrete-slab.test.ts tests/concrete-tube.test.ts",
-    "test:site": "tsx tests/site.test.ts && tsx tests/geometry.site.test.ts && tsx tests/gravel.site.test.ts && tsx tests/concrete-slab.site.test.ts && tsx tests/concrete-tube.site.test.ts",
+    "test": "tsx --test tests/conversion.test.ts tests/content.test.ts tests/height.test.ts tests/geometry.test.ts tests/gravel.test.ts tests/concrete-slab.test.ts tests/concrete-tube.test.ts tests/concrete-footing.test.ts",
+    "test:site": "tsx tests/site.test.ts && tsx tests/geometry.site.test.ts && tsx tests/gravel.site.test.ts && tsx tests/concrete-slab.site.test.ts && tsx tests/concrete-tube.site.test.ts && tsx tests/concrete-footing.site.test.ts",
     "keywords": "tsx scripts/export-keywords.ts"
   },
   "dependencies": {

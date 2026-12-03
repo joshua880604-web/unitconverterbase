@@ -6,7 +6,7 @@ export interface ConstructionTool {
   slug: string;
   name: string;
   mode: GeometryMode;
-  estimator?: "gravel" | "concrete-slab" | "concrete-tube";
+  estimator?: "gravel" | "concrete-slab" | "concrete-tube" | "concrete-footing";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -721,6 +721,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
         label: "Concrete Tube Calculator",
         url: "/construction/concrete-tube-calculator/",
       },
@@ -955,6 +959,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
         label: "Concrete Slab Calculator",
         url: "/construction/concrete-slab-calculator/",
       },
@@ -969,6 +977,226 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Inches to centimeters",
         url: "/length/inches-to-cm/",
+      },
+    ],
+  },
+  {
+    slug: "concrete-footing-calculator",
+    name: "Concrete Footing Calculator",
+    mode: "volume",
+    estimator: "concrete-footing",
+    primaryKeyword: "concrete footing calculator",
+    aliases: [
+      "continuous footing calculator",
+      "strip footing calculator",
+      "concrete strip footing calculator",
+      "footing calculator concrete",
+      "concrete footing volume calculator",
+      "rectangular perimeter footing calculator",
+    ],
+    description:
+      "Estimate concrete volume and bags for straight strip or rectangular perimeter footings. Enter specified width and thickness, choose separate units, and add footing groups.",
+    introduction:
+      "Calculate concrete quantity for specified strip-footing dimensions. Use straight runs with non-overlapping lengths, or choose rectangular perimeter mode and enter outside dimensions for a closed ring. Width and thickness each have their own unit selector. This tool estimates volume from a design you already have.",
+    steps: [
+      "Choose Straight strip / run or Rectangular perimeter. For straight runs, enter the length that belongs only to that segment. For a closed rectangular ring, enter its outside length and outside width.",
+      "Enter the footing band width and concrete thickness in their own units. Perimeter mode requires the band to leave a positive opening in the center.",
+      "Use Quantity for identical footings or add groups for different dimensions. Avoid counting an intersection in two separate groups. A complete rectangular perimeter already includes its corners once.",
+      "Choose an allowance if the project requires one. Then select ready-mix volume or packaged concrete mix with its labeled mixed yield per bag. Bag counts round up after all groups are combined.",
+    ],
+    formulaHeading: "Strip and perimeter footing quantity formulas",
+    formulas: [
+      {
+        label: "Straight strip",
+        equation: "volume = run length × footing width × concrete thickness",
+      },
+      {
+        label: "Rectangular ring footprint",
+        equation:
+          "area = outside length × outside width − (outside length − 2 × band width) × (outside width − 2 × band width)",
+      },
+      {
+        label: "Equivalent perimeter formula",
+        equation:
+          "area = 2 × band width × (outside length + outside width − 2 × band width)",
+      },
+      {
+        label: "Footing volume and bags",
+        equation:
+          "adjusted volume = sum (footprint area × thickness × quantity) × (1 + allowance % ÷ 100); bags = round up (adjusted volume ÷ product yield)",
+      },
+    ],
+    note: "Convert all dimensions to a consistent length unit before applying the formulas. Rectangular perimeter mode subtracts the inside opening and includes the four corner squares only once. It assumes a uniform footing width and thickness. Straight-run groups must be non-overlapping. This is a material quantity estimate. Footing dimensions, embedment, reinforcement, soil bearing capacity, and structural suitability follow the project design.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "A 20-foot strip, 16 inches wide and 8 inches thick",
+        context:
+          "Use a specified 20 ft straight run with a 16 in band width and 8 in concrete thickness. Keep allowance at 0% and use the nominal 0.60 ft³ bag-yield example.",
+        sections: [
+          {
+            mode: "strip",
+            length: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        explanation:
+          "The measured volume is 20 × (16 ÷ 12) × (8 ÷ 12), approximately 17.777778 ft³ or 0.658436 yd³. Dividing by 0.60 ft³ per bag and rounding up gives 30 bags.",
+      },
+      {
+        title: "A 30 ft × 20 ft outside perimeter",
+        context:
+          "Enter outside dimensions of 30 ft by 20 ft, a uniform 16 in band, and an 8 in thickness. For this example, add 5% allowance and use a nominal 0.45 ft³ mixed yield per bag.",
+        sections: [
+          {
+            mode: "perimeter",
+            length: 30,
+            width: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+        concrete: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "The ring footprint is approximately 126.222222 ft² after subtracting the opening. Measured volume is about 84.148148 ft³. The example allowance raises it to about 88.355556 ft³, giving 197 whole bags at the stated yield.",
+      },
+    ],
+    table: [
+      {
+        label: "20 ft × 16 in × 6 in",
+        sections: [
+          {
+            mode: "strip",
+            length: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 6,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "20 ft × 16 in × 8 in",
+        sections: [
+          {
+            mode: "strip",
+            length: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 8,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "20 ft × 16 in × 10 in",
+        sections: [
+          {
+            mode: "strip",
+            length: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 10,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+      {
+        label: "20 ft × 16 in × 12 in",
+        sections: [
+          {
+            mode: "strip",
+            length: 20,
+            unit: "ft",
+            footingWidth: 16,
+            footingWidthUnit: "inch",
+            depth: 12,
+            depthUnit: "inch",
+            quantity: 1,
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "Straight 20 ft run, 16 in width, 0% allowance, nominal 0.60 ft³ per bag",
+    tableNote:
+      "Thicknesses are illustrative inputs, not footing design recommendations. Bag counts use the cited product-yield example.",
+    faqs: [
+      {
+        question: "How do I calculate concrete for a strip footing?",
+        answer:
+          "Multiply the non-overlapping run length by the specified footing width and concrete thickness using consistent units. Divide cubic feet by 27 for cubic yards. A 20 ft run, 16 in wide and 8 in thick, is approximately 0.658436 yd³ before allowance.",
+      },
+      {
+        question:
+          "Should perimeter footing measurements be outside dimensions or centerline lengths?",
+        answer:
+          "The rectangular perimeter mode requires outside length and outside width. It subtracts the inner rectangle using the footing width. A straight-run length must instead represent the part assigned to that segment. Do not mix outside perimeter lengths with centerline formulas.",
+      },
+      {
+        question:
+          "Why does multiplying the outside perimeter by width overcount concrete?",
+        answer:
+          "At each rectangular corner, both full outside side lengths include the same corner square. For a uniform band, multiplying the outside perimeter by width overcounts four band-width squares. Perimeter mode removes that duplicate area before multiplying by thickness.",
+      },
+      {
+        question: "What if my footing has T-junctions or different widths?",
+        answer:
+          "Use separate non-overlapping segments with their specified dimensions. Assign each shared intersection to one segment only. The closed rectangular mode assumes one uniform band width, so it does not automatically resolve T-junctions or irregular layouts.",
+      },
+      {
+        question:
+          "Does this calculate required footing size or soil bearing capacity?",
+        answer:
+          "It uses dimensions you enter to estimate concrete quantity. It does not determine required width, thickness, embedment, reinforcement, frost depth, or soil bearing capacity. Those values must come from the project design.",
+      },
+      {
+        question: "Can this footing page calculate round concrete piers?",
+        answer:
+          "Use the linked Concrete Tube Calculator for solid round piers and cylindrical forms. Use the Concrete Slab Calculator for rectangular slabs or pads. This page focuses on straight strip and rectangular perimeter footing volumes.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Tube Calculator",
+        url: "/construction/concrete-tube-calculator/",
+      },
+      {
+        label: "Concrete Slab Calculator",
+        url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
       },
     ],
   },
