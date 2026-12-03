@@ -1,4 +1,5 @@
 ---
+import PostHoleFields from "./PostHoleFields.astro";
 import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
 import type { GeometryMode } from "../lib/geometry";
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   tube?: boolean;
   footing?: boolean;
   steps?: boolean;
+  postHole?: boolean;
 }
 const {
   mode,
@@ -16,27 +18,34 @@ const {
   tube = false,
   footing = false,
   steps = false,
+  postHole = false,
 } = Astro.props;
 ---
 
 <fieldset class="geometry-section" data-section>
   <legend data-section-name>
-    {steps
-      ? "Step flight 1"
-      : footing
-        ? "Footing group 1"
-        : tube
-          ? "Tube group 1"
-          : slab
-            ? "Slab 1"
-            : mode === "area"
-              ? "Area 1"
-              : "Section 1"}
+    {postHole
+      ? "Hole group 1"
+      : steps
+        ? "Step flight 1"
+        : footing
+          ? "Footing group 1"
+          : tube
+            ? "Tube group 1"
+            : slab
+              ? "Slab 1"
+              : mode === "area"
+                ? "Area 1"
+                : "Section 1"}
   </legend>
   <div class="geometry-row-top">
     <label>
       {tube ? "Shape" : mode === "area" ? "Shape" : "Input method"}
-      {steps ? (
+      {postHole ? (
+        <select data-method>
+          <option value="post-hole">Round hole</option>
+        </select>
+      ) : steps ? (
         <select data-method>
           <option value="steps">Solid fill on a flat base</option>
         </select>
@@ -84,7 +93,7 @@ const {
       Remove
     </button>
   </div>
-  <div class="geometry-fields" data-dimensions hidden={tube}>
+  <div class="geometry-fields" data-dimensions hidden={tube || postHole}>
     <label hidden={steps}>
       <span data-length-label>{footing ? "Run length" : "Length"}</span>
       <input
@@ -110,10 +119,10 @@ const {
       />
     </label>
   </div>
-  {(mode === "area" || tube) && (
-    <div data-circle hidden={!tube}>
+  {(mode === "area" || tube || postHole) && (
+    <div data-circle hidden={!tube && !postHole}>
       <label>
-        {tube ? "Inside diameter" : "Diameter"}
+        {postHole ? "Hole diameter" : tube ? "Inside diameter" : "Diameter"}
         <input
           data-diameter
           type="number"
@@ -128,19 +137,21 @@ const {
   <div data-dimension-unit>
     <label>
       <span data-dimension-unit-label>
-        {steps
-          ? "Width unit"
-          : footing
-            ? "Length unit"
-            : tube
-              ? "Diameter unit"
-              : "Dimension unit"}
+        {postHole
+          ? "Hole diameter unit"
+          : steps
+            ? "Width unit"
+            : footing
+              ? "Length unit"
+              : tube
+                ? "Diameter unit"
+                : "Dimension unit"}
       </span>
       <select data-unit>
         {dimensionUnits.map((unit) => (
           <option
             value={unit.id}
-            selected={tube ? unit.id === "inch" : unit.id === "ft"}
+            selected={tube || postHole ? unit.id === "inch" : unit.id === "ft"}
           >
             {unit.name} ({unit.symbol})
           </option>
@@ -240,34 +251,48 @@ const {
       </div>
       <div class="geometry-fields">
         <label>
-          {steps
-            ? "Rise per step"
-            : footing
-              ? "Footing thickness"
-              : tube
-                ? "Filled height"
-                : slab
-                  ? "Slab thickness"
-                  : "Depth"}
+          {postHole
+            ? "Concrete fill depth"
+            : steps
+              ? "Rise per step"
+              : footing
+                ? "Footing thickness"
+                : tube
+                  ? "Filled height"
+                  : slab
+                    ? "Slab thickness"
+                    : "Depth"}
           <input
             data-depth
             type="number"
             min="0"
             step="any"
             inputmode="decimal"
-            value={initial ? (steps ? 6 : footing ? 8 : 4) : undefined}
+            value={
+              initial
+                ? postHole
+                  ? 30
+                  : steps
+                    ? 6
+                    : footing
+                      ? 8
+                      : 4
+                : undefined
+            }
           />
         </label>
         <label>
-          {steps
-            ? "Rise unit"
-            : footing
-              ? "Thickness unit"
-              : tube
-                ? "Height unit"
-                : slab
-                  ? "Thickness unit"
-                  : "Depth unit"}
+          {postHole
+            ? "Fill depth unit"
+            : steps
+              ? "Rise unit"
+              : footing
+                ? "Thickness unit"
+                : tube
+                  ? "Height unit"
+                  : slab
+                    ? "Thickness unit"
+                    : "Depth unit"}
           <select data-depth-unit>
             {dimensionUnits.map((unit) => (
               <option
@@ -282,5 +307,6 @@ const {
       </div>
     </>
   )}
+  {postHole && <PostHoleFields initial={initial} />}
   <p class="geometry-subtotal" data-subtotal></p>
 </fieldset>

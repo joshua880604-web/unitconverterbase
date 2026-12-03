@@ -408,3 +408,38 @@ test("solid step and stair searches share one owner and accurate examples", () =
   assert.match(tool.note, /top one/);
   assert.match(tool.note, /flat base/);
 });
+
+test("post-hole intent is distinct from full cylindrical fills and examples subtract posts", () => {
+  const tool = constructionTools.find(
+    (item) => item.slug === "post-hole-concrete-calculator",
+  )!;
+  assert.deepEqual(
+    tool.cases.map(
+      (item) => calculateConcrete(item.sections, item.concrete).bags,
+    ),
+    [3, 23],
+  );
+  assert.deepEqual(
+    tool.table.map((item) => calculateConcrete(item.sections).bags),
+    [2, 2, 3, 6],
+  );
+  for (const keyword of [
+    "post hole concrete calculator",
+    "concrete post hole calculator",
+    "fence post concrete calculator",
+  ])
+    assert.deepEqual(
+      pageIntents
+        .filter((page) =>
+          [page.primaryKeyword, ...page.supportingKeywords].includes(keyword),
+        )
+        .map((page) => page.url),
+      ["/construction/post-hole-concrete-calculator/"],
+    );
+  assert.equal(
+    pageIntents.find(
+      (page) => page.primaryKeyword === "concrete tube calculator",
+    )?.url,
+    "/construction/concrete-tube-calculator/",
+  );
+});

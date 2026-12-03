@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 52 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 53 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 7 construction calculators, with 52 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 8 construction calculators, with 53 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -124,3 +124,10 @@ Use non-overlapping straight groups for other layouts and assign intersections o
 `/construction/concrete-steps-calculator/` owns concrete step/stair quantity searches. Each flight has a positive whole count of equal-depth filled treads, a uniform width and rise, and a solid fill down to one flat base. The top tread is included in that count. Its run is `n × tread depth`, its top height is `n × rise`, and its volume is `width × tread depth × rise × n(n + 1)/2`. The UI includes an accessible side-profile illustration to make the counting convention explicit. Width, tread depth and rise have separate unit selectors. Identical flight quantities and different flight groups combine before bag rounding.
 
 The shared concrete engine combines the arithmetic-series coefficient with exact decimal fractions for bag ceilings. Existing allowance, ready-mix and documented yield behavior is reused. Added landings, base slabs, footings, hollow units and suspended stairs are outside this solid-fill model. The page describes these boundaries and links to the applicable existing tools. Dimensions and structural details follow the project design.
+
+
+## Concrete around posts
+
+`/construction/post-hole-concrete-calculator/` owns post-hole and fence-post concrete quantity searches. It models a cylindrical concrete fill and subtracts a round or rectangular post over only its overlap with that fill. The concrete fill depth excludes gravel. Actual outside post dimensions and post overlap depth have separate units from hole size and fill depth. Geometric fit uses exact decimal comparisons, including the diagonal of rectangular posts. Fit checks do not establish installation clearance or structural suitability. A shorter post overlap leaves concrete below its end; no pad is added automatically.
+
+`src/lib/post-hole.ts` resolves the per-hole volume as a rational term plus a rational coefficient of pi. That preserves circular subtraction before display conversion and feeds the existing bounded-pi bag ceilings. The decimal fraction helper converts rational results after arithmetic to keep small positive gaps through unit changes. Existing allowance, ready-mix, nominal/custom product yields and combined whole-bag rounding are reused. Use a sealed outside profile for hollow posts; irregular holes and concrete entering a hollow interior require separate quantities.

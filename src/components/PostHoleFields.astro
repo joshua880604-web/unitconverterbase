@@ -1,0 +1,106 @@
+---
+import { dimensionUnits } from "../data/geometry-units";
+interface Props {
+  initial?: boolean;
+}
+const { initial = false } = Astro.props;
+---
+
+<div data-post-options>
+  <label>
+    Post shape
+    <select data-post-shape>
+      <option value="rectangle">Rectangular / square post</option>
+      <option value="round">Round post</option>
+      <option value="none">No post — fill full hole</option>
+    </select>
+  </label>
+  <div data-post-fields>
+    <div class="geometry-fields" data-post-rectangle>
+      <label>
+        Actual post width
+        <input
+          data-post-width
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 3.5 : undefined}
+        />
+      </label>
+      <label>
+        Actual post thickness
+        <input
+          data-post-thickness
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 3.5 : undefined}
+        />
+      </label>
+    </div>
+    <div data-post-round hidden>
+      <label>
+        Outside post diameter
+        <input
+          data-post-diameter
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 4 : undefined}
+        />
+      </label>
+    </div>
+    <label>
+      Post size unit
+      <select data-post-unit>
+        {dimensionUnits.map((unit) => (
+          <option value={unit.id} selected={unit.id === "inch"}>
+            {unit.name} ({unit.symbol})
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="geometry-fields">
+      <label>
+        Post depth in concrete
+        <input
+          data-post-depth
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          value={initial ? 30 : undefined}
+        />
+      </label>
+      <label>
+        Post depth unit
+        <select data-post-depth-unit>
+          {dimensionUnits.map((unit) => (
+            <option value={unit.id} selected={unit.id === "inch"}>
+              {unit.name} ({unit.symbol})
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  </div>
+  <p class="post-hole-hint">
+    Use measured outside post dimensions, not a nominal lumber label. Only the
+    post segment inside the concrete displaces concrete. A hollow post uses its
+    outside profile only if its interior is sealed from the pour.
+  </p>
+</div>
+<style>
+  [data-post-fields] > * {
+    margin-top: 14px;
+  }
+  .post-hole-hint {
+    margin: 12px 0 0;
+    color: #627491;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+</style>

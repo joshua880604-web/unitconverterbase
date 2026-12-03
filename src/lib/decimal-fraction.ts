@@ -41,3 +41,16 @@ export function compare(a: Fraction, b: Fraction) {
   const difference = a.n * b.d - b.n * a.d;
   return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
+
+/** Convert after rational arithmetic so small differences survive unit changes. */
+export function fractionNumber(value: Fraction): number {
+  if (value.n === 0n) return 0;
+  const numerator = value.n < 0n ? -value.n : value.n;
+  const order = numerator.toString().length - value.d.toString().length;
+  const scale = 20 - order;
+  const digits =
+    scale >= 0
+      ? (numerator * 10n ** BigInt(scale)) / value.d
+      : numerator / (value.d * 10n ** BigInt(-scale));
+  return Number(`${value.n < 0n ? "-" : ""}${digits}e${-scale}`);
+}

@@ -1,3 +1,4 @@
+import { postHoleParts } from "./post-hole";
 import {
   fraction,
   decimal,
@@ -48,6 +49,13 @@ function exactSectionM3(section: VolumeSection): ExactVolume {
     unitFactor("length", section.depthUnit),
   );
   const count = decimal(section.quantity);
+  if (section.mode === "post-hole") {
+    const parts = postHoleParts(section);
+    return {
+      rational: multiply(parts.rational, count),
+      circular: multiply(parts.circular, count),
+    };
+  }
   if (section.mode === "cylinder") {
     const radius = divide(
       multiply(decimal(section.diameter!), unitFactor("length", section.unit!)),

@@ -11,7 +11,8 @@ export interface ConstructionTool {
     | "concrete-slab"
     | "concrete-tube"
     | "concrete-footing"
-    | "concrete-steps";
+    | "concrete-steps"
+    | "concrete-post-hole";
   formulaHeading?: string;
   tableCaption?: string;
   tableNote?: string;
@@ -968,6 +969,10 @@ export const constructionTools: ConstructionTool[] = [
     ],
     related: [
       {
+        label: "Post Hole Concrete Calculator",
+        url: "/construction/post-hole-concrete-calculator/",
+      },
+      {
         label: "Concrete Footing Calculator",
         url: "/construction/concrete-footing-calculator/",
       },
@@ -1191,6 +1196,10 @@ export const constructionTools: ConstructionTool[] = [
       },
     ],
     related: [
+      {
+        label: "Post Hole Concrete Calculator",
+        url: "/construction/post-hole-concrete-calculator/",
+      },
       {
         label: "Concrete Steps Calculator",
         url: "/construction/concrete-steps-calculator/",
@@ -1422,6 +1431,246 @@ export const constructionTools: ConstructionTool[] = [
       {
         label: "Concrete Slab Calculator",
         url: "/construction/concrete-slab-calculator/",
+      },
+      {
+        label: "Concrete Footing Calculator",
+        url: "/construction/concrete-footing-calculator/",
+      },
+      {
+        label: "Cubic Yard Calculator",
+        url: "/construction/cubic-yard-calculator/",
+      },
+      {
+        label: "Cubic feet to cubic yards",
+        url: "/volume/cubic-feet-to-cubic-yards/",
+      },
+    ],
+  },
+  {
+    slug: "post-hole-concrete-calculator",
+    name: "Post Hole Concrete Calculator",
+    mode: "volume",
+    estimator: "concrete-post-hole",
+    primaryKeyword: "post hole concrete calculator",
+    aliases: [
+      "concrete post hole calculator",
+      "concrete calculator for post holes",
+      "post hole calculator concrete",
+      "fence post concrete calculator",
+      "concrete calculator post hole",
+      "how many bags of concrete per fence post calculator",
+    ],
+    description:
+      "Calculate concrete around posts in round holes. Subtract actual round or rectangular post displacement, set fill depth and quantity, and estimate volume and bags.",
+    introduction:
+      "Estimate concrete fill around posts using a cylindrical hole and the outside post profile. Subtract only the post segment inside the concrete. Concrete fill depth is the height of concrete after excluding a gravel layer or other unfilled space; it may be shorter than the excavated hole. Each group can use separate units for hole diameter, fill depth, post size and post depth.",
+    steps: [
+      "Enter the actual round-hole diameter and concrete fill depth. Exclude any gravel layer from that depth. The model assumes a cylindrical hole with a uniform diameter.",
+      "Choose a rectangular/square post, a round post, or no post. Enter measured outside dimensions, not a nominal lumber label. The post cross-section must fit strictly inside the round hole wherever it overlaps the concrete.",
+      "Enter the length of post inside the concrete fill. This cannot exceed fill depth. For a concrete pad below the post, subtract only the post overlap above that pad. Use Quantity for identical holes and add groups for other sizes.",
+      "Choose an allowance if needed, then select ready-mix volume or the labeled mixed-concrete yield per bag. All holes combine before the final bag count rounds up.",
+    ],
+    formulaHeading: "Post displacement and concrete fill formulas",
+    formulas: [
+      {
+        label: "Round hole fill",
+        equation:
+          "hole volume = π × (hole diameter ÷ 2)² × concrete fill depth",
+      },
+      {
+        label: "Rectangular post displacement",
+        equation:
+          "post volume = actual post width × actual post thickness × post depth in concrete",
+      },
+      {
+        label: "Round post displacement",
+        equation:
+          "post volume = π × (outside post diameter ÷ 2)² × post depth in concrete",
+      },
+      {
+        label: "Total volume and bags",
+        equation:
+          "net volume = sum ((hole volume − post volume) × quantity); adjusted volume = net volume × (1 + allowance % ÷ 100); bags = round up (adjusted volume ÷ product yield)",
+      },
+    ],
+    note: "Convert all lengths to a consistent unit before using these formulas. Post depth in concrete is only the overlap with the fill, not the entire buried or above-ground post length. For a centered rectangular post, its diagonal must be smaller than the hole diameter; for a round post, its outside diameter must be smaller. These checks establish geometric fit only. They do not select a required concrete clearance, hole size, foundation depth or structural capacity. A hollow post displaces its full outside profile only when concrete does not enter its interior. Irregular holes, bell bases and changing post profiles require separate quantities.",
+    sources: [
+      {
+        label:
+          "QUIKRETE Concrete Mix No. 1101 technical data — nominal bag yield examples (PDF)",
+        url: "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",
+      },
+    ],
+    cases: [
+      {
+        title: "One 12-inch hole around a measured 3.5-inch square post",
+        context:
+          "Use a 12 in cylindrical hole with 30 in of concrete fill. The actual post cross-section is 3.5 in × 3.5 in, and 30 in of post lies inside that fill. Use 0% allowance and the nominal 0.60 ft³ bag-yield example.",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 12,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 1,
+            postShape: "rectangle",
+            postWidth: 3.5,
+            postThickness: 3.5,
+            postUnit: "inch",
+            postDepth: 30,
+            postDepthUnit: "inch",
+          },
+        ],
+        explanation:
+          "The hole holds about 1.963495 ft³ before displacement. The post occupies about 0.212674 ft³, leaving 1.750822 ft³ of concrete, or 0.064845 yd³. Divide by 0.60 ft³ and round up to 3 bags. These are illustrative dimensions, not hole-sizing guidance.",
+      },
+      {
+        title: "Eight round posts with concrete below the post ends",
+        context:
+          "Each hole is 10 in in diameter with 30 in of concrete fill. A 4 in outside-diameter round post overlaps 24 in of the fill, leaving 6 in of concrete below it. For this example, use eight identical holes, 5% allowance and a nominal 0.45 ft³ mixed yield per bag.",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 10,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 8,
+            postShape: "round",
+            postDiameter: 4,
+            postUnit: "inch",
+            postDepth: 24,
+            postDepthUnit: "inch",
+          },
+        ],
+        concrete: {
+          allowancePercent: 5,
+          bagYield: 0.45,
+          bagYieldUnit: "ft3",
+        },
+        explanation:
+          "For each hole, subtract the post cylinder over 24 in only. The eight net fills total about 9.512044 ft³. The example allowance raises this to 9.987647 ft³, or 0.369913 yd³, giving 23 whole bags at the stated yield. The bottom pad is an input in this example, not an automatic design requirement.",
+      },
+    ],
+    table: [
+      {
+        label: "8 in hole",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 8,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 1,
+            postShape: "rectangle",
+            postWidth: 3.5,
+            postThickness: 3.5,
+            postUnit: "inch",
+            postDepth: 30,
+            postDepthUnit: "inch",
+          },
+        ],
+      },
+      {
+        label: "10 in hole",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 10,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 1,
+            postShape: "rectangle",
+            postWidth: 3.5,
+            postThickness: 3.5,
+            postUnit: "inch",
+            postDepth: 30,
+            postDepthUnit: "inch",
+          },
+        ],
+      },
+      {
+        label: "12 in hole",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 12,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 1,
+            postShape: "rectangle",
+            postWidth: 3.5,
+            postThickness: 3.5,
+            postUnit: "inch",
+            postDepth: 30,
+            postDepthUnit: "inch",
+          },
+        ],
+      },
+      {
+        label: "16 in hole",
+        sections: [
+          {
+            mode: "post-hole",
+            diameter: 16,
+            unit: "inch",
+            depth: 30,
+            depthUnit: "inch",
+            quantity: 1,
+            postShape: "rectangle",
+            postWidth: 3.5,
+            postThickness: 3.5,
+            postUnit: "inch",
+            postDepth: 30,
+            postDepthUnit: "inch",
+          },
+        ],
+      },
+    ],
+    tableCaption:
+      "One hole; 30 in fill; actual 3.5 in square post overlapping all 30 in; 0% allowance; nominal 0.60 ft³ per bag",
+    tableNote:
+      "Hole diameters are examples for comparing quantities, not installation recommendations. The measured post displaces concrete over the specified overlap only.",
+    faqs: [
+      {
+        question: "How many bags of concrete does one fence post need?",
+        answer:
+          "It depends on the hole diameter, concrete fill depth, actual post size, overlap depth and product yield. For the example of a 12 in hole, 30 in fill, and a 3.5 in square post overlapping all 30 in, net concrete is about 1.750822 ft³. At a nominal 0.60 ft³ yield per bag, round up to 3 bags before allowance.",
+      },
+      {
+        question: "Should I enter nominal or actual post dimensions?",
+        answer:
+          "Enter the measured outside dimensions of the part surrounded by concrete. A nominal lumber label does not reliably state its actual cross-section. The calculator uses the entered width and thickness directly and applies no automatic nominal-size adjustment.",
+      },
+      {
+        question: "Do I include gravel in the concrete fill depth?",
+        answer:
+          "Exclude gravel and any other space that will not contain concrete. For example, if a specified 36 in hole has a 6 in gravel layer below the concrete, enter 30 in of concrete fill. Then enter only the post length inside that 30 in concrete zone as post depth in concrete.",
+      },
+      {
+        question: "What if the post stops above the bottom of the concrete?",
+        answer:
+          "Enter the full concrete fill depth and a shorter post depth in concrete. The calculator subtracts displacement over that shorter overlap only, so the concrete below the post remains in the estimate. It does not add a bottom pad automatically.",
+      },
+      {
+        question: "Why check the diagonal of a square or rectangular post?",
+        answer:
+          "A centered rectangular post fits in a round hole only when its corner-to-corner diagonal is smaller than the hole diameter. Checking width alone can miss the corners. This tool checks width² + thickness² against diameter² using consistent units. It does not determine the concrete clearance needed for an installation.",
+      },
+      {
+        question: "Can I use this for hollow posts or irregular holes?",
+        answer:
+          "Use the outside post profile when the hollow interior is sealed from the pour. If concrete enters the post, subtract only the material that actually displaces it, using a separate calculation. This tool assumes a straight cylindrical hole and a uniform post profile; bell bases, cavities and irregular excavation need separate quantities.",
+      },
+    ],
+    related: [
+      {
+        label: "Concrete Tube Calculator",
+        url: "/construction/concrete-tube-calculator/",
       },
       {
         label: "Concrete Footing Calculator",

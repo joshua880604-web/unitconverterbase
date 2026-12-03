@@ -5,7 +5,7 @@ import {
   concreteYieldReference,
 } from "../data/concrete-slab";
 interface Props {
-  context?: "slab" | "tube" | "footing" | "steps";
+  context?: "slab" | "tube" | "footing" | "steps" | "post-hole";
 }
 const { context = "slab" } = Astro.props;
 ---
@@ -79,12 +79,14 @@ const { context = "slab" } = Astro.props;
     </p>
   </div>
   <p class="input-hint">
-    {context === "steps"
-      ? "This estimates solid steps filled down to a flat base. Tread dimensions, reinforcement, foundations, and code compliance follow the project design."
-      : context === "footing"
-        ? "This is a material quantity estimate for specified strip or perimeter dimensions. Footing width, thickness, embedment, reinforcement, and bearing capacity follow the project design."
-        : context === "tube"
-          ? "The calculator estimates a solid cylindrical fill from the inside diameter and filled height you enter. Footing diameter, embedment, reinforcement, and load capacity follow the project design."
-          : "The calculator estimates material quantity for the slab dimensions you enter. Slab thickness, reinforcement, and suitability follow the project design."}
+    {context === "post-hole"
+      ? "This estimates material from a cylindrical concrete fill and the post segment inside it. Hole sizing, embedment, frost depth and load capacity follow the project design."
+      : context === "steps"
+        ? "This estimates solid steps filled down to a flat base. Tread dimensions, reinforcement, foundations, and code compliance follow the project design."
+        : context === "footing"
+          ? "This is a material quantity estimate for specified strip or perimeter dimensions. Footing width, thickness, embedment, reinforcement, and bearing capacity follow the project design."
+          : context === "tube"
+            ? "The calculator estimates a solid cylindrical fill from the inside diameter and filled height you enter. Footing diameter, embedment, reinforcement, and load capacity follow the project design."
+            : "The calculator estimates material quantity for the slab dimensions you enter. Slab thickness, reinforcement, and suitability follow the project design."}
   </p>
 </fieldset>

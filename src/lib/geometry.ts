@@ -1,3 +1,4 @@
+import { postHoleVolume, type PostHoleInput } from "./post-hole";
 import { decimal, multiply, compare } from "./decimal-fraction";
 import { convert } from "./conversion";
 import { dimensionUnits, areaInputUnits } from "../data/geometry-units";
@@ -11,9 +12,15 @@ export interface AreaSection {
   diameter?: number;
   quantity: number;
 }
-export interface VolumeSection {
+export interface VolumeSection extends PostHoleInput {
   mode:
-    "dimensions" | "area-depth" | "cylinder" | "strip" | "perimeter" | "steps";
+    | "dimensions"
+    | "area-depth"
+    | "cylinder"
+    | "strip"
+    | "perimeter"
+    | "steps"
+    | "post-hole";
   treadCount?: number;
   treadDepth?: number;
   treadUnit?: string;
@@ -85,6 +92,7 @@ export function areaOfSection(section: AreaSection): number {
 /** Volume in cubic feet, with depth converted independently. */
 export function volumeOfSection(section: VolumeSection): number {
   const count = quantity(section.quantity);
+  if (section.mode === "post-hole") return postHoleVolume(section, count);
   let area: number;
   if (section.mode === "dimensions") {
     area = product(
