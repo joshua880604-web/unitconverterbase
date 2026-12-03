@@ -1,0 +1,40 @@
+---
+import { convert, formatResult } from "../lib/conversion";
+interface Props {
+  source: "liters" | "gallons";
+  values: number[];
+}
+const { source, values } = Astro.props;
+const fromLiters = source === "liters";
+const rows = values.map(value => ({
+  value,
+  us: convert(value, "volume", fromLiters ? "l" : "usgal", fromLiters ? "usgal" : "l"),
+  imperial: convert(value, "volume", fromLiters ? "l" : "impgal", fromLiters ? "impgal" : "l"),
+}));
+---
+<section id="gallon-comparison" class="section" aria-labelledby="gallon-comparison-title">
+  <h2 id="gallon-comparison-title">US liquid and Imperial gallon comparison</h2>
+  <table class="gallon-comparison">
+    <caption>{fromLiters ? "The same liter volume expressed in two gallon systems" : "The same gallon number represents two different volumes"}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{fromLiters ? "Liters (L)" : "Gallon number"}</th>
+        <th scope="col">{fromLiters ? "US liquid gallons (US gal)" : "Liters if US liquid gallons"}</th>
+        <th scope="col">{fromLiters ? "Imperial gallons (Imp gal)" : "Liters if Imperial gallons"}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(row => <tr><th scope="row">{row.value}</th><td>{formatResult(row.us, 6)}</td><td>{formatResult(row.imperial, 6)}</td></tr>)}
+    </tbody>
+  </table>
+  <p class="comparison-note">Fixed reference values, rounded to 6 decimal places where needed. This table does not change when you switch the calculator’s units. Neither column uses US dry gallons.</p>
+</section>
+<style>
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:16px;}
+  caption{text-align:left;color:var(--muted);font-size:13px;line-height:1.6;padding-bottom:12px;}
+  th,td{padding:12px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--row-border);overflow-wrap:anywhere;font-size:14px;}
+  thead th{color:var(--table-heading);background:var(--table-head-bg);font-size:13px;line-height:1.5;}
+  tbody th{font-weight:600;}
+  .comparison-note{color:var(--muted);font-size:12px;line-height:1.7;}
+  @media(max-width:400px){th,td{padding:10px 5px;font-size:12px;}thead th{font-size:12px;}}
+</style>

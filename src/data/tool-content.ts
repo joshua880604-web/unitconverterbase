@@ -4,6 +4,7 @@ export interface ToolContent {
   listValues?: number[];
   listNote?: string;
   guidance?: { title: string; paragraphs: string[] };
+  gallonComparison?: { source: "liters" | "gallons"; values: number[] };
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -422,6 +423,11 @@ export const toolContent: Record<string, ToolContent> = {
       "l to gal",
       "convert liters to gallons",
     ],
+    listValues: [1, 10, 20, 50],
+    listNote:
+      "Every row uses the same selected units. US liquid gallons and Imperial gallons are different units; use a separate list for each system. Rows are converted independently, not added together.",
+    guidance: conversionGuidance.liters,
+    gallonComparison: { source: "liters", values: [1, 5, 10, 20, 50] },
     introduction:
       "Convert a liquid volume in liters into US liquid gallons for fuel or container capacity. The default result uses the US definition. Select Imperial gallons when your source specification uses that system.",
     inputHint: "Enter liters. The default destination is US liquid gallons.",
@@ -450,6 +456,11 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert a list of liter volumes to US gallons?",
+        answer:
+          "Yes. Open Convert a list and enter up to 50 plain numbers, one per line. Select Liters as the source and US liquid gallons as the destination. The CSV includes the selected unit names and displayed precision. Selecting Imperial gallons recalculates every row with the Imperial factor; it does not identify the unit system of your original records.",
+      },
+      {
         question: "Why does another calculator give a different gallon result?",
         answer:
           "Check which gallon definition is selected. Divide liters by 3.785411784 for US liquid gallons or by 4.54609 for Imperial gallons. A 20 L volume is approximately 5.283441 US gallons or 4.399385 Imperial gallons.",
@@ -465,6 +476,11 @@ export const toolContent: Record<string, ToolContent> = {
       "gal to l",
       "convert gallons to liters",
     ],
+    listValues: [1, 2.5, 5, 20],
+    listNote:
+      "All entries must use the selected source unit. Convert US liquid gallon records and Imperial gallon records in separate lists. The tool converts volume, not the mass or actual fill of a container.",
+    guidance: conversionGuidance.gallons,
+    gallonComparison: { source: "gallons", values: [1, 2.5, 5, 10, 20] },
     introduction:
       "Convert a US liquid gallon volume to liters for fuel, aquarium specifications, and storage containers. Check the gallon system on the original label before using the result.",
     inputHint:
@@ -493,6 +509,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several US gallon readings to liters at once?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numeric readings with one per line, including decimal gallons. Keep US liquid gallons selected as the source and Liters as the destination. Copy CSV retains the original numeric input and displayed liter result with unit headers. Use a separate list with Imperial gallons selected for Imperial records.",
+      },
       {
         question: "How many liters are in an Imperial gallon?",
         answer:

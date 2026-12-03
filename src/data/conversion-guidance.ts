@@ -31,4 +31,20 @@ export const conversionGuidance = {
       "Negative Celsius readings are supported, but absolute temperatures below -273.15 °C, -459.67 °F or 0 K are rejected before rounding. Those three boundary values describe absolute zero. Changing units or display precision does not relax the limit. For weather or oven readings, humidity, wind effects, calibration and fan adjustments are separate from the unit conversion.",
     ],
   },
+  liters: {
+    title: "Choose the gallon definition before reading the result",
+    paragraphs: [
+      "For US liquid gallons, divide the liter volume by exactly 3.785411784. For Imperial gallons, divide it by exactly 4.54609. The larger Imperial unit gives a smaller gallon count for the same liquid volume. For example, 20 L is approximately 5.283441 US gal or 4.399385 Imp gal.",
+      "The calculator defaults to US liquid gallons. Check the specification rather than inferring the unit from the word gallon alone. US dry gallons are a separate unit and are not offered here. The list uses one selected unit pair for every row, so convert records from different gallon systems separately.",
+      "This is a volume conversion, not a fuel-price or fuel-economy calculation. To compare a price per liter with a price per US gallon in the same currency, multiply the price per liter by 3.785411784. A tank’s usable capacity, fill level and any temperature correction of the measured liquid remain separate from the unit factor.",
+    ],
+  },
+  gallons: {
+    title: "Keep the source gallon system with every volume record",
+    paragraphs: [
+      "Multiply US liquid gallons by exactly 3.785411784 to get liters. Multiply Imperial gallons by exactly 4.54609 instead. A label reading 20 gallons therefore represents 75.70823568 L in the US liquid system or 90.9218 L in the Imperial system. The difference comes from the unit definition, not display rounding.",
+      "A fractional gallon is a decimal volume: 1.5 US gal means one and a half US liquid gallons, or 5.678117676 L. Keep the decimal fraction when copying a measurement; rounding to whole gallons changes the recorded volume. Record one plain number per list row and select the matching source unit. Split US and Imperial records into separate lists rather than mixing them under one selection.",
+      "Converting a nominal aquarium or container label does not measure its contents. Fill height, internal dimensions, substrate and other contents can reduce the amount of liquid present. For a task that depends on actual liquid volume, use a measured volume. Density is needed to convert that volume to mass; no single gallons-to-kilograms factor applies to every liquid.",
+    ],
+  },
 };

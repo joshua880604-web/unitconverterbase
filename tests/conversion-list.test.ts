@@ -7,6 +7,7 @@ import {
 } from "../src/lib/conversion-list";
 import { toolContent } from "../src/data/tool-content";
 import { pageIntents } from "../src/data/search-intents";
+import { tools, toolUrl } from "../src/data/tools";
 const length = { category: "length", from: "cm", to: "inch", precision: 4 };
 const weight = { category: "weight", from: "kg", to: "lb", precision: 4 };
 test("list values reuse exact unit definitions before display rounding", () => {
@@ -117,13 +118,15 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "mm-to-inches"],
+    ["celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
     "kg-to-lbs",
     "mm-to-inches",
     "celsius-to-fahrenheit",
+    "liters-to-us-gallons",
+    "us-gallons-to-liters",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
@@ -132,11 +135,28 @@ test("only the selected landing pages own the list questions and seeded values",
       pageIntents
         .filter((page) => page.supportingKeywords.includes(question))
         .map((page) => page.url),
-      [
-        `/${slug === "kg-to-lbs" ? "weight" : slug === "celsius-to-fahrenheit" ? "temperature" : "length"}/${slug}/`,
-      ],
+      [toolUrl(tools.find(tool => tool.slug === slug)!)],
     );
   }
+});
+
+test("gallon lists keep US liquid and Imperial volume definitions distinct in both directions", () => {
+  const settings = { category: "volume", from: "usgal", to: "l", precision: 6 };
+  assert.deepEqual(convertList("1\n2.5\n20", settings).map(row => row.formatted), ["3.785412", "9.463529", "75.708236"]);
+  assert.deepEqual(convertList("1\n2.5\n20", { ...settings, from: "impgal" }).map(row => row.formatted), ["4.54609", "11.365225", "90.9218"]);
+  assert.deepEqual(convertList("1\n20\n50", { ...settings, from: "l", to: "usgal" }).map(row => row.formatted), ["0.264172", "5.283441", "13.208603"]);
+  assert.deepEqual(convertList("1\n20\n50", { ...settings, from: "l", to: "impgal" }).map(row => row.formatted), ["0.219969", "4.399385", "10.998462"]);
+});
+test("gallon list precision preserves original readings and the exact defining factors", () => {
+  const settings = { category: "volume", from: "usgal", to: "l", precision: 8 };
+  const precise = convertList("1\n20", settings);
+  const rounded = convertList("1\n20", { ...settings, precision: 0 });
+  assert.equal(precise[0].formatted, "3.78541178");
+  assert.deepEqual(rounded.map(row => row.formatted), ["4", "76"]);
+  assert.deepEqual(precise.map(row => row.result), rounded.map(row => row.result));
+  assert.equal(convertList("3.785411784", { ...settings, from: "l", to: "usgal" })[0].result, 1);
+  assert.equal(convertList("4.54609", { ...settings, from: "l", to: "impgal" })[0].result, 1);
+  assert.deepEqual(rounded.map(row => row.input), ["1", "20"]);
 });
 
 test("millimeter lists retain small dimensions and full factors when precision changes", () => {

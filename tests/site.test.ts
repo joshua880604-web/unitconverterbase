@@ -77,11 +77,11 @@ try {
       const tool = tools.find((item) => toolUrl(item) === route)!;
       const content = toolContent[tool.slug];
       assert.equal(
-        await page.locator("table tbody tr").count(),
+        await page.locator("#conversion-table tbody tr").count(),
         tool.tableValues.length,
       );
       assert.deepEqual(
-        await page.locator("table tbody tr td:first-child").allTextContents(),
+        await page.locator("#conversion-table tbody tr td:first-child").allTextContents(),
         tool.tableValues.map((value) =>
           tool.presentation === "height" && tool.from === "ft"
             ? formatToolNumber(value, tool, tool.from, 6)
@@ -108,7 +108,7 @@ try {
         content.cases.length,
       );
       assert.match(
-        await page.locator("table caption").innerText(),
+        await page.locator("#conversion-table caption").innerText(),
         /Common .+ to .+ values/,
       );
       for (const anchor of [
