@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AsphaltCalculator from './AsphaltCalculator.astro';
+import type { AsphaltTool } from '../data/asphalt';
+import { calculateAsphalt, defaultAsphaltOptions } from '../lib/asphalt';
+import { formatResult } from '../lib/conversion';
+interface Props { tool: AsphaltTool; }
+const {tool}=Astro.props;
+const fmt=(value:number)=>formatResult(value,6);
+const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:tool.faqs.map(faq=>({'@type':'Question',name:faq.question,acceptedAnswer:{'@type':'Answer',text:faq.answer}}))};
+---
+<Layout title="Asphalt Calculator: Tonnage & Material Cost | Unit Converter Base" description={tool.description}>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
+    <header class="page-heading"><span class="eyebrow blue">PAVING MATERIAL ESTIMATE</span><h1>{tool.name}</h1><p>{tool.description}</p></header>
+    <AsphaltCalculator />
+    <nav class="article-nav" aria-label="On this page"><a href="#instructions">How to use</a><a href="#formula">Formulas</a><a href="#density-guide">Density & compaction</a><a href="#examples">Examples</a><a href="#reference-table">Reference table</a><a href="#faq">FAQ</a></nav>
+    <div class="article-grid construction-article-grid">
+      <article class="prose">
+        <section id="instructions"><h2>How to estimate asphalt tonnage</h2><p>{tool.introduction}</p><ol class="instruction-list">{tool.steps.map(step=><li>{step}</li>)}</ol><p>Calculations run on your device. Display precision does not change the mass used for the entered material quote.</p></section>
+        <section id="formula" class="section"><h2>Asphalt tonnage formulas</h2>{tool.formulas.map(formula=><div><h3>{formula.label}</h3><div class="formula">{formula.equation}</div></div>)}<p>One US short ton is exactly 2,000 lb or 907.18474 kg. One metric tonne is 1,000 kg. Convert all dimensions into compatible units before multiplying; add sections before applying the selected allowance.</p><p class="definition-source">The <a href="https://www.vulcanmaterials.com/construction-materials/product-calculators/asphalt-mix">Vulcan Materials asphalt mix calculator</a> provides a producer example of estimating asphalt using dimensions and density. See <a href="https://www.nist.gov/pml/special-publication-811">NIST unit definitions</a> for unit relationships.</p></section>
+        <section id="density-guide" class="section"><h2>Compacted thickness, density and ordering</h2>{tool.guidance.map(paragraph=><p>{paragraph}</p>)}</section>
+        <section id="examples" class="section"><h2>Worked asphalt examples</h2>{tool.cases.map(example=>{
+          const answer=calculateAsphalt(example.sections,example.options);
+          return <article class="case-study"><h3>{example.title}</h3><p>{example.context}</p><p class="case-result">{fmt(answer.shortTons)} US short tons · {fmt(answer.tonnes)} metric tonnes · {fmt(answer.volumeM3)} m³{answer.cost===null?'':` · ${answer.cost.toLocaleString('en-US',{style:'currency',currency:'USD'})} material only`}</p><p>{example.explanation}</p><button type="button" class="geometry-button" data-asphalt-example={JSON.stringify({sections:example.sections,options:example.options})} disabled>Use this asphalt example</button></article>;
+        })}</section>
+        <section id="faq" class="section"><h2>Frequently asked questions</h2>{tool.faqs.map(faq=><details open><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
+      </article>
+      <aside><section id="reference-table" class="table-card"><h2>Asphalt tonnage reference table</h2><table><caption>1,000 ft² at an illustrative 145 lb/ft³, with no extra allowance</caption><thead><tr><th scope="col">Area × thickness</th><th scope="col">US short tons</th><th scope="col">Metric tonnes</th></tr></thead><tbody>{tool.table.map(row=>{
+        const answer=calculateAsphalt([row.section],defaultAsphaltOptions);
+        return <tr><th scope="row">{row.label}</th><td>{fmt(answer.shortTons)}</td><td>{fmt(answer.tonnes)}</td></tr>;
+      })}</tbody></table><p>These are arithmetic comparisons, not recommended thicknesses. Density is an example; use your project’s specified thickness and mix density. Values round to 6 decimal places.</p></section></aside>
+    </div>
+    <section class="section"><h2>Related tools</h2><div class="popular-grid">{tool.related.map(link=><a href={link.url}><span>{link.label}</span><span aria-hidden="true">→</span></a>)}<a href="/construction/"><span>All construction calculators</span><span aria-hidden="true">→</span></a></div></section>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+</Layout>

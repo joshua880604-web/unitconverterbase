@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 57 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 58 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -86,9 +86,9 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 `src/lib/geometry.ts` calculates rectangle, triangle and circle areas and rectangular volumes from dimensions or known area plus depth. `src/data/geometry-units.ts` reuses the standard unit registry. `src/data/construction.ts` supplies the construction calculator pages, formulas, examples, FAQ and keyword assignments. The construction directory and calculator routes are statically generated under `/construction/`.
 
-Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Measurements must be finite and nonnegative. Zero is valid. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
+Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Basic geometry measurements must be finite and nonnegative; zero is valid there. Material tools can require positive active measurements, including asphalt. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 12 construction calculators, with 57 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 13 construction calculators, with 58 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -262,3 +262,14 @@ Visible copy feedback shows success or failure beside the result, while the butt
 `src/lib/conversion-swap.ts` computes new input from the full conversion result, independently of selected display precision. A 150 lb input becomes 68.0388555 kg on Swap, even if the displayed result was rounded to 68. Arithmetic residue is shortened only when the shortened number converts back to the identical source value. An in-memory reverse-pair record restores the original input on repeated swaps; editing a value or selecting units directly clears that record. No measurements are persisted.
 
 Compound pound input follows the same rule and returns to decimal mode. Invalid main input clears instead of being relabeled. Valid bulk lists convert every row, retaining blank lines; reversing an unchanged list restores its original numeric notation. Invalid lists keep their text, clear results and CSV, and require an edit or an explicit unit selection before calculating again. Main and bulk inputs remain independent. Tests cover all category pairs, repeated swaps, temperature offsets and bounds, overflow/underflow, compound input, copy and CSV.
+
+
+## Asphalt quantities and entered material quotes
+
+`/construction/asphalt-calculator/` owns asphalt tonnage, quantity, driveway quantity and hot-mix calculator searches on one URL. `src/data/asphalt.ts` provides its instructions, formulas, density/compaction guidance, examples, reference table and FAQ. `src/lib/asphalt.ts` validates up to 20 positive rectangular or known-area sections and uses the shared volume engine and density-unit helpers. `AsphaltCalculator.astro` reuses `GeometryRow.astro`; the independent page component keeps paving content separate from concrete and gravel.
+
+Inputs use finished compacted thickness and compatible mix density. The starting 145 lb/ft³ is a clearly labeled illustrative assumption, not a universal density or supplier specification. Density unit changes carry the full value. All sections share that density, so different mixes require separate calculations. The default extra material allowance is zero; an entered 0–100% allowance increases measured volume and mass once. Measured and extra mass remain visible separately. There is no automatic compaction factor, structural design or truckload rounding.
+
+Outputs distinguish US short tons (2,000 lb) from metric tonnes (1,000 kg). Optional USD material quotes use the matching full mass including allowance. A blank quote stays unquoted; zero is an explicit zero price. Only currency display rounds to cents, and quantity precision never controls cost. Copy includes the active measurements, density, allowance, selling unit and exclusions. Invalid active values clear all outputs and disable copy. Data is neither saved nor sent to a service.
+
+Static cases and tables use the live engine. Calculation and headless browser tests cover mixed units, known area, repeated sections, density-unit carry, allowance, distinct mass and price bases, inactive fields, invalid ranges, examples, local computation, copy, limits/reset, no-JavaScript content, search, SEO and Day/Night at seven widths.

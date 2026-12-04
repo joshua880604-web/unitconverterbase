@@ -1,5 +1,6 @@
 ---
 import ConstructionToolPage from "../../components/ConstructionToolPage.astro";
+import AsphaltPage from "../../components/AsphaltPage.astro";
 import BoardFootPage from "../../components/BoardFootPage.astro";
 import { constructionTools, type ConstructionTool } from "../../data/construction";
 export function getStaticPaths() {
@@ -8,4 +9,4 @@ export function getStaticPaths() {
 interface Props { tool: ConstructionTool; }
 const { tool } = Astro.props;
 ---
-{tool.estimator === "board-foot" ? <BoardFootPage tool={tool} /> : <ConstructionToolPage tool={tool} />}
+{tool.estimator === "board-foot" ? <BoardFootPage tool={tool} /> : tool.estimator === "asphalt" ? <AsphaltPage tool={tool} /> : <ConstructionToolPage tool={tool} />}

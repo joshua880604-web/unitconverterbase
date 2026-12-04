@@ -1,0 +1,186 @@
+---
+import GeometryRow from './GeometryRow.astro';
+import { densityUnits } from '../data/gravel';
+---
+<section class="converter geometry-calculator" data-asphalt aria-label="Asphalt quantity calculator">
+  <div class="calculator-heading"><span class="eyebrow">ASPHALT TONNAGE</span><span class="local-label"><span></span>Calculated on your device</span></div>
+  <p class="geometry-help">Enter finished compacted dimensions. Add sections for different areas or layers using the same mix density.</p>
+  <p class="input-hint">The starting dimensions and 145 lb/ft³ density are examples, not paving specifications. Replace them with your project measurements and supplier’s compacted mix density.</p>
+  <div data-sections><GeometryRow mode="volume" initial asphalt /></div>
+  <template data-section-template><GeometryRow mode="volume" asphalt /></template>
+  <div class="geometry-actions"><button type="button" class="geometry-button geometry-add" data-add disabled>Add paving section</button><button type="button" class="geometry-button" data-reset disabled>Reset calculator</button></div>
+  <fieldset class="geometry-section asphalt-options"><legend>Mix density and extra material</legend>
+    <div class="geometry-fields"><label>Compacted mix density<input data-density type="number" min="0" step="any" inputmode="decimal" value="145" /></label><label>Density unit<select data-density-unit>{densityUnits.map(unit=><option value={unit.id} selected={unit.id==='lb-ft3'}>{unit.label}</option>)}</select></label></div>
+    <label>Extra material allowance (%)<input data-allowance type="number" min="0" max="100" step="any" inputmode="decimal" value="0" /></label>
+    <p class="input-hint">Use compatible compacted thickness and density. Allowance is added once; no automatic compaction factor or truckload rounding.</p>
+  </fieldset>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow">ESTIMATED ASPHALT INCLUDING ALLOWANCE</span>
+    <div class="result-line"><output data-result>—</output><span>US short tons</span><button type="button" class="copy-button" data-copy disabled>Copy estimate</button></div>
+    <p data-secondary></p><p data-breakdown></p><p data-cost></p><p data-message>Enter positive dimensions and compacted mix density.</p>
+  </div>
+  <details class="asphalt-quote"><summary>Optional material-only quote</summary>
+    <div class="geometry-fields"><label>Material price (USD per selected unit)<input data-price type="number" min="0" step="any" inputmode="decimal" placeholder="Not quoted" /></label><label>Quote selling unit<select data-price-basis><option value="short-ton">US short ton (2,000 lb)</option><option value="tonne">Metric tonne (1,000 kg)</option></select></label></div>
+    <p class="input-hint">No market price is supplied. Excludes installation, base, preparation, delivery, tax and other charges.</p>
+  </details>
+  <div class="calculator-footer"><label>Quantity decimal places<select data-precision>{[0,2,4,6,8].map(value=><option value={value} selected={value===4}>{value}</option>)}</select></label><span data-status role="status">Results update as you type</span></div>
+  <noscript><p class="notice">Enable JavaScript for the live estimate. Formulas, examples and the reference table remain readable below.</p></noscript>
+</section>
+<style>
+  .asphalt-options { margin-top: 20px; }
+  .asphalt-quote { margin-top: 20px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
+  .asphalt-quote summary { cursor: pointer; font-weight: 600; }
+  .asphalt-quote .geometry-fields { margin-top: 16px; }
+  [data-secondary], [data-cost] { font-weight: 650; }
+  [data-breakdown] { font-size: 13px; }
+  .copy-button { min-height: 44px; }
+  @media(max-width: 600px) { .copy-button { width: 100%; } }
+</style>
+<script>
+  import { calculateAsphalt, defaultAsphaltOptions, type AsphaltOptions, type AsphaltSection } from '../lib/asphalt';
+  import { densityToKgM3, densityFromKgM3 } from '../lib/gravel';
+  import { formatResult } from '../lib/conversion';
+  import type { DensityUnit } from '../data/gravel';
+  const root = document.querySelector<HTMLElement>('[data-asphalt]');
+  if (root) {
+    const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const sections = find('[data-sections]');
+    const template = find<HTMLTemplateElement>('[data-section-template]');
+    const original = sections.innerHTML;
+    const add = find<HTMLButtonElement>('[data-add]');
+    const copy = find<HTMLButtonElement>('[data-copy]');
+    const precision = find<HTMLSelectElement>('[data-precision]');
+    const densityUnit = find<HTMLSelectElement>('[data-density-unit]');
+    const densityInput = find<HTMLInputElement>('[data-density]');
+    const status = find('[data-status]');
+    const result = find('[data-result]');
+    const secondary = find('[data-secondary]');
+    const breakdown = find('[data-breakdown]');
+    const cost = find('[data-cost]');
+    const message = find('[data-message]');
+    let previousDensityUnit = densityUnit.value as DensityUnit;
+    let densityError = '';
+    let copyText = '';
+    let revision = 0;
+    let request = 0;
+    const rows = () => [...sections.querySelectorAll<HTMLElement>('[data-section]')];
+    const input = (row: HTMLElement, selector: string) => row.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
+    function read(row: HTMLElement, selector: string, label: string, zero = false, optional = false): number | undefined {
+      const field = input(row, selector) as HTMLInputElement;
+      if (optional && !field.value.trim() && !field.validity.badInput) return undefined;
+      const value = Number(field.value);
+      if (!field.value.trim() || field.validity.badInput || !Number.isFinite(value) || (zero ? value < 0 : value <= 0)) {
+        field.setAttribute('aria-invalid', 'true');
+        throw new Error(`${label}: enter a ${zero ? 'nonnegative' : 'positive'} number${optional ? ' or leave blank' : ''}.`);
+      }
+      return value;
+    }
+    function values(row: HTMLElement): AsphaltSection {
+      const mode = input(row, '[data-method]').value as AsphaltSection['mode'];
+      const quantity = read(row, '[data-quantity]', 'Quantity')!;
+      if (!Number.isSafeInteger(quantity)) {
+        input(row,'[data-quantity]').setAttribute('aria-invalid','true');
+        throw new Error('Quantity must be a positive whole number.');
+      }
+      return {
+        mode, quantity,
+        depth: read(row,'[data-depth]','Compacted thickness')!, depthUnit: input(row,'[data-depth-unit]').value,
+        ...(mode === 'dimensions' ? {length:read(row,'[data-length]','Length')!,width:read(row,'[data-width]','Width')!,unit:input(row,'[data-unit]').value} : {area:read(row,'[data-area]','Area')!,areaUnit:input(row,'[data-area-unit]').value}),
+      };
+    }
+    function update() {
+      revision++;
+      copyText=''; copy.disabled=true;
+      root!.querySelectorAll('[aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));
+      const list=rows();
+      add.disabled=list.length >= 20;
+      list.forEach((row,i)=>{
+        row.querySelector('[data-section-name]')!.textContent=`Paving section ${i+1}`;
+        const remove=row.querySelector<HTMLButtonElement>('[data-remove]')!;
+        remove.disabled=list.length===1; remove.setAttribute('aria-label',`Remove paving section ${i+1}`);
+        const known=input(row,'[data-method]').value==='area-depth';
+        row.querySelector<HTMLElement>('[data-dimensions]')!.hidden=known;
+        row.querySelector<HTMLElement>('[data-dimension-unit]')!.hidden=known;
+        row.querySelector<HTMLElement>('[data-known-area]')!.hidden=!known;
+        row.querySelector('[data-subtotal]')!.textContent='';
+      });
+      status.textContent=list.length===20 ? '20 paving sections maximum' : 'Results update as you type';
+      try {
+        if (densityError) { densityInput.setAttribute('aria-invalid','true'); throw new Error(densityError); }
+        const measurements=list.map(values);
+        const allowance=read(root!,'[data-allowance]','Extra material allowance',true)!;
+        if (allowance>100) {input(root!,'[data-allowance]').setAttribute('aria-invalid','true');throw new Error('Extra material allowance must be between 0% and 100%.');}
+        const options: AsphaltOptions={
+          density:read(root!,'[data-density]','Compacted mix density')!,densityUnit:densityUnit.value as DensityUnit,
+          allowancePercent:allowance,unitPrice:read(root!,'[data-price]','Material price',true,true),
+          priceBasis:input(root!,'[data-price-basis]').value as AsphaltOptions['priceBasis'],
+        };
+        const answer=calculateAsphalt(measurements,options);
+        const fmt=(n:number)=>formatResult(n,Number(precision.value));
+        result.textContent=fmt(answer.shortTons);
+        secondary.textContent=`${fmt(answer.tonnes)} metric tonnes · ${fmt(answer.pounds)} lb · ${fmt(answer.volumeCubicFeet)} ft³ · ${fmt(answer.cubicYards)} yd³ · ${fmt(answer.volumeM3)} m³`;
+        breakdown.textContent=`Measured: ${fmt(answer.measuredShortTons)} US short tons · Extra (${allowance}%): ${fmt(answer.addedShortTons)} US short tons. Density: ${options.density} ${densityUnit.selectedOptions[0].textContent} (${fmt(answer.densityKgM3)} kg/m³).`;
+        const quoteUnit=options.priceBasis==='short-ton'?'US short ton':'metric tonne';
+        cost.textContent=answer.cost===null ? 'Material cost not quoted.' : `Material only: ${answer.cost.toLocaleString('en-US',{style:'currency',currency:'USD'})} at ${options.unitPrice} USD/${quoteUnit}.`;
+        message.textContent='No automatic compaction factor or truckload rounding. Installation, base, preparation, delivery, tax and other charges excluded.';
+        const lines=measurements.map((section,i)=>{
+          const dimensions=section.mode==='dimensions' ? `${section.length} ${section.unit} × ${section.width} ${section.unit}` : `${section.area} ${section.areaUnit}`;
+          list[i].querySelector('[data-subtotal]')!.textContent=`${fmt(answer.lines[i].cubicFeet)} ft³ before allowance (quantity ${section.quantity}).`;
+          return `Paving section ${i+1}: ${dimensions}; compacted thickness ${section.depth} ${section.depthUnit}; quantity ${section.quantity}; ${fmt(answer.lines[i].cubicFeet)} ft³ before allowance.`;
+        });
+        copyText=['Asphalt material estimate',...lines,breakdown.textContent,`Total including allowance: ${fmt(answer.shortTons)} US short tons`,secondary.textContent,cost.textContent,message.textContent,'Displayed quantities are rounded; calculations use full input values.','https://unitconverterbase.com/construction/asphalt-calculator/'].join('\n');
+        copy.disabled=false;
+      } catch(error) {
+        result.textContent='—';secondary.textContent='';breakdown.textContent='';cost.textContent='';
+        message.textContent=error instanceof Error ? error.message : 'Check the paving measurements.';
+      }
+    }
+    function fill(row:HTMLElement,section:AsphaltSection) {
+      const set=(key:string,value:string|number|undefined)=>{input(row,`[data-${key}]`).value=value===undefined?'':String(value);};
+      set('method',section.mode);set('quantity',section.quantity);set('depth',section.depth);set('depth-unit',section.depthUnit);
+      if(section.mode==='dimensions'){set('length',section.length);set('width',section.width);set('unit',section.unit);}
+      else {set('area',section.area);set('area-unit',section.areaUnit);}
+    }
+    function setOptions(options:AsphaltOptions) {
+      densityInput.value=String(options.density);densityUnit.value=options.densityUnit;previousDensityUnit=options.densityUnit;densityError='';
+      input(root!,'[data-allowance]').value=String(options.allowancePercent);
+      input(root!,'[data-price]').value=options.unitPrice===undefined?'':String(options.unitPrice);
+      input(root!,'[data-price-basis]').value=options.priceBasis;
+    }
+    root.addEventListener('input',event=>{if(event.target===densityInput)densityError='';update();});
+    root.addEventListener('change',event=>{
+      if(event.target===densityUnit){
+        try {densityInput.value=String(densityFromKgM3(densityToKgM3(read(root!,'[data-density]','Compacted mix density')!,previousDensityUnit),densityUnit.value as DensityUnit));densityError='';}
+        catch{densityInput.value='';densityError='Enter a positive density in the displayed unit.';}
+        previousDensityUnit=densityUnit.value as DensityUnit;
+      }
+      update();
+    });
+    add.disabled=false;
+    add.addEventListener('click',()=>{if(rows().length>=20)return;sections.append(template.content.cloneNode(true));update();rows().at(-1)!.querySelector('input')!.focus();});
+    sections.addEventListener('click',event=>{
+      const button=(event.target as Element).closest<HTMLButtonElement>('[data-remove]');
+      if(!button||rows().length===1)return;
+      const row=button.closest<HTMLElement>('[data-section]')!;const index=rows().indexOf(row);row.remove();update();rows()[Math.min(index,rows().length-1)].querySelector('input')!.focus();
+    });
+    const reset=find<HTMLButtonElement>('[data-reset]');reset.disabled=false;
+    reset.addEventListener('click',()=>{sections.innerHTML=original;setOptions(defaultAsphaltOptions);precision.value='4';update();rows()[0].querySelector('input')!.focus();});
+    document.querySelectorAll<HTMLButtonElement>('[data-asphalt-example]').forEach(button=>{
+      button.disabled=false;
+      button.addEventListener('click',()=>{
+        const example=JSON.parse(button.dataset.asphaltExample!) as {sections:AsphaltSection[];options:AsphaltOptions};
+        // Data comes from build-time examples; validate before replacing active inputs.
+        try {calculateAsphalt(example.sections,example.options);} catch {status.textContent='This example could not be loaded.';return;}
+        sections.replaceChildren();example.sections.forEach(section=>{sections.append(template.content.cloneNode(true));fill(rows().at(-1)!,section);});setOptions(example.options);
+        if(example.options.unitPrice!==undefined)find<HTMLDetailsElement>('.asphalt-quote').open=true;
+        update();root!.scrollIntoView({block:'start'});rows()[0].querySelector('input')!.focus({preventScroll:true});
+      });
+    });
+    copy.addEventListener('click',async()=>{
+      if(!copyText)return;const text=copyText;const current=revision;const latest=++request;
+      try {await navigator.clipboard.writeText(text);if(current===revision&&latest===request)status.textContent='Estimate copied';}
+      catch {if(current===revision&&latest===request)status.textContent='Copy unavailable. Select and copy the result manually.';}
+    });
+    update();
+  }
+</script>

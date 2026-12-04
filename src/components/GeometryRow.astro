@@ -8,6 +8,7 @@ interface Props {
   initial?: boolean;
   basic?: boolean;
   slab?: boolean;
+  asphalt?: boolean;
   tube?: boolean;
   footing?: boolean;
   steps?: boolean;
@@ -19,6 +20,7 @@ const {
   initial = false,
   basic = false,
   slab = false,
+  asphalt = false,
   tube = false,
   footing = false,
   steps = false,
@@ -37,7 +39,9 @@ const {
           ? "Step flight 1"
           : footing
             ? "Footing group 1"
-            : tube
+            : asphalt
+              ? "Paving section 1"
+              : tube
               ? "Tube group 1"
               : slab
                 ? "Slab 1"
@@ -115,7 +119,7 @@ const {
         min="0"
         step="any"
         inputmode="decimal"
-        value={initial ? (wall || footing ? 20 : 12) : undefined}
+        value={initial ? (asphalt ? 40 : wall || footing ? 20 : 12) : undefined}
       />
     </label>
     <label hidden={footing}>
@@ -134,7 +138,7 @@ const {
         min="0"
         step="any"
         inputmode="decimal"
-        value={initial ? (wall ? 8 : steps ? 4 : 10) : undefined}
+        value={initial ? (asphalt ? 12 : wall ? 8 : steps ? 4 : 10) : undefined}
       />
     </label>
   </div>
@@ -256,7 +260,7 @@ const {
             min="0"
             step="any"
             inputmode="decimal"
-            value={initial ? 120 : undefined}
+            value={initial ? (asphalt ? 480 : 120) : undefined}
           />
         </label>
         <label>
@@ -282,7 +286,9 @@ const {
                   ? "Footing thickness"
                   : tube
                     ? "Filled height"
-                    : slab
+                    : asphalt
+                      ? "Compacted thickness"
+                      : slab
                       ? "Slab thickness"
                       : "Depth"}
           <input
@@ -293,7 +299,9 @@ const {
             inputmode="decimal"
             value={
               initial
-                ? wall
+                ? asphalt
+                  ? 3
+                  : wall
                   ? 8
                   : postHole
                     ? 30
@@ -317,7 +325,7 @@ const {
                   ? "Thickness unit"
                   : tube
                     ? "Height unit"
-                    : slab
+                    : asphalt || slab
                       ? "Thickness unit"
                       : "Depth unit"}
           <select data-depth-unit>

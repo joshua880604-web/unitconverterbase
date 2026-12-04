@@ -1,3 +1,4 @@
+import { asphaltTool, type AsphaltTool } from "./asphalt";
 import { geometryGuidance } from "./geometry-guidance";
 import { concreteFormGuidance } from "./concrete-form-guidance";
 import { wallGuidance } from "./wall-guidance";
@@ -545,6 +546,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
     ],
     related: [
+      { label: "Asphalt Calculator", url: "/construction/asphalt-calculator/" },
       {
         label: "Cubic Yard Calculator",
         url: "/construction/cubic-yard-calculator/",
@@ -2500,10 +2502,11 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     ],
   },
 ];
-export type ConstructionTool = GeometryConstructionTool | BoardFootTool;
+export type ConstructionTool = GeometryConstructionTool | BoardFootTool | AsphaltTool;
 export const constructionTools: ConstructionTool[] = [
   ...geometryConstructionTools,
   boardFootTool,
+  asphaltTool,
 ];
 export const constructionUrl = (tool: ConstructionTool) =>
   `/construction/${tool.slug}/`;
