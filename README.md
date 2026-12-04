@@ -313,3 +313,12 @@ Bags use net weight or usable volume for the selected material state. Exact deci
 The top and article examples are explicit hypothetical product/density/price inputs. Remaining example assumptions are labeled in the result and copied text; entering actual density, bag quantity or price clears that assumption's example flag. Copy includes raw active section measurements, basis, moisture/density, allowance, bag quantity and quote unit, with extra charges excluded. No measurements are persisted or sent to a calculation service.
 
 Static examples and the volume-bag table use the live engine. Formula, guide and FAQ distinguish generic layer fill from polymeric joint coverage, pool-filter equipment requirements and structural depth selection. No paver-joint keyword or alias URL is created. Tests cover exact bag boundaries, mixed units, missing/invalid density, all bag and quote bases, allowance order, state/unit resets, example provenance, local calculation, copy, limits/reset, SEO/FAQ/search, no-JavaScript content and Day/Night at seven widths.
+
+
+## Sand calculation and exact bag-ceiling details
+
+`src/lib/sand-details.ts` describes the validated Sand result, using the reusable `CalculationDetails.astro` panel. It explains per-section measurements, aggregation, allowance, optional density and mass, bag equivalents, the final ceiling, and whole-bag versus bulk quotes. The copied estimate includes all active steps even when the panel is closed. Missing density remains a volume-only calculation; it does not produce an assumed weight.
+
+The Sand engine exposes whether the exact bag quotient has a fractional remainder. The detail uses that fact and the exact count rather than applying a ceiling to a rounded displayed quotient. A quotient just above three can display approximately three but correctly require four bags; the panel explicitly explains the exact bounds. Detail equations use six decimal places or scientific notation and never drive purchase counts or quotes. Raw section units are retained in explanatory formulas to avoid normalization overflow for otherwise valid exact estimates.
+
+Changing loose/compacted basis now also clears the usable volume per bag when volume bags are selected, since a loose bag yield cannot be carried silently into compacted work. Weight bags still require a freshly entered matching density. Invalid active inputs hide and clear all old detail rows; reset rebuilds the valid default volume-only explanation. Calculation, browser, clipboard, exact-boundary and responsive tests cover these behaviors.

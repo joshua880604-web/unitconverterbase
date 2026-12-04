@@ -1,3 +1,4 @@
+import {describeSand,sandDetailsNote} from '../lib/sand-details';
 import {calculateSand,defaultSandOptions,type SandInput,type SandOptions,type SandSection} from '../lib/sand';
 import {formatResult} from '../lib/conversion';
 import {sandPriceUnits} from '../data/sand-units';
@@ -8,6 +9,7 @@ if(root){
  const task=find<HTMLSelectElement>('[data-task]');const sections=find('[data-sections]');const template=find<HTMLTemplateElement>('[data-section-template]');const original=sections.innerHTML;
  const result=find('[data-result]');const panel=find('[data-result-panel]');const secondary=find('[data-secondary]');const weight=find('[data-weight]');const bags=find('[data-bags]');const cost=find('[data-cost]');const breakdown=find('[data-breakdown]');const exampleNote=find('[data-example-note]');const message=find('[data-message]');const status=find('[data-status]');
  const copy=find<HTMLButtonElement>('[data-copy]');const add=find<HTMLButtonElement>('[data-add]');const precision=find<HTMLSelectElement>('[data-precision]');
+ const details=find<HTMLDetailsElement>('[data-sand-details]');const steps=find('[data-sand-steps]');
  const densityNotice=find('[data-density-notice]');const bagNotice=find('[data-bag-notice]');
  let exampleDensity=false;let exampleBag=false;let examplePrice=false;let densityText='';let bagText='';let copyText='';let revision=0;let copyRequest=0;
  const rows=()=>[...sections.querySelectorAll<HTMLElement>('[data-section]')];
@@ -35,7 +37,7 @@ if(root){
   return{basis:field(root!,'[data-basis]').value as SandOptions['basis'],moisture:field(root!,'[data-moisture]').value as SandOptions['moisture'],allowancePercent,density,densityUnit:field(root!,'[data-density-unit]').value as SandOptions['densityUnit'],packaging:packaging==='bulk'?undefined:{kind:packaging as 'volume'|'weight',amount:read(root!,'[data-bag-amount]','Usable quantity per bag')!,unit:field(root!,packaging==='volume'?'[data-bag-volume-unit]':'[data-bag-weight-unit]').value},unitPrice:read(root!,'[data-price]','Material price',true,true),priceBasis:field(root!,'[data-price-basis]').value as SandOptions['priceBasis']};
  }
  function update(){
-  revision++;copyText='';copy.disabled=true;root!.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  revision++;copyText='';copy.disabled=true;details.hidden=true;steps.replaceChildren();root!.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
   find('[data-dimension-task]').hidden=task.value!=='dimensions';find('[data-volume-task]').hidden=task.value!=='volume';
   const kind=field(root!,'[data-packaging]').value;find('[data-bag-fields]').hidden=kind==='bulk';find('[data-bag-volume-label]').hidden=kind!=='volume';find('[data-bag-weight-label]').hidden=kind!=='weight';find('[data-bag-label]').textContent=kind==='volume'?'Usable volume per bag (same state)':'Net weight per bag';
   densityNotice.textContent=densityText;densityNotice.hidden=!densityText;bagNotice.textContent=bagText;bagNotice.hidden=!bagText;
@@ -48,7 +50,7 @@ if(root){
    weight.textContent=answer.kilograms===null?'Weight not estimated — enter matching bulk density if needed.':`${fmt(answer.kilograms)} kg · ${fmt(answer.pounds!)} lb · ${fmt(answer.shortTons!)} US short tons · ${fmt(answer.tonnes!)} metric tonnes. Density: ${options.density} ${find<HTMLSelectElement>('[data-density-unit]').selectedOptions[0].textContent}; ${options.moisture} moisture; ${exampleDensity?'illustrative example density':'entered density'}.`;
    const illustrative=[...(exampleDensity&&options.density!==undefined?['density']:[]),...(exampleBag&&options.packaging?['bag quantity']:[]),...(examplePrice&&options.unitPrice!==undefined?['price']:[])];
    exampleNote.textContent=illustrative.length?`Illustrative example values: ${illustrative.join(', ')}. Replace with actual product and quote data.`:'';
-   bags.textContent=answer.bags===null?'Bulk quantity; no bag count selected.':`${answer.bags.toLocaleString('en-US')} whole bags · Unrounded equivalent: ${formatResult(answer.unroundedBags!,6)} bags. Combined requirement is rounded up once.`;
+   bags.textContent=answer.bags===null?'Bulk quantity; no bag count selected.':`${answer.bags.toLocaleString('en-US')} whole bags · Bag equivalent (display-rounded): ${formatResult(answer.unroundedBags!,6)} bags. Combined requirement is rounded up once.`;
    const quoteLabel=sandPriceUnits.find(unit=>unit.id===options.priceBasis)!.label;
    cost.textContent=answer.cost===null?'Material cost not quoted.':`Material only: ${answer.cost.toLocaleString('en-US',{style:'currency',currency:'USD'})} at ${options.unitPrice} USD/${quoteLabel}${options.priceBasis==='bag'?' (whole bags)':' (including allowance)'}.`;
    breakdown.textContent=`Measured volume: ${fmt(answer.netM3)} m³ · Extra material: ${options.allowancePercent}% · Volume basis: ${options.basis}.`;
@@ -59,8 +61,10 @@ if(root){
     list[i].querySelector('[data-subtotal]')!.textContent=`${fmt(answer.linesM3[i])} m³ before allowance; quantity ${section.quantity}.`;
     return`Section ${i+1}: ${dims}; depth ${section.depth} ${label(section.depthUnit)}; quantity ${section.quantity}; ${fmt(answer.linesM3[i])} m³ before allowance.`;
    });
-   copyText=['Sand material estimate',...lines,breakdown.textContent,`Order including allowance: ${fmt(answer.cubicYards)} yd³`,secondary.textContent,weight.textContent,exampleNote.textContent,options.packaging?`Bag input: ${options.packaging.amount} ${label(options.packaging.unit)} ${options.packaging.kind==='weight'?'net weight':'usable volume'} per bag (${options.basis} basis).`:'Bulk supply.',bags.textContent,cost.textContent,message.textContent,'Displayed quantities are rounded; full decimal inputs determine the single whole-bag ceiling and quote.','https://unitconverterbase.com/construction/sand-calculator/'].join('\n');copy.disabled=false;
-  }catch(error){result.textContent='—';secondary.textContent='';weight.textContent='';exampleNote.textContent='';bags.textContent='';cost.textContent='';breakdown.textContent='';message.textContent=error instanceof Error?error.message:'Check the active sand measurements.';}
+   const explanation=describeSand(input,options,answer);
+   for(const step of explanation){const title=document.createElement('dt');title.textContent=step.label;const equation=document.createElement('dd');equation.dataset.sandStep=step.id;equation.textContent=step.value;steps.append(title,equation);}details.hidden=false;
+   copyText=['Sand material estimate',...lines,breakdown.textContent,`Order including allowance: ${fmt(answer.cubicYards)} yd³`,secondary.textContent,weight.textContent,exampleNote.textContent,options.packaging?`Bag input: ${options.packaging.amount} ${label(options.packaging.unit)} ${options.packaging.kind==='weight'?'net weight':'usable volume'} per bag (${options.basis} basis).`:'Bulk supply.',bags.textContent,cost.textContent,message.textContent,'Calculation details:',...explanation.map(step=>`${step.label}: ${step.value}`),sandDetailsNote,'Displayed quantities are rounded; full decimal inputs determine the single whole-bag ceiling and quote.','https://unitconverterbase.com/construction/sand-calculator/'].join('\n');copy.disabled=false;
+  }catch(error){details.hidden=true;details.open=false;steps.replaceChildren();result.textContent='—';secondary.textContent='';weight.textContent='';exampleNote.textContent='';bags.textContent='';cost.textContent='';breakdown.textContent='';message.textContent=error instanceof Error?error.message:'Check the active sand measurements.';}
  }
  function populate(input:SandInput,options:SandOptions){
   task.value=input.mode;
@@ -76,7 +80,10 @@ if(root){
   if(event.target===field(root!,'[data-price]'))examplePrice=false;
   if(event.target===field(root!,'[data-density]')){exampleDensity=false;densityText='';}
   for(const key of watched){const input=field(root!,`[data-${key}]`);if(event.target!==input||previous.get(key)===input.value)continue;
-   if(['basis','moisture','density-unit'].includes(key)){field(root!,'[data-density]').value='';exampleDensity=false;densityText='Density basis or unit changed. Re-enter the matching supplier value if weight is needed.';}
+   if(['basis','moisture','density-unit'].includes(key)){
+    field(root!,'[data-density]').value='';exampleDensity=false;densityText='Density basis or unit changed. Re-enter the matching supplier value if weight is needed.';
+    if(key==='basis'&&field(root!,'[data-packaging]').value==='volume'){field(root!,'[data-bag-amount]').value='';exampleBag=false;bagText='Volume basis changed. Re-enter usable volume per bag for the selected material state.';}
+   }
    else{field(root!,'[data-bag-amount]').value='';exampleBag=false;bagText='Bag type or unit changed. Enter the product label quantity in the selected unit.';}
    previous.set(key,input.value);
   }update();

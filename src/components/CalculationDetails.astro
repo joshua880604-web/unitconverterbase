@@ -1,0 +1,15 @@
+---
+interface Props {prefix:string;note:string;title?:string;}
+const {prefix,note,title='How this estimate is calculated'}=Astro.props;
+---
+<details class="calculation-details" {...{[`data-${prefix}-details`]:true}} hidden>
+ <summary>{title}</summary><dl {...{[`data-${prefix}-steps`]:true}}></dl><p>{note}</p>
+</details>
+<style>
+ .calculation-details{margin-top:14px;border-top:1px solid var(--button-border);padding-top:8px;}
+ summary{color:var(--result-text);font-size:13px;font-weight:650;min-height:44px;padding-block:10px;cursor:pointer;}
+ dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px;font-size:12px;line-height:1.7;margin:12px 0;}
+ dl :global(dt),dl :global(dd){margin:0;overflow-wrap:anywhere;}dl :global(dt){font-weight:650;}dl :global(dd){font-variant-numeric:tabular-nums;}
+ p{color:var(--result-muted);font-size:12px;overflow-wrap:anywhere;}
+ @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr);gap:2px;}dl :global(dd){margin-bottom:10px;}}
+</style>

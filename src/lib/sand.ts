@@ -81,7 +81,7 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
   const pounds=mass?represented(divide(mass,factor('weight','lb')),'Pounds'):null;
   const shortTons=mass?represented(divide(mass,shortTon),'US short tons'):null;
   const tonnes=mass?represented(divide(mass,thousand),'Metric tonnes'):null;
-  let bags:number|null=null;let unroundedBags:number|null=null;
+  let bags:number|null=null;let unroundedBags:number|null=null;let partialBag:boolean|null=null;
   if(options.packaging){
     const pack=options.packaging;positive(pack.amount,'Usable quantity per bag');let ratio:Fraction;
     if(pack.kind==='volume'){
@@ -92,7 +92,8 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
       if(!mass)throw new Error('Enter matching sand density to calculate bags sold by weight.');
       ratio=divide(mass,multiply(decimal(pack.amount),factor('weight',pack.unit)));
     }else throw new Error('Choose bulk, volume bags or weight bags.');
-    const ceiling=ratio.n/ratio.d+(ratio.n%ratio.d===0n?0n:1n);
+    partialBag=ratio.n%ratio.d!==0n;
+    const ceiling=ratio.n/ratio.d+(partialBag?1n:0n);
     if(ceiling>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('The required bag count is too large to represent safely.');
     bags=Number(ceiling);unroundedBags=represented(ratio,'Unrounded bag equivalent');
   }
@@ -110,5 +111,5 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
     }
     cost=represented(multiply(quantity,decimal(options.unitPrice)),'Material cost',true);
   }
-  return {netM3,requiredM3,cubicYards,cubicFeet,linesM3,densityKgM3,kilograms,pounds,shortTons,tonnes,bags,unroundedBags,cost};
+  return {netM3,requiredM3,cubicYards,cubicFeet,linesM3,densityKgM3,kilograms,pounds,shortTons,tonnes,bags,unroundedBags,partialBag,cost};
 }
