@@ -1,4 +1,5 @@
 ---
+import MillingsCalculationDetails from './MillingsCalculationDetails.astro';
 import GeometryRow from './GeometryRow.astro';
 import { millingsTool } from '../data/millings';
 import { densityUnits } from '../data/gravel';
@@ -40,6 +41,7 @@ import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
     <span class="eyebrow" id="millings-result-heading" data-result-heading>ESTIMATED MILLINGS INCLUDING ALLOWANCE</span>
     <div class="result-line"><output data-result>—</output><span data-result-unit>US short tons</span><button type="button" class="copy-button" data-copy disabled>Copy millings estimate</button></div>
     <p data-secondary></p><p data-breakdown></p><p data-density-source></p><p data-cost></p><p data-message>Choose the material basis and enter its supplier / project density to calculate.</p>
+    <MillingsCalculationDetails />
     <a class="geometry-button result-back-link" href="#millings-task" data-back-inputs>← Back to inputs</a>
   </div>
   <details class="millings-quote"><summary>Optional material-only quote</summary>

@@ -1,3 +1,4 @@
+import { describeMillings, millingsDetailsNote } from '../lib/millings-details';
 import { calculateMillings, millingsMassUnits, millingsVolumeUnits, type MillingsInput, type MillingsOptions, type MillingsSection } from '../lib/millings';
 import { densityToKgM3, densityFromKgM3, kgPerShortTon } from '../lib/gravel';
 import { formatResult } from '../lib/conversion';
@@ -19,6 +20,8 @@ if (root) {
   const status = find('[data-status]');
   const result = find('[data-result]');
   const resultPanel = find('[data-result-panel]');
+  const details = find<HTMLDetailsElement>('[data-millings-details]');
+  const steps = find('[data-millings-steps]');
   const densityFeedback = find('[data-density-feedback]');
   const densitySource = find('[data-density-source]');
   const secondary = find('[data-secondary]');
@@ -60,6 +63,7 @@ if (root) {
   }
   function update() {
     revision++; copyText=''; copy.disabled=true;
+    details.hidden=true;steps.replaceChildren();
     root!.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
     const hasDensity=!!density.value.trim()&&Number.isFinite(Number(density.value))&&Number(density.value)>0;
     densityFeedback.textContent=hasDensity?(exampleDensity?'Illustrative example density — not a supplier specification. Replace it for your project.':'Entered density. Confirm it matches the selected material state.'):densityNotice;
@@ -107,9 +111,17 @@ if (root) {
         const subtotal=fmt(answer.lineCubicFeet[i]);list[i].querySelector('[data-subtotal]')!.textContent=`${subtotal} ft³ before allowance; quantity ${section.quantity}.`;
         return `Section ${i+1}: ${dims}; ${section.depth} ${label(section.depthUnit)} layer; quantity ${section.quantity}; ${subtotal} ft³ before allowance.`;
       }):input.mode==='quantity'?[`Known net quantity: ${input.quantity} ${label(input.unit)}`]:[`Available load: ${input.mass} ${label(input.massUnit)}; layer thickness ${input.depth} ${label(input.depthUnit)}.`];
-      copyText=['Asphalt millings material estimate',...measurements,breakdown.textContent,densitySource.textContent,`${coverage?'Coverage':'Order including allowance'}: ${result.textContent} ${coverage?'ft²':'US short tons'}`,secondary.textContent,cost.textContent,message.textContent,'Displayed quantities are rounded; calculations use full numeric values.','https://unitconverterbase.com/construction/asphalt-millings-calculator/'].join('\n');
+      const explanation=describeMillings(input,options,answer);
+      for(const step of explanation){
+        const title=document.createElement('dt');title.textContent=step.label;
+        const equation=document.createElement('dd');equation.dataset.millingsStep=step.id;equation.textContent=step.value;
+        steps.append(title,equation);
+      }
+      details.hidden=false;
+      copyText=['Asphalt millings material estimate',...measurements,breakdown.textContent,densitySource.textContent,`${coverage?'Coverage':'Order including allowance'}: ${result.textContent} ${coverage?'ft²':'US short tons'}`,secondary.textContent,cost.textContent,message.textContent,'Calculation details:',...explanation.map(step=>`${step.label}: ${step.value}`),millingsDetailsNote,'Displayed quantities are rounded; calculations use full numeric values.','https://unitconverterbase.com/construction/asphalt-millings-calculator/'].join('\n');
       copy.disabled=false;
     } catch(error) {
+      details.hidden=true;details.open=false;steps.replaceChildren();
       result.textContent='—';secondary.textContent='';breakdown.textContent='';densitySource.textContent='';cost.textContent='';
       message.textContent=error instanceof Error?error.message:'Check your active measurements.';
     }
