@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 58 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 59 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Basic geometry measurements must be finite and nonnegative; zero is valid there. Material tools can require positive active measurements, including asphalt. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 13 construction calculators, with 58 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 14 construction calculators, with 59 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -273,3 +273,16 @@ Inputs use finished compacted thickness and compatible mix density. The starting
 Outputs distinguish US short tons (2,000 lb) from metric tonnes (1,000 kg). Optional USD material quotes use the matching full mass including allowance. A blank quote stays unquoted; zero is an explicit zero price. Only currency display rounds to cents, and quantity precision never controls cost. Copy includes the active measurements, density, allowance, selling unit and exclusions. Invalid active values clear all outputs and disable copy. Data is neither saved nor sent to a service.
 
 Static cases and tables use the live engine. Calculation and headless browser tests cover mixed units, known area, repeated sections, density-unit carry, allowance, distinct mass and price bases, inactive fields, invalid ranges, examples, local computation, copy, limits/reset, no-JavaScript content, search, SEO and Day/Night at seven widths.
+
+
+## Asphalt millings quantities, volume/weight and coverage
+
+`/construction/asphalt-millings-calculator/` owns reclaimed granular material calculation queries, including recycled/crushed asphalt calculator aliases. It uses its own data and page components and `src/lib/millings.ts`, reusing the common geometry/unit registry and density helpers. The existing hot-mix Asphalt page has a reciprocal related link and retains its keyword owner. The Millings tool publishes one URL, not synonym, numeric, cost-guide or thickness-guide pages.
+
+The three tasks are multiple measured sections to quantity, a known net volume or weight to the other quantity, and fixed available weight to coverage at an entered thickness. Density starts blank and requires a loose/compacted measurement basis. Dimensions and density must use that same state. Changing state clears density, while switching density units carries its full value. No automatic compaction model or default hot-mix density is applied. Static worked examples deliberately use a hypothetical 1.4 US short tons/yd³, visibly labeled as arithmetic examples rather than specifications.
+
+A 0–100% extra material allowance increases net requirement by `(1 + percent/100)` in quantity modes. Coverage mode divides the fixed available load by that factor to reserve the extra amount before computing area; the original load is unchanged. The UI and copied result distinguish this reserve from added order quantity. Coverage and planned-area workflows are inverse under the same density, thickness and allowance.
+
+USD quotes can be per US short ton, metric tonne, cubic yard or cubic meter of the selected state. Quotes use full total material quantities; coverage-mode quotes price the whole available load including reserve. Blank means unquoted; zero is an explicit zero price. Costs exclude installation, base work, equipment, delivery, taxes and disposal. Precision controls affect displayed quantities only. Invalid active fields clear outputs and copy, while inactive task fields do not block calculation. Up to 20 measured sections, examples, reset and clipboard fallback are supported. No measurements are persisted or sent to a calculation service.
+
+Unit and browser tests cover all modes, compatible metric/US geometry, density units, explicit ton definitions, inverse reserve calculations, price bases, inactive fields, row/quantity/range validation, static examples and table, keyword ownership, no-JavaScript content, search and seven widths in both Day and Night. The global site checks include all routes, SEO, links, robots, sitemap and 404.

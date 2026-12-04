@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MillingsCalculator from './MillingsCalculator.astro';
+import { millingsExampleOptions, millingsCoverageTable, type MillingsTool } from '../data/millings';
+import { calculateMillings } from '../lib/millings';
+import { formatResult } from '../lib/conversion';
+interface Props { tool: MillingsTool; }
+const {tool}=Astro.props;
+const fmt=(value:number)=>formatResult(value,6);
+const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:tool.faqs.map(faq=>({'@type':'Question',name:faq.question,acceptedAnswer:{'@type':'Answer',text:faq.answer}}))};
+---
+<Layout title="Asphalt Millings Calculator: Tons, Yards & Coverage | Unit Converter Base" description={tool.description}>
+  <div class="container page-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
+    <header class="page-heading"><span class="eyebrow blue">RECLAIMED MATERIAL QUANTITY</span><h1>{tool.name}</h1><p>{tool.description}</p></header>
+    <MillingsCalculator />
+    <nav class="article-nav" aria-label="On this page"><a href="#instructions">How to use</a><a href="#formula">Formulas</a><a href="#density-guide">Material & density</a><a href="#examples">Examples</a><a href="#reference-table">Coverage table</a><a href="#faq">FAQ</a></nav>
+    <div class="article-grid construction-article-grid">
+      <article class="prose">
+        <section id="instructions"><h2>How to calculate millings quantity or coverage</h2><p>{tool.introduction}</p><ol class="instruction-list">{tool.steps.map(step=><li>{step}</li>)}</ol><p>Calculations run locally in your browser. Nothing is saved to a measurement history or sent to a calculation service.</p></section>
+        <section id="formula" class="section"><h2>Millings volume, weight and coverage formulas</h2>{tool.formulas.map(formula=><div><h3>{formula.label}</h3><div class="formula">{formula.equation}</div></div>)}<p>Convert thickness to the footprint’s length unit before multiplying. With square feet and inches, volume in ft³ = area in ft² × thickness in inches ÷ 12. One yd³ = 27 ft³. One US short ton = 2,000 lb = 907.18474 kg; one metric tonne = 1,000 kg.</p><p class="definition-source">Unit relationships reference the <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>. Example densities are hypothetical arithmetic inputs, not published material specifications.</p></section>
+        <section id="density-guide" class="section"><h2>Understand the material and density basis</h2>{tool.guidance.map(item=><div><h3>{item.title}</h3><p>{item.text}</p></div>)}</section>
+        <section id="examples" class="section"><h2>Worked millings examples</h2>{tool.cases.map(example=>{
+          const answer=calculateMillings(example.input,example.options);
+          return <article class="case-study"><h3>{example.title}</h3><p>{example.context}</p><p class="case-result">{answer.coverageSquareFeet===null?'':`${fmt(answer.coverageSquareFeet)} ft² coverage · `}{fmt(answer.shortTons)} US short tons · {fmt(answer.cubicYards)} yd³{answer.cost===null?'':` · ${answer.cost.toLocaleString('en-US',{style:'currency',currency:'USD'})} material only`}</p><p>{example.explanation}</p><button type="button" class="geometry-button" data-millings-example={JSON.stringify({input:example.input,options:example.options})} disabled>Use this millings example</button></article>;
+        })}</section>
+        <section id="faq" class="section"><h2>Frequently asked questions</h2>{tool.faqs.map(faq=><details open><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
+      </article>
+      <aside><section id="reference-table" class="table-card"><h2>Coverage from one US short ton</h2><table><caption>Hypothetical loose density: 1.4 US short tons/yd³. No reserve allowance.</caption><thead><tr><th scope="col">Loose thickness</th><th scope="col">ft²</th><th scope="col">m²</th></tr></thead><tbody>{millingsCoverageTable.map(depth=>{
+        const answer=calculateMillings({mode:'coverage',mass:1,massUnit:'short-ton',depth,depthUnit:'inch'},millingsExampleOptions);
+        return <tr><th scope="row">{depth} in</th><td>{fmt(answer.coverageSquareFeet!)}</td><td>{fmt(answer.coverageM2!)}</td></tr>;
+      })}</tbody></table><p>This table compares arithmetic at one hypothetical density, not recommended thicknesses or compacted coverage. Replace density and thickness with compatible project values. Results round to 6 decimal places.</p></section></aside>
+    </div>
+    <section class="section"><h2>Related tools</h2><div class="popular-grid">{tool.related.map(link=><a href={link.url}><span>{link.label}</span><span aria-hidden="true">→</span></a>)}<a href="/construction/"><span>All construction calculators</span><span aria-hidden="true">→</span></a></div></section>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+</Layout>

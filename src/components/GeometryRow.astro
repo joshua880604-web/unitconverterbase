@@ -9,6 +9,7 @@ interface Props {
   basic?: boolean;
   slab?: boolean;
   asphalt?: boolean;
+  millings?: boolean;
   tube?: boolean;
   footing?: boolean;
   steps?: boolean;
@@ -21,6 +22,7 @@ const {
   basic = false,
   slab = false,
   asphalt = false,
+  millings = false,
   tube = false,
   footing = false,
   steps = false,
@@ -39,7 +41,9 @@ const {
           ? "Step flight 1"
           : footing
             ? "Footing group 1"
-            : asphalt
+            : millings
+              ? "Millings section 1"
+              : asphalt
               ? "Paving section 1"
               : tube
               ? "Tube group 1"
@@ -286,7 +290,9 @@ const {
                   ? "Footing thickness"
                   : tube
                     ? "Filled height"
-                    : asphalt
+                    : millings
+                      ? "Layer thickness"
+                      : asphalt
                       ? "Compacted thickness"
                       : slab
                       ? "Slab thickness"
@@ -325,7 +331,7 @@ const {
                   ? "Thickness unit"
                   : tube
                     ? "Height unit"
-                    : asphalt || slab
+                    : asphalt || slab || millings
                       ? "Thickness unit"
                       : "Depth unit"}
           <select data-depth-unit>

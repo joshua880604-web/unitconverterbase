@@ -1,0 +1,55 @@
+---
+import GeometryRow from './GeometryRow.astro';
+import { densityUnits } from '../data/gravel';
+import { dimensionUnits } from '../data/geometry-units';
+import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
+---
+<section class="converter geometry-calculator" data-millings aria-label="Asphalt millings material calculator">
+  <div class="calculator-heading"><span class="eyebrow">MILLINGS QUANTITY & COVERAGE</span><span class="local-label"><span></span>Calculated on your device</span></div>
+  <label>Calculation task<select data-task disabled><option value="dimensions">Dimensions / area → quantity</option><option value="quantity">Volume ↔ weight</option><option value="coverage">Available weight → coverage</option></select></label>
+  <fieldset class="geometry-section"><legend>Material density — required</legend>
+    <label>Measurement basis<select data-basis><option value="">Choose matching material state</option><option value="loose">Loose material</option><option value="compacted">Compacted material</option></select></label>
+    <div class="geometry-fields density-fields"><label>Supplier / project bulk density<input data-density type="number" min="0" step="any" inputmode="decimal" placeholder="Enter your material density" /></label><label>Density unit<select data-density-unit>{densityUnits.map(unit=><option value={unit.id} selected={unit.id==='short-ton-yd3'}>{unit.label}</option>)}</select></label></div>
+    <p class="input-hint">Use density and dimensions for the same loose or compacted state. No universal millings density or automatic compaction factor is supplied. Changing the basis clears density.</p>
+  </fieldset>
+  <div data-dimension-task>
+    <p class="geometry-help">Add up to 20 non-overlapping sections using the same material and density. Starting dimensions are examples, not a paving specification.</p>
+    <div data-sections><GeometryRow mode="volume" initial millings /></div>
+    <template data-section-template><GeometryRow mode="volume" millings /></template>
+    <div class="geometry-actions"><button type="button" class="geometry-button geometry-add" data-add disabled>Add millings section</button></div>
+  </div>
+  <fieldset class="geometry-section" data-quantity-task hidden><legend>Known net quantity before allowance</legend>
+    <div class="geometry-fields"><label>Known quantity<input data-quantity-value type="number" min="0" step="any" inputmode="decimal" value="10" /></label><label>Quantity unit<select data-quantity-unit>{[...millingsVolumeUnits,...millingsMassUnits].map(unit=><option value={unit.id}>{unit.label}</option>)}</select></label></div>
+    <p class="input-hint">Choose a volume unit to estimate weight, or a weight unit to estimate volume. This is the net requirement; an entered allowance increases it.</p>
+  </fieldset>
+  <fieldset class="geometry-section" data-coverage-task hidden><legend>Available load and layer thickness</legend>
+    <div class="geometry-fields"><label>Available material weight<input data-mass type="number" min="0" step="any" inputmode="decimal" value="7" /></label><label>Weight unit<select data-mass-unit>{millingsMassUnits.map(unit=><option value={unit.id}>{unit.label}</option>)}</select></label></div>
+    <div class="geometry-fields"><label>Layer thickness<input data-coverage-depth type="number" min="0" step="any" inputmode="decimal" value="3" /></label><label>Thickness unit<select data-coverage-depth-unit>{dimensionUnits.map(unit=><option value={unit.id} selected={unit.id==='inch'}>{unit.name} ({unit.symbol})</option>)}</select></label></div>
+    <p class="input-hint">Thickness must match the density’s loose or compacted state. Use your project thickness. Reserve reduces usable coverage from this fixed load.</p>
+  </fieldset>
+  <div class="geometry-fields allowance-fields"><label><span data-allowance-label>Extra material allowance (%)</span><input data-allowance type="number" min="0" max="100" step="any" inputmode="decimal" value="0" /></label></div>
+  <p class="input-hint" data-allowance-help>Quantity including allowance = net requirement × (1 + allowance / 100).</p>
+  <div class="result-box" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow" data-result-heading>ESTIMATED MILLINGS INCLUDING ALLOWANCE</span>
+    <div class="result-line"><output data-result>—</output><span data-result-unit>US short tons</span><button type="button" class="copy-button" data-copy disabled>Copy millings estimate</button></div>
+    <p data-secondary></p><p data-breakdown></p><p data-cost></p><p data-message>Choose the material basis and enter its supplier / project density to calculate.</p>
+  </div>
+  <details class="millings-quote"><summary>Optional material-only quote</summary>
+    <div class="geometry-fields"><label>Material price (USD per selected unit)<input data-price type="number" min="0" step="any" inputmode="decimal" placeholder="Not quoted" /></label><label>Quote selling unit<select data-price-basis><option value="short-ton">US short ton (2,000 lb)</option><option value="tonne">Metric tonne (1,000 kg)</option><option value="yd3">Cubic yard (same material state)</option><option value="m3">Cubic meter (same material state)</option></select></label></div>
+    <p class="input-hint">Prices the order including allowance, or the entire available load in coverage mode. Excludes labor, delivery, base preparation, equipment, taxes and disposal. Volume quotes must use the same loose / compacted basis.</p>
+  </details>
+  <div class="calculator-footer"><label>Quantity decimal places<select data-precision>{[0,2,4,6,8].map(n=><option value={n} selected={n===4}>{n}</option>)}</select></label><span data-status role="status">Results update as you type</span></div>
+  <div class="geometry-actions"><button type="button" class="geometry-button" data-reset disabled>Reset calculator</button></div>
+  <noscript><p class="notice">Enable JavaScript for live estimates. Formulas, examples and the reference table remain available below.</p></noscript>
+</section>
+<style>
+  .density-fields, .allowance-fields { margin-top: 18px; }
+  .millings-quote { margin-top: 20px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
+  .millings-quote summary { cursor: pointer; font-weight: 600; }
+  .millings-quote .geometry-fields { margin-top: 16px; }
+  [data-secondary], [data-cost] { font-weight: 650; }
+  [data-breakdown] { font-size: 13px; }
+  .copy-button { min-height: 44px; }
+  @media(max-width: 600px) { .copy-button { width: 100%; } }
+</style>
+<script>import '../scripts/millings-calculator';</script>

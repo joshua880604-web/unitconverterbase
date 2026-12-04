@@ -1,3 +1,4 @@
+import { millingsTool, type MillingsTool } from "./millings";
 import { asphaltTool, type AsphaltTool } from "./asphalt";
 import { geometryGuidance } from "./geometry-guidance";
 import { concreteFormGuidance } from "./concrete-form-guidance";
@@ -546,6 +547,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
     ],
     related: [
+      { label: "Asphalt Millings Calculator", url: "/construction/asphalt-millings-calculator/" },
       { label: "Asphalt Calculator", url: "/construction/asphalt-calculator/" },
       {
         label: "Cubic Yard Calculator",
@@ -2502,11 +2504,12 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     ],
   },
 ];
-export type ConstructionTool = GeometryConstructionTool | BoardFootTool | AsphaltTool;
+export type ConstructionTool = GeometryConstructionTool | BoardFootTool | AsphaltTool | MillingsTool;
 export const constructionTools: ConstructionTool[] = [
   ...geometryConstructionTools,
   boardFootTool,
   asphaltTool,
+  millingsTool,
 ];
 export const constructionUrl = (tool: ConstructionTool) =>
   `/construction/${tool.slug}/`;
