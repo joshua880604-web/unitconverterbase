@@ -31,7 +31,7 @@ With the preview running in another terminal, run:
 npm run test:site
 ```
 
-Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 59 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
+Browser checks use `/usr/bin/chromium` by default. Set `CHROMIUM_PATH` to another compatible Chromium executable if needed. `TEST_BASE_URL` overrides the default `http://localhost:3000`. The suite checks all 60 content pages at 320, 375, 768, and 1440 pixels, plus calculator interactions, search, clipboard, metadata, internal links, sitemap, robots, and the 404 response. Screenshots are written to `/tmp/unitconverterbase-*.png`.
 
 ## Structure
 
@@ -88,7 +88,7 @@ Height-unit swapping preserves the current measurement from the inputs, independ
 
 Each calculator supports up to 20 sections, positive whole quantities, per-section units, display precision, copy and reset. Depth units are independent from footprint units. Basic geometry measurements must be finite and nonnegative; zero is valid there. Material tools can require positive active measurements, including asphalt. An incomplete section prevents publishing a partial total. Geometry totals describe measured area or volume. Material waste, density, compaction and ordering allowances require separate information.
 
-The site contains 34 conversion tools and 14 construction calculators, with 59 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
+The site contains 34 conversion tools and 15 construction calculators, with 60 content pages including the construction directory. Browser checks cover the construction interactions and static content in addition to all existing routes.
 
 
 ## Gravel estimates
@@ -300,3 +300,16 @@ Example density is marked in the input feedback, result and copied estimate. Edi
 `src/lib/millings-details.ts` explains a validated Millings result without changing its calculation. The collapsible detail component shows each repeated section's volume, combined volume and density-based weight; known volume/weight in either direction; or a fixed load divided by the allowance factor before coverage. It also shows explicit US short-ton/metric-tonne definitions and a quote using the full order or entire available load. Volume quotes retain the loose/compacted basis. A blank quote remains different from an entered zero.
 
 Details use up to six decimal places or scientific notation and approximation signs, independently of the main quantity display precision. They are explanatory values, never operands for the estimate or quote. Copied estimates include the active equations even when the detail panel is closed, along with existing original measurements, density provenance, state and exclusions. Input errors and reset hide and clear the details to avoid stale explanations. Unit and browser checks cover inverse reserve logic, group repetition, mixed units, nonzero small operands, quote scope and units, no input/result mutation, precision separation, invalid clearing and responsive Day/Night rendering.
+
+
+## Sand volume, supplier weight and exact whole bags
+
+`/construction/sand-calculator/` owns generic sand quantity, volume and tonnage searches. Data and content live in `src/data/sand.ts`, unit choices in `sand-units.ts`, calculation in `src/lib/sand.ts`, the form/page in dedicated components, and browser behavior in `src/scripts/sand-calculator.ts`. It reuses the shared section component, unit registry, geometry length fractions and decimal-fraction arithmetic. The new Sand section labels and 2-inch illustrative starting depth are scoped to the Sand form.
+
+Volume from up to 20 rectangular/known-area sections or a known volume works without density. Weight, weight bags and an entered weight quote require matching supplier density. Loose/compacted state and as-supplied/dry/wet moisture record assumptions; no density or compaction factor is inferred. Changing state, moisture or density units clears density. Bag type or unit changes clear its quantity so a printed label value is not silently reinterpreted.
+
+Bags use net weight or usable volume for the selected material state. Exact decimal fractions of input values and standard unit factors are retained through aggregation, allowance, density and the single final bag ceiling. Multiple sections are not rounded individually; exact volume or weight boundaries cannot add a bag from binary residue. Counts above the safe-integer range and unsupported numeric ranges are rejected. Bag quotes price whole bags; bulk quotes use the full adjusted volume or mass. Display precision affects neither bag count nor quote arithmetic. Blank price remains unquoted and an entered zero remains zero.
+
+The top and article examples are explicit hypothetical product/density/price inputs. Remaining example assumptions are labeled in the result and copied text; entering actual density, bag quantity or price clears that assumption's example flag. Copy includes raw active section measurements, basis, moisture/density, allowance, bag quantity and quote unit, with extra charges excluded. No measurements are persisted or sent to a calculation service.
+
+Static examples and the volume-bag table use the live engine. Formula, guide and FAQ distinguish generic layer fill from polymeric joint coverage, pool-filter equipment requirements and structural depth selection. No paver-joint keyword or alias URL is created. Tests cover exact bag boundaries, mixed units, missing/invalid density, all bag and quote bases, allowance order, state/unit resets, example provenance, local calculation, copy, limits/reset, SEO/FAQ/search, no-JavaScript content and Day/Night at seven widths.

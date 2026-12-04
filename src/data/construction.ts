@@ -1,3 +1,4 @@
+import { sandTool, type SandTool } from "./sand";
 import { millingsTool, type MillingsTool } from "./millings";
 import { asphaltTool, type AsphaltTool } from "./asphalt";
 import { geometryGuidance } from "./geometry-guidance";
@@ -547,6 +548,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       },
     ],
     related: [
+      { label: "Sand Calculator", url: "/construction/sand-calculator/" },
       { label: "Asphalt Millings Calculator", url: "/construction/asphalt-millings-calculator/" },
       { label: "Asphalt Calculator", url: "/construction/asphalt-calculator/" },
       {
@@ -2504,12 +2506,13 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
     ],
   },
 ];
-export type ConstructionTool = GeometryConstructionTool | BoardFootTool | AsphaltTool | MillingsTool;
+export type ConstructionTool = GeometryConstructionTool | BoardFootTool | AsphaltTool | MillingsTool | SandTool;
 export const constructionTools: ConstructionTool[] = [
   ...geometryConstructionTools,
   boardFootTool,
   asphaltTool,
   millingsTool,
+  sandTool,
 ];
 export const constructionUrl = (tool: ConstructionTool) =>
   `/construction/${tool.slug}/`;
