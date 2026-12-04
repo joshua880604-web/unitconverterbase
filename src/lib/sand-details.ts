@@ -13,7 +13,18 @@ export function describeSand(input:SandInput,options:SandOptions,answer:SandAnsw
    push(`section-${i+1}`,`Section ${i+1} volume`,`${footprint} × ${section.depth} ${unit(section.depthUnit)} × quantity ${section.quantity}; after compatible-unit conversion ≈ ${fmt(answer.linesM3[i])} m³ before allowance.`);
   });
   push('net-volume','Combined measured volume',`Sum of all section volumes ≈ ${fmt(answer.netM3)} m³. Section quantities are already included; no bags have been rounded yet.`);
- }else push('net-volume','Known net volume',`${input.volume} ${unit(input.unit)} ≈ ${fmt(answer.netM3)} m³ before allowance.`);
+ }else if(input.mode==='volume')push('net-volume','Known net volume',`${input.volume} ${unit(input.unit)} ≈ ${fmt(answer.netM3)} m³ before allowance.`);
+ else if(input.mode==='weight'||input.stock.kind==='weight'){
+  const amount=input.mode==='weight'?input.weight:input.stock.amount;const id=input.mode==='weight'?input.unit:input.stock.unit;
+  const label=id==='short-ton'?'US short tons':id==='tonne'?'metric tonnes':unit(id);
+  push('net-volume',input.mode==='coverage'?'Available volume from weight':'Net volume from known weight',`${amount} ${label} ÷ matching density ${fmt(answer.densityKgM3!)} kg/m³, after compatible-unit conversion, ≈ ${fmt(answer.netM3)} m³. No fixed tons-to-yards ratio is used.`);
+ }else push('net-volume','Available stock volume',`${input.stock.amount} ${unit(input.stock.unit)} ≈ ${fmt(answer.netM3)} m³.`);
+ if(input.mode==='coverage'){
+  push('coverage','Area covered at entered depth',`${fmt(answer.netM3)} m³ ÷ (${input.depth} ${unit(input.depthUnit)}), after compatible-unit conversion, ≈ ${fmt(answer.coverageM2!)} m² ≈ ${fmt(answer.coverageFt2!)} ft² (${options.basis} basis). No purchasing allowance, bag rounding or quote is applied to existing stock.`);
+  const densityLabel=options.densityUnit==='kg-m3'?'kg/m³':options.densityUnit==='lb-ft3'?'lb/ft³':'US short tons/yd³';
+  if(answer.densityKgM3!==null)push('density',`Density (${options.basis}; ${options.moisture} moisture)`,`${options.density} ${densityLabel} ≈ ${fmt(answer.densityKgM3)} kg/m³. Match available material and the layer state.`);
+  return rows;
+ }
  push('allowance','Order volume including allowance',`${fmt(answer.netM3)} m³ × (1 + ${options.allowancePercent}/100) ≈ ${fmt(answer.requiredM3)} m³ (${options.basis} basis). No compaction factor is inferred.`);
  push('volume-units','Order volume in other units',`${fmt(answer.requiredM3)} m³ ≈ ${fmt(answer.cubicYards)} yd³ ≈ ${fmt(answer.cubicFeet)} ft³.`);
  if(answer.kilograms===null){
