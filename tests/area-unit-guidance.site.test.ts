@@ -47,7 +47,8 @@ try {
   await page.locator("[data-swap]").click();
   assert.equal(await from.inputValue(), "m2");
   assert.equal(await to.inputValue(), "ft2");
-  assert.equal(await results.first().innerText(), "10.76391042 ft²");
+  assert.equal(await results.first().innerText(), "1 ft²");
+  await input.fill("1\n100\n250");
   await page.locator("[data-conversion-example]").nth(1).click();
   assert.equal(await from.inputValue(), "ft2");
   assert.equal(await to.inputValue(), "m2");

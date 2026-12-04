@@ -258,9 +258,10 @@ try {
   await page.locator("[data-swap]").click();
   assert.equal(await page.locator("[data-from]").inputValue(), "inch");
   assert.equal(await page.locator("[data-to]").inputValue(), "cm");
-  assert.equal(await page.locator("[data-result]").textContent(), "6.4516");
+  assert.equal(await page.locator("[data-value]").inputValue(), "1");
+  assert.equal(await page.locator("[data-result]").textContent(), "2.54");
   await page.locator("[data-precision]").selectOption("2");
-  assert.equal(await page.locator("[data-result]").textContent(), "6.45");
+  assert.equal(await page.locator("[data-result]").textContent(), "2.54");
   await page.locator("[data-value]").fill("");
   assert.equal(await page.locator("[data-result]").textContent(), "—");
   assert.equal(await page.locator("[data-copy]").isDisabled(), true);

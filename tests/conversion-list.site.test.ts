@@ -56,7 +56,8 @@ try {
     await page.locator("[data-list-direction]").innerText(),
     /Inches \(in\) → Centimeters \(cm\)/,
   );
-  assert.equal(await results.first().innerText(), "6.45 cm");
+  assert.equal(await results.first().innerText(), "2.54 cm");
+  await input.fill("2.54\n10\n40");
   await page.locator("[data-conversion-example]").first().click();
   assert.equal(await page.locator("[data-value]").inputValue(), "40");
   assert.equal(await page.locator("[data-from]").inputValue(), "cm");
@@ -116,6 +117,7 @@ try {
   await page.locator("[data-swap]").click();
   assert.equal(await page.locator("[data-from]").inputValue(), "oz");
   assert.match(await results.first().innerText(), /kg$/);
+  await input.fill("23\n32\n80");
   await page.locator("[data-conversion-example]").nth(1).click();
   assert.equal(await page.locator("[data-value]").inputValue(), "80");
   assert.equal(await page.locator("[data-from]").inputValue(), "kg");

@@ -50,7 +50,8 @@ try {
     /^"Millimeters \(mm\)","Inches \(in\)"/,
   );
   await page.locator("[data-swap]").click();
-  assert.equal(await results.first().innerText(), "25.4 mm");
+  assert.equal(await results.first().innerText(), "1 mm");
+  await input.fill("1\n6\n12\n25.4");
   await examples.nth(1).click();
   assert.equal(await page.locator("[data-value]").inputValue(), "25.4");
   assert.equal(await page.locator("[data-from]").inputValue(), "mm");

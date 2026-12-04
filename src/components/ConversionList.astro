@@ -4,7 +4,7 @@ const {values,note}=Astro.props;
 ---
 <details class="conversion-list" data-conversion-list data-example={JSON.stringify(values)}>
  <summary>Convert a list</summary>
- <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. Enter one plain number per line, without unit labels or grouping commas. Up to 50 values; blank lines are ignored.</p>
+ <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. Enter one plain number per line, without unit labels or grouping commas. Up to 50 values; blank lines are ignored. Swap units converts valid rows to the new source unit using full values. Selecting a unit directly keeps the entered numbers.</p>
  {note && <p class="list-help" data-list-note>{note}</p>}
  <label class="list-label">Values to convert, one per line
   <textarea data-list-input rows="5" maxlength="5000" spellcheck="false" autocomplete="off" placeholder={values.join('\n')} disabled></textarea>
@@ -36,6 +36,7 @@ const {values,note}=Astro.props;
 <script>
  import {convertList,conversionListCSV,type ConversionListSettings} from '../lib/conversion-list';
  import {getCategory} from '../data/units';
+ import {swapConversionList,type ListSwapMemory} from '../lib/conversion-swap';
  document.querySelectorAll<HTMLElement>('[data-conversion-list]').forEach(panel=>{
   const root=panel.closest<HTMLElement>('[data-converter]')!;
   const input=panel.querySelector<HTMLTextAreaElement>('[data-list-input]')!;
@@ -46,6 +47,9 @@ const {values,note}=Astro.props;
   const select=(key:string)=>root.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
   let settings:ConversionListSettings={category:root.dataset.category!,from:select('from'),to:select('to'),precision:Number(select('precision'))};
   let csv='';
+  let swapMemory:ListSwapMemory|null=null;
+  let swapError:string|null=null;
+  let swapping=false;
   function update(){
    const category=getCategory(settings.category);
    const from=category.units.find(unit=>unit.id===settings.from)!;
@@ -53,6 +57,7 @@ const {values,note}=Astro.props;
    direction.textContent=`${from.name} (${from.symbol}) → ${to.name} (${to.symbol}) · ${settings.precision} decimal places`;
    rows.replaceChildren();copy.disabled=true;csv='';input.removeAttribute('aria-invalid');
    try{
+    if(swapError)throw new Error(swapError);
     const converted=convertList(input.value,settings);
     for(const row of converted){
      const item=document.createElement('li');const source=document.createElement('span');const arrow=document.createElement('span');const target=document.createElement('strong');
@@ -63,12 +68,18 @@ const {values,note}=Astro.props;
     else status.textContent='Enter values to convert a list.';
    }catch(error){status.textContent=error instanceof Error?error.message:'Check the list.';input.setAttribute('aria-invalid','true');}
   }
-  input.disabled=false;input.addEventListener('input',update);
+  input.disabled=false;input.addEventListener('input',()=>{swapMemory=null;swapError=null;update();});
   panel.querySelector<HTMLButtonElement>('[data-list-example]')!.disabled=false;
   panel.querySelector<HTMLButtonElement>('[data-list-clear]')!.disabled=false;
-  panel.querySelector('[data-list-example]')!.addEventListener('click',()=>{input.value=(JSON.parse(panel.dataset.example!) as number[]).join('\n');update();input.focus();});
-  panel.querySelector('[data-list-clear]')!.addEventListener('click',()=>{input.value='';update();input.focus();});
-  root.addEventListener('conversionchange',event=>{settings=(event as CustomEvent<ConversionListSettings>).detail;update();});
+  panel.querySelector('[data-list-example]')!.addEventListener('click',()=>{swapMemory=null;swapError=null;input.value=(JSON.parse(panel.dataset.example!) as number[]).join('\n');update();input.focus();});
+  panel.querySelector('[data-list-clear]')!.addEventListener('click',()=>{swapMemory=null;swapError=null;input.value='';update();input.focus();});
+  root.addEventListener('conversionswap',event=>{
+   swapping=true;
+   if(swapError)return;
+   try{const next=swapConversionList(input.value,(event as CustomEvent<ConversionListSettings>).detail,swapMemory);input.value=next.text;swapMemory=next.memory;}
+   catch(error){swapMemory=null;swapError=`List was not swapped: ${error instanceof Error?error.message:'Check the values.'} Edit the values in the displayed source unit or clear the list.`;}
+  });
+  root.addEventListener('conversionchange',event=>{const next=(event as CustomEvent<ConversionListSettings>).detail;if(!swapping&&(next.category!==settings.category||next.from!==settings.from||next.to!==settings.to)){swapMemory=null;swapError=null;}settings=next;swapping=false;update();});
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv);status.textContent='List copied as CSV.';}catch{status.textContent='Copy unavailable. Select and copy the displayed values.';}});
   update();
  });

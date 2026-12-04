@@ -44,7 +44,8 @@ try {
   await page.locator("[data-swap]").click();
   assert.equal(await from.inputValue(), "bar");
   assert.equal(await to.inputValue(), "psi");
-  assert.equal(await results.first().innerText(), "-145.04 psi");
+  assert.equal(await results.first().innerText(), "-10 psi");
+  await input.fill("-10\n0\n32");
   await page.locator("[data-conversion-example]").first().click();
   assert.equal(await from.inputValue(), "psi");
   assert.equal(await to.inputValue(), "bar");

@@ -132,8 +132,8 @@ try {
   assert.equal(await decimalMode.isChecked(), true);
   assert.equal(await from.inputValue(), "oz");
   assert.equal(await to.inputValue(), "lb");
-  assert.equal(await main.inputValue(), "10.5");
-  assert.equal(await result.innerText(), "0.65625");
+  assert.equal(await main.inputValue(), "168");
+  assert.equal(await result.innerText(), "10.5");
   assert.equal(await compoundMode.isDisabled(), true);
   await examples.nth(1).click();
   await compoundMode.check();
@@ -184,9 +184,10 @@ try {
   await page.locator("[data-swap]").click();
   await listCopy.click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^"Kilograms \(kg\)","Pounds \(lb\)"/);
+  const swappedList = await listInput.inputValue();
   await examples.first().click();
   assert.equal(await precision.inputValue(), "8");
-  assert.equal(await listInput.inputValue(), "10\n12\n50\n150");
+  assert.equal(await listInput.inputValue(), swappedList);
   await decimalMode.focus();
   await decimalMode.press("ArrowRight");
   assert.equal(await compoundMode.isChecked(), true);

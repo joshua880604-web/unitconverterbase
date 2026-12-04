@@ -41,7 +41,8 @@ try {
   await page.locator("[data-swap]").click();
   assert.equal(await from.inputValue(), "yd3");
   assert.equal(await to.inputValue(), "ft3");
-  assert.equal(await results.first().innerText(), "243 ft³");
+  assert.equal(await results.first().innerText(), "9 ft³");
+  await input.fill("9\n27\n30\n54");
   await page.locator("[data-conversion-example]").first().click();
   assert.equal(await from.inputValue(), "ft3");
   assert.equal(await to.inputValue(), "yd3");
