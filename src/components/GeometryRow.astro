@@ -93,6 +93,7 @@ const {
         <select data-method>
           <option value="dimensions">Length × width × depth</option>
           <option value="area-depth">Area × depth</option>
+          {sand && <option value="cylinder">Round sandbox / inside diameter</option>}
         </select>
       )}
     </label>
@@ -150,17 +151,17 @@ const {
       />
     </label>
   </div>
-  {(mode === "area" || tube || postHole) && (
+  {(mode === "area" || tube || postHole || sand) && (
     <div data-circle hidden={!tube && !postHole}>
       <label>
-        {postHole ? "Hole diameter" : tube ? "Inside diameter" : "Diameter"}
+        {postHole ? "Hole diameter" : tube || sand ? "Inside diameter" : "Diameter"}
         <input
           data-diameter
           type="number"
           min="0"
           step="any"
           inputmode="decimal"
-          value={initial ? 12 : undefined}
+          value={initial ? sand ? 6 : 12 : undefined}
         />
       </label>
     </div>

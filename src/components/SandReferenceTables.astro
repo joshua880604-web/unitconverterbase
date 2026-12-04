@@ -1,0 +1,22 @@
+---
+import {sandDensityReference,sandCoverageReference} from '../data/sand-reference';
+import {formatResult} from '../lib/conversion';
+const fmt=(value:number)=>formatResult(value,4);
+---
+<section id="weight-reference" class="section sand-reference"><h2>How much does a cubic yard of sand weigh?</h2>
+ <p>One cubic yard is 27 ft³. Multiply that volume by the bulk density for the same product, moisture and material state. The three densities below are hypothetical arithmetic scenarios, not standard values for play, dry, wet or masonry sand.</p>
+ <div class="table-scroll" role="region" aria-label="Cubic yard weight scenarios" tabindex="0"><table><caption>1 yd³; illustrative density; no allowance</caption><thead><tr><th scope="col">Assumed lb/ft³</th><th scope="col">Weight (lb)</th><th scope="col">US short tons</th><th scope="col">Load scenario</th></tr></thead><tbody>{sandDensityReference.map(row=><tr><th scope="row">{row.density}</th><td>{fmt(row.answer.pounds!)}</td><td>{fmt(row.answer.shortTons!)}</td><td><button type="button" class="geometry-button" data-sand-reference={JSON.stringify(row.example)} aria-label={`Load cubic yard weight at ${row.density} pounds per cubic foot`} disabled>Use density {row.density}</button></td></tr>)}</tbody></table></div>
+ <p>At the illustrative 100 lb/ft³, 27 × 100 = 2,700 lb = 1.35 US short tons. A US short ton is 2,000 lb; a metric tonne is 1,000 kg. Use your supplier’s matching density for an actual estimate.</p>
+</section>
+<section id="coverage-reference" class="section sand-reference"><h2>Sand coverage by layer depth</h2>
+ <p>Coverage = usable volume ÷ depth. Weight-based coverage also needs matching density. Greater depth uses the same stock over less area; these depths illustrate the calculation and are not recommended specifications.</p>
+ <div class="table-scroll" role="region" aria-label="Sand coverage scenarios by depth" tabindex="0"><table><caption>Existing stock; no allowance or losses. The 1 US short ton column assumes a hypothetical 100 lb/ft³.</caption><thead><tr><th scope="col">Depth (in)</th><th scope="col">1 yd³ covers (ft²)</th><th scope="col">1 US short ton covers (ft²)</th><th scope="col">Load stock</th></tr></thead><tbody>{sandCoverageReference.map(row=><tr><th scope="row">{row.depth}</th><td>{fmt(row.volume.answer.coverageFt2!)}</td><td>{fmt(row.weight.answer.coverageFt2!)}</td><td><div class="reference-actions"><button type="button" class="geometry-button" data-sand-reference={JSON.stringify(row.volume.example)} aria-label={`Load 1 cubic yard coverage at ${row.depth} inches`} disabled>Use 1 yd³</button><button type="button" class="geometry-button" data-sand-reference={JSON.stringify(row.weight.example)} aria-label={`Load 1 US short ton coverage at ${row.depth} inches`} disabled>Use 1 US ton</button></div></td></tr>)}</tbody></table></div>
+ <p>At 2 inches, 1 yd³ covers 162 ft². One US short ton at the stated hypothetical density occupies 20 ft³ and covers 120 ft². Enter usable volume or density for the intended loose or compacted layer state; no automatic compaction factor is applied. Table values display up to 4 decimal places; loaded scenarios retain their full inputs.</p>
+</section>
+<style>
+ .sand-reference{min-width:0;}.table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-block:16px;}
+ table{width:100%;border-collapse:collapse;min-width:440px;font-size:13px;font-variant-numeric:tabular-nums;}
+ caption{padding:12px;text-align:left;caption-side:top;color:var(--helper-text);font-size:12px;line-height:1.6;}
+ th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}th{color:var(--label-text);}thead{background:var(--tint-bg);}
+ button{min-height:44px;white-space:normal;}.reference-actions{display:flex;flex-wrap:wrap;gap:8px;}
+</style>

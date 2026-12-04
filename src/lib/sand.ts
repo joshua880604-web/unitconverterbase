@@ -5,7 +5,8 @@ import type { DensityUnit } from '../data/gravel';
 import { lengthFraction } from './geometry-fractions';
 import { add, decimal, divide, fraction, fractionNumber, multiply, type Fraction } from './decimal-fraction';
 import type { VolumeSection } from './geometry';
-export type SandSection = VolumeSection & {mode:'dimensions'|'area-depth'};
+import {piLower,piUpper} from './pi-bounds';
+export type SandSection = VolumeSection & {mode:'dimensions'|'area-depth'|'cylinder'};
 export type SandStock = {kind:'volume'|'weight';amount:number;unit:string};
 export type SandInput = {mode:'dimensions';sections:SandSection[]} | {mode:'volume';volume:number;unit:string}
  | {mode:'weight';weight:number;unit:string}
@@ -62,19 +63,23 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
   const coverage=input.mode==='coverage';
   if(coverage&&(options.allowancePercent!==0||options.packaging!==undefined||options.unitPrice!==undefined))throw new Error('Coverage uses existing stock only: no purchasing allowance, bag order or material quote.');
   const density=options.density===undefined?undefined:densityFraction(options.density,options.densityUnit);
-  let net=fraction(0n);let sourceMass:Fraction|undefined;const linesM3:number[]=[];
+  let net=fraction(0n);let netUpper=fraction(0n);let hasCircular=false;let sourceMass:Fraction|undefined;const linesM3:number[]=[];
   if(input.mode==='dimensions'){
     if(!input.sections.length||input.sections.length>20)throw new Error('Enter between 1 and 20 sand sections.');
     for(const section of input.sections){
       if(!Number.isSafeInteger(section.quantity)||section.quantity<1)throw new Error('Section quantity must be a positive whole number.');
       const depth=lengthFraction(positive(section.depth,'Layer depth'),section.depthUnit);
-      let area:Fraction;
+      let area:Fraction;let upperArea:Fraction|undefined;
       if(section.mode==='dimensions')area=multiply(lengthFraction(positive(section.length!,'Length'),section.unit),lengthFraction(positive(section.width!,'Width'),section.unit));
       else if(section.mode==='area-depth'){
         if(!areaInputUnits.some(unit=>unit.id===section.areaUnit))throw new Error('Choose square feet or square meters for area.');
         area=multiply(decimal(positive(section.area!,'Area')),factor('area',section.areaUnit!));
-      }else throw new Error('Choose dimensions or known area for each section.');
+      }else if(section.mode==='cylinder'){
+        const radius=divide(lengthFraction(positive(section.diameter!,'Inside diameter'),section.unit),decimal(2));
+        const squared=multiply(radius,radius);area=multiply(squared,piLower);upperArea=multiply(squared,piUpper);hasCircular=true;
+      }else throw new Error('Choose rectangular dimensions, known area or an inside diameter for each section.');
       const volume=multiply(multiply(area,depth),decimal(section.quantity));
+      netUpper=add(netUpper,multiply(multiply(upperArea??area,depth),decimal(section.quantity)));
       linesM3.push(represented(volume,'Section volume'));net=add(net,volume);
     }
   }else if(input.mode==='volume'){
@@ -91,7 +96,9 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
       net=divide(sourceMass,density);
     }
   }else throw new Error('Choose dimensions, known volume, known weight or coverage.');
-  const required=multiply(net,divide(add(decimal(100),decimal(options.allowancePercent)),decimal(100)));
+  if(!hasCircular)netUpper=net;
+  const allowance=divide(add(decimal(100),decimal(options.allowancePercent)),decimal(100));
+  const required=multiply(net,allowance);const requiredUpper=multiply(netUpper,allowance);
   const netM3=represented(net,'Measured volume');const requiredM3=represented(required,'Volume including allowance');
   const cubicYards=represented(divide(required,volumeFactor('yd3')),'Cubic yards');
   const cubicFeet=represented(divide(required,volumeFactor('ft3')),'Cubic feet');
@@ -103,17 +110,21 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
   const tonnes=mass?represented(divide(mass,thousand),'Metric tonnes'):null;
   let bags:number|null=null;let unroundedBags:number|null=null;let partialBag:boolean|null=null;
   if(options.packaging){
-    const pack=options.packaging;positive(pack.amount,'Usable quantity per bag');let ratio:Fraction;
+    const pack=options.packaging;positive(pack.amount,'Usable quantity per bag');let ratio:Fraction;let upperRatio:Fraction;
     if(pack.kind==='volume'){
       if(!sandBagVolumeUnits.some(unit=>unit.id===pack.unit))throw new Error('Choose cubic feet, liters or cubic meters per bag.');
       ratio=divide(required,multiply(decimal(pack.amount),volumeFactor(pack.unit)));
+      upperRatio=divide(requiredUpper,multiply(decimal(pack.amount),volumeFactor(pack.unit)));
     }else if(pack.kind==='weight'){
       if(!sandBagWeightUnits.some(unit=>unit.id===pack.unit))throw new Error('Choose pounds or kilograms per bag.');
       if(!mass)throw new Error('Enter matching sand density to calculate bags sold by weight.');
       ratio=divide(mass,multiply(decimal(pack.amount),factor('weight',pack.unit)));
+      upperRatio=hasCircular?divide(multiply(requiredUpper,density!),multiply(decimal(pack.amount),factor('weight',pack.unit))):ratio;
     }else throw new Error('Choose bulk, volume bags or weight bags.');
-    partialBag=ratio.n%ratio.d!==0n;
+    partialBag=hasCircular||ratio.n%ratio.d!==0n;
     const ceiling=ratio.n/ratio.d+(partialBag?1n:0n);
+    const upperCeiling=upperRatio.n/upperRatio.d+(upperRatio.n%upperRatio.d!==0n?1n:0n);
+    if(ceiling!==upperCeiling)throw new Error('This circular bag quantity is too close to a whole-bag boundary to resolve safely.');
     if(ceiling>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('The required bag count is too large to represent safely.');
     bags=Number(ceiling);unroundedBags=represented(ratio,'Unrounded bag equivalent');
   }
@@ -134,5 +145,5 @@ export function calculateSand(input:SandInput,options:SandOptions=defaultSandOpt
   const area=coverage?divide(net,lengthFraction(positive(input.depth,'Layer depth'),input.depthUnit)):undefined;
   const coverageM2=area?represented(area,'Coverage area'):null;
   const coverageFt2=area?represented(divide(area,factor('area','ft2')),'Coverage in square feet'):null;
-  return {netM3,requiredM3,cubicYards,cubicFeet,linesM3,densityKgM3,kilograms,pounds,shortTons,tonnes,bags,unroundedBags,partialBag,cost,coverageM2,coverageFt2};
+  return {netM3,requiredM3,cubicYards,cubicFeet,linesM3,densityKgM3,kilograms,pounds,shortTons,tonnes,bags,unroundedBags,partialBag,cost,coverageM2,coverageFt2,hasCircular};
 }

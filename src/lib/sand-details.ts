@@ -9,10 +9,11 @@ export function describeSand(input:SandInput,options:SandOptions,answer:SandAnsw
  const rows:SandDetail[]=[];const push=(id:string,label:string,value:string)=>rows.push({id,label,value});
  if(input.mode==='dimensions'){
   input.sections.forEach((section,i)=>{
-   const footprint=section.mode==='dimensions'?`${section.length} ${unit(section.unit!)} × ${section.width} ${unit(section.unit!)}`:`${section.area} ${unit(section.areaUnit!)}`;
+   const footprint=section.mode==='cylinder'?`π × (${section.diameter} ${unit(section.unit!)} inside diameter ÷ 2)²`:section.mode==='dimensions'?`${section.length} ${unit(section.unit!)} × ${section.width} ${unit(section.unit!)}`:`${section.area} ${unit(section.areaUnit!)}`;
    push(`section-${i+1}`,`Section ${i+1} volume`,`${footprint} × ${section.depth} ${unit(section.depthUnit)} × quantity ${section.quantity}; after compatible-unit conversion ≈ ${fmt(answer.linesM3[i])} m³ before allowance.`);
   });
   push('net-volume','Combined measured volume',`Sum of all section volumes ≈ ${fmt(answer.netM3)} m³. Section quantities are already included; no bags have been rounded yet.`);
+  if(answer.hasCircular)push('circle-method','Inside diameter and radius','Circle area uses π × (inside diameter ÷ 2)². Rounded radius, area or volume displays never determine the whole-bag count.');
  }else if(input.mode==='volume')push('net-volume','Known net volume',`${input.volume} ${unit(input.unit)} ≈ ${fmt(answer.netM3)} m³ before allowance.`);
  else if(input.mode==='weight'||input.stock.kind==='weight'){
   const amount=input.mode==='weight'?input.weight:input.stock.amount;const id=input.mode==='weight'?input.unit:input.stock.unit;
