@@ -1,0 +1,32 @@
+<section id="cubic-volume-guide" class="section" aria-labelledby="cubic-volume-title">
+  <h2 id="cubic-volume-title">Why one cubic yard contains 27 cubic feet</h2>
+  <figure>
+    <svg viewBox="0 0 360 350" role="img" aria-labelledby="cubic-volume-svg-title cubic-volume-svg-desc">
+      <title id="cubic-volume-svg-title">A one-cubic-yard cube with three-foot edges</title>
+      <desc id="cubic-volume-svg-desc">Each edge is divided into three one-foot sections. Three layers of nine one-cubic-foot cubes fill a cubic yard, for a total of 27 cubic feet.</desc>
+      <g stroke="var(--diagram-stroke)" stroke-width="2" stroke-linejoin="round">
+        <path d="M180 26L324 98L180 170L36 98Z" fill="var(--diagram-bg)" />
+        <path d="M36 98L180 170V314L36 242Z" fill="var(--tint-bg)" />
+        <path d="M180 170L324 98V242L180 314Z" fill="var(--diagram-bg)" />
+      </g>
+      <g fill="none" stroke="var(--diagram-guide)" stroke-width="1">
+        <path d="M228 50L84 122M276 74L132 146M132 50L276 122M84 74L228 146" />
+        <path d="M84 122V266M132 146V290M36 146L180 218M36 194L180 266" />
+        <path d="M228 146V290M276 122V266M180 218L324 146M180 266L324 194" />
+      </g>
+      <g fill="var(--diagram-text)" font-family="Arial, sans-serif" font-size="15" text-anchor="middle">
+        <text x="101" y="298" transform="rotate(26.565 101 298)">3 ft = 1 yd</text>
+        <text x="259" y="298" transform="rotate(-26.565 259 298)">3 ft = 1 yd</text>
+        <text x="345" y="170" transform="rotate(-90 345 170)">3 ft = 1 yd</text>
+      </g>
+    </svg>
+    <figcaption>3 ft × 3 ft × 3 ft = 27 ft³ = 1 yd³. Each small cube represents 1 ft³. Schematic diagram.</figcaption>
+  </figure>
+  <p>A length factor of 3 becomes an area factor of 3² = 9 and a volume factor of 3³ = 27. Use the factor that matches the measurement: feet for length, square feet for area, and cubic feet for volume.</p>
+  <p>Have length, width and depth instead of a recorded volume? Use the <a href="/construction/cubic-yard-calculator/">Cubic Yard Calculator</a> to calculate volume from dimensions.</p>
+</section>
+<style>
+  figure{margin:20px 0;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  svg{display:block;width:100%;max-width:360px;height:auto;margin:auto;}
+  figcaption{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center;}
+</style>

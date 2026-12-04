@@ -118,7 +118,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -129,6 +129,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "us-gallons-to-liters",
     "psi-to-bar",
     "bar-to-psi",
+    "cubic-feet-to-cubic-yards",
+    "cubic-yards-to-cubic-feet",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
@@ -140,6 +142,23 @@ test("only the selected landing pages own the list questions and seeded values",
       [toolUrl(tools.find(tool => tool.slug === slug)!)],
     );
   }
+});
+
+test("cubic-volume lists apply the cubed length factor to fractional and repeated volumes", () => {
+  const settings = { category: "volume", from: "ft3", to: "yd3", precision: 6 };
+  assert.deepEqual(convertList("0\n9\n27\n30\n54", settings).map(row => row.formatted), ["0", "0.333333", "1", "1.111111", "2"]);
+  assert.deepEqual(convertList("0\n0.25\n0.5\n1\n2", { ...settings, from: "yd3", to: "ft3" }).map(row => row.formatted), ["0", "6.75", "13.5", "27", "54"]);
+  assert.equal(convertList("27\n27", settings).length, 2, "Duplicate records remain independent rows");
+});
+test("cubic-volume list rounding preserves full values for subsequent material calculations", () => {
+  const settings = { category: "volume", from: "ft3", to: "yd3", precision: 8 };
+  const full = convertList("9\n30", settings);
+  const rounded = convertList("9\n30", { ...settings, precision: 0 });
+  assert.deepEqual(full.map(row => row.formatted), ["0.33333333", "1.11111111"]);
+  assert.deepEqual(rounded.map(row => row.formatted), ["3e-1", "1"]);
+  assert.deepEqual(full.map(row => row.result), rounded.map(row => row.result));
+  assert.deepEqual(full.map(row => row.input), ["9", "30"]);
+  assert.equal(convertList("1", { ...settings, from: "yd3", to: "l", precision: 9 })[0].formatted, "764.554857984");
 });
 
 test("pressure lists preserve signed readings and zero without an atmospheric offset", () => {

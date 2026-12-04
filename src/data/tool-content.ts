@@ -6,6 +6,7 @@ export interface ToolContent {
   guidance?: { title: string; paragraphs: string[] };
   gallonComparison?: { source: "liters" | "gallons"; values: number[] };
   pressureReference?: { gaugeValue: number };
+  cubicVolumeGuide?: boolean;
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -530,6 +531,11 @@ export const toolContent: Record<string, ToolContent> = {
       "ft³ to yd³",
       "convert cubic feet to cubic yards",
     ],
+    listValues: [9, 27, 30, 54],
+    listNote:
+      "Enter volumes already measured in the selected source unit. Rows are converted independently, without a total, bag count, waste factor or compaction adjustment. Keep the original volume precision until your final ordering calculation.",
+    guidance: conversionGuidance.cubicFeet,
+    cubicVolumeGuide: true,
     introduction:
       "Convert a volume already measured in cubic feet into cubic yards for soil, mulch, or concrete estimates. If you only have dimensions, calculate length × width × depth in feet first.",
     inputHint:
@@ -559,6 +565,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of cubic-foot volumes to cubic yards?",
+        answer:
+          "Yes. Open Convert a list and enter up to 50 plain numbers, one per line, with Cubic feet as the source and Cubic yards as the destination. Each row uses the selected unit pair and precision. Copy CSV includes unit headers and the displayed results. The rows are not summed, and no waste or compaction adjustment is applied.",
+      },
       {
         question: "Does this tell me how much extra material to order?",
         answer:
@@ -1164,6 +1175,11 @@ export const toolContent: Record<string, ToolContent> = {
       "yd³ to ft³",
       "convert cubic yards to cubic feet",
     ],
+    listValues: [0.25, 0.5, 1, 2],
+    listNote:
+      "Use one recorded volume per line, with all entries in the selected source unit. This converts volume only; bag counts, coverage depth, material density and ordering allowances are separate calculations. CSV contains the displayed precision.",
+    guidance: conversionGuidance.cubicYards,
+    cubicVolumeGuide: true,
     introduction:
       "Express a bulk volume in cubic feet when the original order or record uses cubic yards. This helps compare a bulk volume with labeled bag sizes or measurements recorded in cubic feet.",
     inputHint: "Enter a volume in cubic yards, such as 0.5 or 2.",
@@ -1192,6 +1208,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several cubic-yard quantities to cubic feet together?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numbers, one per line, including decimal quantities such as 0.5 cubic yard. Keep Cubic yards as the source and Cubic feet as the destination. It converts every row independently and copies the displayed results as CSV with unit headers. It does not round to full bags or infer a material weight.",
+      },
       {
         question: "Can I turn this cubic-foot result into a material weight?",
         answer:

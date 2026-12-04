@@ -63,4 +63,20 @@ export const conversionGuidance = {
       "A pressure difference uses the same scale factor: a drop of 0.2 bar has a magnitude of approximately 2.900755 psi. If two readings are subtracted first, use the same pressure reference for both. Display precision does not improve a gauge’s resolution, and a converted pressure label alone does not specify an appropriate tire setting or equipment operating limit.",
     ],
   },
+  cubicFeet: {
+    title: "Convert a volume, then consider the material allowance",
+    paragraphs: [
+      "Divide a cubic-foot volume by 27. The factor is cubed because each of a cubic yard’s three edges is 3 ft: 3 × 3 × 3 = 27 ft³. Dividing by 3 would convert a length, not a volume. For example, 9 ft³ is one third of a cubic yard, approximately 0.333333 yd³.",
+      "If your record contains dimensions instead of volume, put length, width and depth in compatible units first. A 10 ft by 6 ft bed with a 6 inch depth contains 10 × 6 × (6 ÷ 12) = 30 ft³ before material allowances. Square feet alone describe area and cannot determine cubic yards without a depth.",
+      "The conversion preserves the stated volume. Loose, placed and compacted material can have different volumes, so record which condition a measurement describes. Compaction, settling, waste, supplier order increments and density require separate material information. The list converts each recorded volume independently; it does not total a delivery or apply an allowance.",
+    ],
+  },
+  cubicYards: {
+    title: "Use cubic feet to compare a bulk volume with bag labels",
+    paragraphs: [
+      "Multiply cubic yards by exactly 27 to get cubic feet. Half a cubic yard is 0.5 yd³, or 13.5 ft³. Confirm that a supplier’s word yard means a cubic yard of volume; a linear yard or square yard measures a different quantity.",
+      "Compare like-for-like stated volumes before finding a bag count. One cubic yard is 27 ft³, equivalent to nine bags labeled 3 ft³ each. With 2 ft³ bags, the same calculation gives 13.5 nominal bags, requiring 14 whole bags if purchasing only full bags, before any separate allowance. The converter returns the volume and does not perform purchase rounding.",
+      "Coverage also needs a depth: 54 ft³ spread uniformly at 0.5 ft depth covers 108 ft² geometrically. Actual yield can vary with placement and settling. To estimate mass, use an appropriate bulk density and moisture or compaction condition. Use the list for separate volume records and retain sufficient precision until any later ordering calculation.",
+    ],
+  },
 };
