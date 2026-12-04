@@ -1,0 +1,35 @@
+---
+import {ga4MeasurementId} from '../data/analytics';
+---
+{import.meta.env.PROD && <script is:inline data-ga4={ga4MeasurementId} define:vars={{measurementId:ga4MeasurementId}}>
+ (() => {
+  // Keep local development and Cloudflare preview visits out of production reports.
+  if (location.protocol !== 'https:' || location.port || !['unitconverterbase.com', 'www.unitconverterbase.com'].includes(location.hostname) || window.__unitConverterGa4) return;
+  window.__unitConverterGa4 = true;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  const pageLocation = location.origin + location.pathname;
+  let pageReferrer = '';
+  try { pageReferrer = new URL(document.referrer).origin; } catch {}
+  gtag('set', {page_location: pageLocation, page_referrer: pageReferrer});
+  gtag('js', new Date());
+  gtag('config', measurementId, {
+   send_page_view: false,
+   page_location: pageLocation,
+   page_referrer: pageReferrer,
+   allow_google_signals: false,
+   allow_ad_personalization_signals: false
+  });
+  gtag('event', 'page_view', {
+   page_location: pageLocation,
+   page_referrer: pageReferrer,
+   page_title: document.title
+  });
+  const script = document.createElement('script');
+  script.async = true;
+  script.dataset.ga4Loader = measurementId;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+  document.head.appendChild(script);
+ })();
+</script>}

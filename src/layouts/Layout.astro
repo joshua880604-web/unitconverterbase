@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import ThemeSwitch from "../components/ThemeSwitch.astro";
+import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import { categories } from "../data/units";
 import { informationPages } from "../data/site";
 interface Props {
@@ -42,6 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Unit Converter Base" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <GoogleAnalytics />
   </head>
   <body>
     <a class="skip-link" href="#main">
