@@ -344,9 +344,11 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "how to calculate how much gravel i need",
       "how much gravel do i need calculator",
       "gravel cost calculator",
+      "gravel coverage calculator",
+      "gravel weight to volume calculator",
     ],
     description:
-      "Estimate gravel volume, US short tons, metric tonnes, and material cost. Add sections, enter supplier bulk density, and adjust a clearly labeled volume allowance.",
+      "Estimate gravel volume, weight, material cost and area covered. Convert known weight using matching supplier density, or plan an order from measured sections.",
     introduction:
       "Estimate landscaping gravel for a measured footprint and depth. Combine sections of the same material, then use its bulk density to estimate weight. Choose the general reference example or enter supplier density for pea gravel, driveway aggregate, or another material. Calculate separate batches when materials have different densities.",
     guidance: gravelGuidance,
@@ -355,6 +357,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Choose a material and confirm its bulk density and unit. The general reference starts at 1,680 kg/m³. Pea gravel, driveway aggregate, and custom selections require your supplier’s density.",
       "Optionally enter a volume allowance from 0% to 100%. The allowance increases the volume and estimated weight together. Keep 0% for measured geometric volume.",
       "Read cubic yards, cubic feet, cubic meters, US short tons, and metric tonnes. To estimate material cost, enter a USD price and choose the matching price basis.",
+      "Choose Known net weight to convert a weight-based requirement to volume, or Available gravel to find area covered from usable stock and intended depth. These tasks start with blank density. Coverage from volume needs no density and applies no purchasing allowance or quote.",
     ],
     formulaHeading: "Gravel volume and weight formulas",
     formulas: [
@@ -380,6 +383,8 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
         label: "Optional material cost",
         equation: "cost = estimated amount × entered price for that same unit",
       },
+      {label:"Known weight to volume",equation:"volume = known weight ÷ matching bulk density; a US short ton is 2,000 lb and a metric tonne is 1,000 kg"},
+      {label:"Existing-stock coverage",equation:"area covered = usable stock volume ÷ intended layer depth; stock volume = stock weight ÷ matching bulk density when using weight"},
     ],
     note: "The initial 1,680 kg/m³ comes from the metric starting density in Fick Supply’s public gravel calculator. It is an editable reference example. Bulk density includes spaces between particles and varies with grading, moisture, and loose or compacted condition. Use a supplier value that matches your project. A percentage allowance is a planning adjustment and does not model compaction. Cost is material-only and excludes delivery, labor, and tax.",
     sources: [
@@ -520,6 +525,9 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "Weight uses the reference density only. Confirm your product’s bulk density before ordering.",
     faqs: [
       { question: gravelGuidance.question, answer: gravelGuidance.answer },
+      {question:"How much area does a cubic yard of gravel cover?",answer:"One cubic yard is 27 ft³. Divide that volume by the intended layer depth in feet. At an illustrative 2-inch depth, 27 ÷ (2/12) = 162 ft² before losses or changes in material state. Use Available gravel for your actual usable stock and depth. The example is not a depth recommendation."},
+      {question:"How many cubic yards are in a US short ton of gravel?",answer:"Volume depends on matching bulk density. At a hypothetical 100 lb/ft³, a US short ton (2,000 lb) occupies 20 ft³, or about 0.740741 yd³. Choose Known net weight and enter your supplier’s density. A metric tonne is 1,000 kg and is a different mass unit; there is no universal tons-to-yards factor."},
+      {question:"Does an allowance increase the gravel I already have?",answer:"No. The Available gravel task uses existing usable stock and ignores purchasing allowance and quote controls. A purchasing allowance increases an order requirement in the dimensions or known-net-weight task. Stock coverage assumes the entered volume or density matches the intended layer state and does not infer compaction or losses."},
       {
         question: "How much gravel do I need for a driveway?",
         answer:

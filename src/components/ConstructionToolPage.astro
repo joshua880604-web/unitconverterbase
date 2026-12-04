@@ -7,6 +7,7 @@ import { calculateConcrete, defaultConcreteOptions } from "../lib/concrete";
 import Layout from "../layouts/Layout.astro";
 import { calculateGravel, defaultGravelOptions } from "../lib/gravel";
 import GeometryCalculator from "./GeometryCalculator.astro";
+import GravelStockGuide from './GravelStockGuide.astro';
 import {
   type GeometryConstructionTool,
 } from "../data/construction";
@@ -91,6 +92,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
       <a href="#instructions">How to use</a>
       <a href="#formula">Formulas</a>
       {tool.guidance && <a href="#planning-guide">Planning guide</a>}
+      {tool.estimator === "gravel" && <a href="#stock-guide">Weight & coverage</a>}
       <a href="#examples">Examples</a>
       <a href="#reference-table">Reference table</a>
       <a href="#faq">FAQ</a>
@@ -162,6 +164,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
             </article>
           ))}
         </section>
+        {tool.estimator === "gravel" && <GravelStockGuide />}
         <section id="faq" class="section">
           <h2>Frequently asked questions</h2>
           {tool.faqs.map((faq) => (

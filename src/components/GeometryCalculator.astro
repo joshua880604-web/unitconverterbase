@@ -9,6 +9,7 @@ import ConcreteSlabDiagram from "./ConcreteSlabDiagram.astro";
 import ConcreteStepsDiagram from "./ConcreteStepsDiagram.astro";
 import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
 import GravelOptions from "./GravelOptions.astro";
+import GravelStockFields from "./GravelStockFields.astro";
 import GeometryRow from "./GeometryRow.astro";
 import type { GeometryMode } from "../lib/geometry";
 interface Props {
@@ -75,6 +76,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       <span></span> Calculated on your device
     </span>
   </div>
+  {material === "gravel" && <GravelStockFields />}
   <p class="geometry-help">
     {material === "concrete-wall"
       ? "Estimate poured concrete for rectangular wall segments. Enter the wall face and thickness, then subtract non-overlapping door or window openings through the full thickness."
@@ -110,7 +112,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </p>
   {!material && <GeometryMeasurementGuide mode={mode} />}
   {material === "concrete-wall" && <WallMeasurementGuide kind="poured" />}
-  {material === "gravel" && <GravelMeasurementGuide />}
+  {material === "gravel" && <div data-gravel-measure><GravelMeasurementGuide /></div>}
   {material === "concrete-tube" && <ConcreteTubeDiagram />}
   {material === "concrete-steps" && <ConcreteStepsDiagram />}
   {material === "concrete-slab" && <ConcreteSlabDiagram />}
@@ -248,6 +250,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import {installGravelStock} from '../scripts/gravel-stock';
   import { wallMeasurementDetails } from "../lib/wall-details";
   import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
   import { normalizeGravelExample } from "../lib/gravel-example";
@@ -360,6 +363,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
                   ? "Area"
                   : "Section";
     let copyText = "";
+    const stockController = gravel ? installGravelStock(root, update) : undefined;
     const costNext = root.querySelector<HTMLButtonElement>(
       "[data-slab-cost-next]",
     );
@@ -586,6 +590,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
           };
     }
     function update() {
+      stockController?.sync();
+      if (stockController?.active) { copyText = stockController.update(); return; }
       nextUrl = "";
       if (costNext) costNext.disabled = true;
       const rows = [...sections.querySelectorAll<HTMLElement>("[data-section]")];
@@ -1077,6 +1083,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         ?.focus();
     });
     root.querySelector("[data-reset]")!.addEventListener("click", () => {
+      stockController?.reset();
       sections.innerHTML = original;
       precision.value = "4";
       if (
@@ -1134,6 +1141,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
         button.disabled = false;
         button.addEventListener("click", () => {
           const example = normalizeGravelExample(JSON.parse(button.dataset.gravel!));
+          stockController?.showDimensions();
           fillSlabSections(sections, template, example.sections);
           materialSelect.value = example.material;
           density.value = String(example.options.density);
@@ -1228,3 +1236,6 @@ const concrete = material?.startsWith("concrete-") ?? false;
     update();
   });
 </script>
+<style>
+  [data-material-estimate="gravel"] .copy-button {min-height:44px;}
+</style>
