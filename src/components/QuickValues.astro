@@ -1,0 +1,8 @@
+---
+interface Props { values: number[]; symbol: string; }
+const { values, symbol } = Astro.props;
+---
+<div class="quick-values" role="group" aria-label="Common input values">
+  <span>Try a value</span>
+  {values.map(value => <button type="button" data-quick-value={value} aria-label={`Convert ${value} ${symbol}`}>{value}</button>)}
+</div>

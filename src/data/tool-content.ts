@@ -11,6 +11,7 @@ export interface ToolContent {
   allowPoundsOunces?: boolean;
   pageTitle?: string;
   heading?: string;
+  summary?: string;
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -263,6 +264,7 @@ export const toolContent: Record<string, ToolContent> = {
     aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms"],
     pageTitle: "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base",
     heading: "Lbs to Kg Converter",
+    summary: "Convert decimal pounds or pounds + ounces to kilograms.",
     allowPoundsOunces: true,
     listValues: [10, 12, 50, 150],
     listNote:

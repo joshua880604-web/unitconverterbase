@@ -53,7 +53,7 @@ const schema = {
   title={content.pageTitle ?? `${tool.seoName ?? tool.name} Converter | Unit Converter Base`}
   description={tool.description}
 >
-  <div class="container page-content">
+  <div class:list={["container", "page-content", { "pound-page": content.allowPoundsOunces }]}>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>/</span>
@@ -64,7 +64,7 @@ const schema = {
     <header class="page-heading">
       <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
       <h1>{content.heading ?? `${tool.seoName ?? tool.name} converter`}</h1>
-      <p>{tool.description}</p>
+      <p>{content.summary ?? tool.description}</p>
     </header>
     {tool.presentation === "height" ? (
       <HeightConverter
@@ -235,3 +235,12 @@ const schema = {
     set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
   />
 </Layout>
+<style>
+  @media(max-width:600px){
+    .pound-page{padding-top:20px;}
+    .pound-page .page-heading{margin:16px 0 18px;}
+    .pound-page .page-heading > .eyebrow{display:none;}
+    .pound-page .page-heading h1{font-size:28px;letter-spacing:-0.7px;margin:0 0 8px;}
+    .pound-page .page-heading p{margin:0;}
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import ConversionList from "./ConversionList.astro";
+import QuickValues from "./QuickValues.astro";
 import { categories, getCategory } from "../data/units";
 interface Props {
   category?: string;
@@ -28,10 +29,11 @@ const {
 const selected = getCategory(category);
 const fromId = from ?? selected.defaults[0];
 const toId = to ?? selected.defaults[1];
+const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
 ---
 
 <section
-  class="converter"
+  class:list={["converter", { "pound-converter": allowPoundsOunces }]}
   data-converter
   data-category={category}
   aria-label="Unit conversion calculator"
@@ -58,26 +60,13 @@ const toId = to ?? selected.defaults[1];
       ))}
     </div>
   )}
-  {quickValues.length > 0 && (
-    <div class="quick-values" role="group" aria-label="Common input values">
-      <span>Try a value</span>
-      {quickValues.map((value) => (
-        <button
-          type="button"
-          data-quick-value={value}
-          aria-label={`Convert ${value} ${selected.units.find((unit) => unit.id === fromId)!.symbol}`}
-        >
-          {value}
-        </button>
-      ))}
-    </div>
-  )}
+  {quickValues.length > 0 && !allowPoundsOunces && <QuickValues values={quickValues} symbol={sourceSymbol} />}
   {allowPoundsOunces && (
     <fieldset class="pound-modes" data-pound-modes disabled>
       <legend>Pound input format</legend>
       <label><input type="radio" name="pound-input-mode" value="decimal" data-pound-mode checked /> Decimal pounds</label>
       <label><input type="radio" name="pound-input-mode" value="compound" data-pound-mode /> Pounds + ounces</label>
-      <p>Choose Pounds as the source unit to use pounds + ounces.</p>
+      <p data-pound-mode-note hidden={fromId === "lb"}>Choose Pounds as the source unit to use pounds + ounces.</p>
     </fieldset>
   )}
   <div class="input-grid">
@@ -136,7 +125,7 @@ const toId = to ?? selected.defaults[1];
       </select>
     </div>
   </div>
-  {inputHint && (
+  {inputHint && !allowPoundsOunces && (
     <p id="value-hint" class="input-hint">
       {inputHint}
     </p>
@@ -146,8 +135,10 @@ const toId = to ?? selected.defaults[1];
     <div class="result-line">
       <output data-result></output>
       <span data-result-unit></span>
-      <button type="button" data-copy class="copy-button">
-        Copy result <span aria-hidden="true">⧉</span>
+      <button type="button" data-copy class="copy-button" disabled={allowPoundsOunces}>
+        <span data-copy-label aria-hidden={allowPoundsOunces ? "true" : undefined}>Copy result</span>
+        <span aria-hidden="true">⧉</span>
+        {allowPoundsOunces && <span class="sr-only">Copy result</span>}
       </button>
     </div>
     <p data-equation></p>
@@ -167,6 +158,13 @@ const toId = to ?? selected.defaults[1];
       Results update as you type
     </span>
   </div>
+  {quickValues.length > 0 && allowPoundsOunces && <QuickValues values={quickValues} symbol={sourceSymbol} />}
+  {inputHint && allowPoundsOunces && (
+    <details class="input-tips">
+      <summary>Input tips</summary>
+      <p id="value-hint" class="input-hint">{inputHint}</p>
+    </details>
+  )}
   {reverseTool && (
     <a class="reverse-link" href={reverseTool.href}>
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
@@ -192,6 +190,40 @@ const toId = to ?? selected.defaults[1];
   .compound-weight-grid input{border-radius:7px;}
   .compound-weight:not([hidden]) ~ select{margin-top:10px;border-top:1px solid var(--input-border);border-radius:6px;}
   @media(max-width:600px){[data-decimal-field]:not([hidden]) ~ select{border-top:0;border-radius:0 0 6px 6px;}}
+  .copy-button [data-copy-label]{margin-left:0;}
+  .pound-converter .copy-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:112px;font-size:12px;}
+  .pound-converter .copy-button[data-copy-state="copied"]{border-color:var(--blue);background:var(--tint-bg);}
+  .pound-converter .copy-button[data-copy-state="failed"]{border-color:var(--invalid);}
+  .pound-converter :global(.quick-values){margin-top:20px;margin-bottom:0;}
+  .input-tips{margin-top:14px;color:var(--muted);font-size:12px;}
+  .input-tips summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--accent-text);}
+  .input-tips summary::before{content:"▸";margin-right:7px;}
+  .input-tips[open] summary::before{content:"▾";}
+  @media(max-width:600px){
+    .pound-converter .calculator-heading{margin-bottom:12px;}
+    .pound-converter .pound-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:0;border:0;}
+    .pound-converter .pound-modes legend{padding:0;margin-bottom:6px;}
+    .pound-converter .pound-modes label{flex:1;justify-content:center;min-width:0;min-height:44px;margin:0;padding:6px;border:1px solid var(--input-border);border-radius:6px;font-size:12px;}
+    .pound-converter .pound-modes label:has(input:checked){border-color:var(--blue);background:var(--tint-bg);}
+    .pound-converter .pound-modes p{flex-basis:100%;}
+    .pound-converter .input-grid{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px 8px;}
+    .pound-converter .input-grid > .field{display:contents;}
+    .pound-converter [data-decimal-field],.pound-converter .compound-weight{grid-column:1 / -1;grid-row:1;}
+    .pound-converter [data-from]{grid-column:1;grid-row:2;}
+    .pound-converter [data-to]{grid-column:3;grid-row:2;}
+    .pound-converter .input-grid .swap{grid-column:2;grid-row:2;width:44px;height:44px;margin:0;transform:none;}
+    .pound-converter .input-grid select{height:44px;min-width:0;margin:0;padding:6px;border:1px solid var(--input-border);border-radius:6px;font-size:12px;}
+    .pound-converter .input-grid input{border-radius:6px;}
+    .pound-converter .input-grid label[for="to"]{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+    .pound-converter .result-box{margin-top:14px;}
+    .pound-converter .copy-button{width:100%;margin:8px 0 0;}
+    .pound-converter :global(.quick-values button){min-height:44px;}
+  }
+  @media(max-width:350px){
+    .pound-converter .input-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+    .pound-converter [data-to]{grid-column:2;}
+    .pound-converter .input-grid .swap{grid-column:1 / -1;grid-row:3;}
+  }
 </style>
 <script>
   import { categories, getCategory } from "../data/units";
@@ -208,8 +240,11 @@ const toId = to ?? selected.defaults[1];
     const equation = root.querySelector<HTMLElement>("[data-equation]")!;
     const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
     const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const copyLabel = root.querySelector<HTMLElement>("[data-copy-label]")!;
     let category = getCategory(root.dataset.category!);
     let copyText = "";
+    let resultRevision = 0;
+    let copyRequest = 0;
     const defaultFrom = from.value;
     const defaultTo = to.value;
     const hint = root.querySelector<HTMLElement>("#value-hint");
@@ -221,6 +256,7 @@ const toId = to ?? selected.defaults[1];
     const compoundField = root.querySelector<HTMLFieldSetElement>("[data-pounds-ounces]");
     const wholePounds = root.querySelector<HTMLInputElement>("[data-whole-pounds]");
     const extraOunces = root.querySelector<HTMLInputElement>("[data-extra-ounces]");
+    const modeNote = root.querySelector<HTMLElement>("[data-pound-mode-note]");
     let transitionError: Error | null = null;
     if (modes) modes.disabled = false;
     function readCompound() {
@@ -238,9 +274,13 @@ const toId = to ?? selected.defaults[1];
       transitionError = null;
     }
     function update() {
+      resultRevision++;
+      copyLabel.textContent = "Copy result";
+      delete copy.dataset.copyState;
       if (compoundMode?.checked && from.value !== "lb") useDecimal();
       const compound = Boolean(compoundMode?.checked);
       if (compoundMode) compoundMode.disabled = category.id !== "weight" || from.value !== "lb";
+      if (modeNote) modeNote.hidden = from.value === "lb";
       if (compoundField) { compoundField.hidden = !compound; compoundField.disabled = !compound; }
       decimalField.hidden = compound;
       input.disabled = compound;
@@ -356,12 +396,20 @@ const toId = to ?? selected.defaults[1];
         }),
       );
     copy.addEventListener("click", async () => {
+      if (copy.disabled || !copyText) return;
+      const textToCopy = copyText;
+      const revision = resultRevision;
+      const request = ++copyRequest;
       try {
-        await navigator.clipboard.writeText(copyText);
+        await navigator.clipboard.writeText(textToCopy);
+        if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent = "Result copied to clipboard";
+        if (modes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
       } catch {
+        if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent =
           "Copy unavailable. Select the result to copy it manually.";
+        if (modes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
       }
     });
     update();
