@@ -10,6 +10,7 @@ interface Props {
   inputHint?: string;
   listValues?: number[];
   listNote?: string;
+  allowPoundsOunces?: boolean;
   reverseTool?: { href: string; label: string };
 }
 const {
@@ -21,6 +22,7 @@ const {
   inputHint,
   listValues = [],
   listNote,
+  allowPoundsOunces = false,
   reverseTool,
 } = Astro.props;
 const selected = getCategory(category);
@@ -70,8 +72,17 @@ const toId = to ?? selected.defaults[1];
       ))}
     </div>
   )}
+  {allowPoundsOunces && (
+    <fieldset class="pound-modes" data-pound-modes disabled>
+      <legend>Pound input format</legend>
+      <label><input type="radio" name="pound-input-mode" value="decimal" data-pound-mode checked /> Decimal pounds</label>
+      <label><input type="radio" name="pound-input-mode" value="compound" data-pound-mode /> Pounds + ounces</label>
+      <p>Choose Pounds as the source unit to use pounds + ounces.</p>
+    </fieldset>
+  )}
   <div class="input-grid">
     <div class="field">
+      <div data-decimal-field>
       <label for="value">Value to convert</label>
       <input
         id="value"
@@ -83,6 +94,16 @@ const toId = to ?? selected.defaults[1];
         autocomplete="off"
         aria-describedby={inputHint ? "value-hint" : undefined}
       />
+      </div>
+      {allowPoundsOunces && (
+        <fieldset class="compound-weight" data-pounds-ounces hidden disabled>
+          <legend>Pounds + ounces</legend>
+          <div class="compound-weight-grid">
+            <div><label for="whole-pounds">Whole pounds (lb)</label><input id="whole-pounds" data-whole-pounds type="number" min="0" step="1" value="1" inputmode="numeric" autocomplete="off" aria-describedby="value-hint" /></div>
+            <div><label for="extra-ounces">Ounces (oz)</label><input id="extra-ounces" data-extra-ounces type="number" min="0" step="any" value="0" inputmode="decimal" autocomplete="off" aria-describedby="value-hint" /></div>
+          </div>
+        </fieldset>
+      )}
       <label for="from" class="sr-only">
         From unit
       </label>
@@ -159,9 +180,23 @@ const toId = to ?? selected.defaults[1];
     </p>
   </noscript>
 </section>
+<style>
+  .pound-modes{margin:0 0 20px;padding:12px 14px;border:1px solid var(--border);border-radius:7px;color:var(--label-text);}
+  .pound-modes legend,.compound-weight legend{font-size:12px;font-weight:650;padding:0 4px;color:var(--label-text);}
+  .pound-modes label{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-right:16px;font-size:13px;}
+  .pound-modes input{accent-color:var(--blue);width:16px;height:16px;}
+  .pound-modes p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 0;}
+  .compound-weight{margin:0;padding:0;border:0;min-width:0;}
+  .compound-weight legend{padding:0;margin-bottom:8px;}
+  .compound-weight-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+  .compound-weight-grid input{border-radius:7px;}
+  .compound-weight:not([hidden]) ~ select{margin-top:10px;border-top:1px solid var(--input-border);border-radius:6px;}
+  @media(max-width:600px){[data-decimal-field]:not([hidden]) ~ select{border-top:0;border-radius:0 0 6px 6px;}}
+</style>
 <script>
   import { categories, getCategory } from "../data/units";
   import { convert, formatResult } from "../lib/conversion";
+  import { poundsOuncesToPounds, splitDecimalPounds, PoundsOuncesError } from "../lib/pounds-ounces";
   document.querySelectorAll<HTMLElement>("[data-converter]").forEach((root) => {
     const input = root.querySelector<HTMLInputElement>("[data-value]")!;
     const from = root.querySelector<HTMLSelectElement>("[data-from]")!;
@@ -179,24 +214,59 @@ const toId = to ?? selected.defaults[1];
     const defaultTo = to.value;
     const hint = root.querySelector<HTMLElement>("#value-hint");
     const defaultHint = hint?.textContent ?? "";
+    const modes = root.querySelector<HTMLFieldSetElement>("[data-pound-modes]");
+    const decimalMode = root.querySelector<HTMLInputElement>('[data-pound-mode][value="decimal"]');
+    const compoundMode = root.querySelector<HTMLInputElement>('[data-pound-mode][value="compound"]');
+    const decimalField = root.querySelector<HTMLElement>("[data-decimal-field]")!;
+    const compoundField = root.querySelector<HTMLFieldSetElement>("[data-pounds-ounces]");
+    const wholePounds = root.querySelector<HTMLInputElement>("[data-whole-pounds]");
+    const extraOunces = root.querySelector<HTMLInputElement>("[data-extra-ounces]");
+    let transitionError: Error | null = null;
+    if (modes) modes.disabled = false;
+    function readCompound() {
+      if (!wholePounds!.value.trim() || wholePounds!.validity.badInput)
+        throw new PoundsOuncesError("pounds", "Enter whole pounds; use 0 for ounces alone.");
+      if (!extraOunces!.value.trim() || extraOunces!.validity.badInput)
+        throw new PoundsOuncesError("ounces", "Enter ounces; use 0 for whole pounds alone.");
+      return poundsOuncesToPounds(Number(wholePounds!.value), Number(extraOunces!.value));
+    }
+    function useDecimal() {
+      if (compoundMode?.checked) {
+        try { input.value = String(readCompound()); } catch { input.value = ""; }
+      }
+      if (decimalMode) decimalMode.checked = true;
+      transitionError = null;
+    }
     function update() {
+      if (compoundMode?.checked && from.value !== "lb") useDecimal();
+      const compound = Boolean(compoundMode?.checked);
+      if (compoundMode) compoundMode.disabled = category.id !== "weight" || from.value !== "lb";
+      if (compoundField) { compoundField.hidden = !compound; compoundField.disabled = !compound; }
+      decimalField.hidden = compound;
+      input.disabled = compound;
+      [input, wholePounds, extraOunces].forEach(field => field?.removeAttribute("aria-invalid"));
       status.textContent = "Results update as you type";
       if (hint)
         hint.textContent =
-          from.value === defaultFrom && to.value === defaultTo
+          compound ? "Enter nonnegative whole pounds and ounces. Decimal ounces and amounts of 16 oz or more are supported; extra ounces are included in the total. Use 0 for either empty part." : from.value === defaultFrom && to.value === defaultTo
             ? defaultHint
             : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
       try {
-        if (input.value.trim() === "" || input.validity.badInput)
+        if (transitionError) throw transitionError;
+        if (!compound && (input.value.trim() === "" || input.validity.badInput))
           throw new Error("Enter a number to convert.");
-        const value = Number(input.value);
+        const value = compound ? readCompound() : Number(input.value);
         const result = convert(value, category.id, from.value, to.value);
+        if (modes && value !== 0 && result === 0)
+          throw new Error("The converted value is outside the supported numeric range.");
         const formatted = formatResult(result, Number(precision.value));
         const fromUnit = category.units.find((unit) => unit.id === from.value)!;
         const toUnit = category.units.find((unit) => unit.id === to.value)!;
         output.textContent = formatted;
         symbol.textContent = toUnit.symbol;
-        equation.textContent = `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
+        equation.textContent = compound
+          ? `${wholePounds!.value} lb + ${extraOunces!.value} oz = ${value} lb = ${formatted} ${toUnit.symbol}`
+          : `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
         copyText = `${formatted} ${toUnit.symbol}`;
         copy.disabled = false;
         input.removeAttribute("aria-invalid");
@@ -207,13 +277,18 @@ const toId = to ?? selected.defaults[1];
           error instanceof Error ? error.message : "Check your input.";
         copyText = "";
         copy.disabled = true;
-        if (input.value) input.setAttribute("aria-invalid", "true");
+        if (compound) {
+          if (!(error instanceof PoundsOuncesError) || error.field !== "ounces") wholePounds!.setAttribute("aria-invalid", "true");
+          if (!(error instanceof PoundsOuncesError) || error.field !== "pounds") extraOunces!.setAttribute("aria-invalid", "true");
+        } else if (input.value) input.setAttribute("aria-invalid", "true");
       }
       root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
     }
     document.querySelectorAll<HTMLButtonElement>("[data-conversion-example]").forEach(button => {
       button.disabled = false;
       button.addEventListener("click", () => {
+        if (decimalMode) decimalMode.checked = true;
+        transitionError = null;
         from.value = defaultFrom; to.value = defaultTo;
         input.value = button.dataset.caseValue!;
         update(); root.scrollIntoView({ block: "start" }); input.focus();
@@ -223,6 +298,8 @@ const toId = to ?? selected.defaults[1];
       .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
       .forEach((button) => {
         button.addEventListener("click", () => {
+          if (decimalMode) decimalMode.checked = true;
+          transitionError = null;
           from.value = defaultFrom;
           to.value = defaultTo;
           input.value = button.dataset.quickValue!;
@@ -232,7 +309,25 @@ const toId = to ?? selected.defaults[1];
     [input, from, to, precision].forEach((element) =>
       element.addEventListener("input", update),
     );
+    [wholePounds, extraOunces].forEach(field => field?.addEventListener("input", () => { transitionError = null; update(); }));
+    root.querySelectorAll<HTMLInputElement>("[data-pound-mode]").forEach(radio => radio.addEventListener("change", () => {
+      transitionError = null;
+      if (compoundMode!.checked) {
+        try {
+          if (!input.value.trim() || input.validity.badInput) throw new PoundsOuncesError("amount", "Enter whole pounds and ounces, or return to decimal pounds.");
+          const parts = splitDecimalPounds(Number(input.value));
+          wholePounds!.value = String(parts.pounds); extraOunces!.value = String(parts.ounces);
+        } catch (error) {
+          wholePounds!.value = ""; extraOunces!.value = "";
+          transitionError = error instanceof Error ? error : new Error("Check the pound value.");
+        }
+      } else {
+        try { input.value = String(readCompound()); } catch { input.value = ""; }
+      }
+      update();
+    }));
     root.querySelector("[data-swap]")!.addEventListener("click", () => {
+      useDecimal();
       const previousFrom = from.value;
       from.value = to.value;
       to.value = previousFrom;

@@ -5,6 +5,7 @@ import GallonComparison from "../../components/GallonComparison.astro";
 import PressureReference from "../../components/PressureReference.astro";
 import CubicVolumeGuide from "../../components/CubicVolumeGuide.astro";
 import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
+import PoundsOuncesGuide from "../../components/PoundsOuncesGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
@@ -49,7 +50,7 @@ const schema = {
 ---
 
 <Layout
-  title={`${tool.seoName ?? tool.name} Converter | Unit Converter Base`}
+  title={content.pageTitle ?? `${tool.seoName ?? tool.name} Converter | Unit Converter Base`}
   description={tool.description}
 >
   <div class="container page-content">
@@ -62,7 +63,7 @@ const schema = {
     </nav>
     <header class="page-heading">
       <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
-      <h1>{tool.seoName ?? tool.name} converter</h1>
+      <h1>{content.heading ?? `${tool.seoName ?? tool.name} converter`}</h1>
       <p>{tool.description}</p>
     </header>
     {tool.presentation === "height" ? (
@@ -82,6 +83,7 @@ const schema = {
         inputHint={content.inputHint}
         listValues={content.listValues}
         listNote={content.listNote}
+        allowPoundsOunces={content.allowPoundsOunces}
         reverseTool={
           reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
         }
@@ -94,6 +96,7 @@ const schema = {
       {content.pressureReference && <a href="#pressure-reference">Pressure reference</a>}
       {content.cubicVolumeGuide && <a href="#cubic-volume-guide">Cubic units</a>}
       {content.areaUnitGuide && <a href="#area-unit-guide">Area units</a>}
+      {content.allowPoundsOunces && <a href="#pounds-ounces">Pounds + ounces</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -119,6 +122,7 @@ const schema = {
         {content.pressureReference && <PressureReference {...content.pressureReference} from={tool.from} to={tool.to} />}
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
         {content.areaUnitGuide && <AreaUnitGuide />}
+        {content.allowPoundsOunces && <PoundsOuncesGuide />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

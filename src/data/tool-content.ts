@@ -8,6 +8,9 @@ export interface ToolContent {
   pressureReference?: { gaugeValue: number };
   cubicVolumeGuide?: boolean;
   areaUnitGuide?: boolean;
+  allowPoundsOunces?: boolean;
+  pageTitle?: string;
+  heading?: string;
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -257,17 +260,24 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "lbs-to-kg": {
     primaryKeyword: "lbs to kg",
-    aliases: ["lb to kg", "pounds to kilograms", "convert lbs to kg"],
+    aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms"],
+    pageTitle: "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base",
+    heading: "Lbs to Kg Converter",
+    allowPoundsOunces: true,
+    listValues: [10, 12, 50, 150],
+    listNote:
+      "Lists use the selected units. With Pounds as the source, each line is decimal pounds: 10.5 means 10 lb 8 oz. Pounds + ounces mode applies only to the single-value input above. Rows are independent; they are not added together.",
+    guidance: conversionGuidance.lbs,
     introduction:
-      "Express an avoirdupois pound measurement in kilograms for travel, fitness records, or package specifications. Both lb and lbs refer to the same source unit in this tool.",
+      "Convert an avoirdupois pound measurement to kilograms for a mass record, travel form or package specification. Enter decimal pounds or choose Pounds + ounces for a mixed-unit measurement. Both lb and lbs mean the same pound unit.",
     inputHint:
-      "Enter decimal pounds. A weight of 10 lb 8 oz is entered as 10.5.",
+      "Enter decimal pounds, or choose Pounds + ounces. In decimal mode, 10 lb 8 oz is 10.5 lb, not 10.8 lb.",
     steps: [
-      "Convert any additional ounces to pounds by dividing them by 16.",
-      "Enter the total decimal pounds and keep Kilograms as the destination.",
-      "Read the kilogram result, then adjust decimal places or copy it.",
+      "Keep Pounds as the source and Kilograms as the destination. Enter decimal pounds, or choose Pounds + ounces and fill both parts, using 0 for an unused part.",
+      "Read the kilogram result. In Pounds + ounces mode, the equation also shows the equivalent total decimal pounds.",
+      "Choose decimal places and copy the result. For several separate readings, open Convert a list and enter one decimal-pound number per line.",
     ],
-    quickValues: [10.5, 50, 100, 150, 165, 200],
+    quickValues: [10, 12, 50, 100, 150, 200],
     cases: [
       {
         title: "A 150 lb weight record",
@@ -287,6 +297,26 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of pounds to kilograms?",
+        answer: "Yes. Open Convert a list and enter up to 50 plain numbers, one per line. With Pounds selected as the source, use decimal pounds, such as 10.5 for 10 lb 8 oz. The list follows the selected units and display precision, converts each row independently and copies results as CSV with unit headers. It does not add the readings or parse mixed-unit labels.",
+      },
+      {
+        question: "Are lb and lbs different units?",
+        answer: "No. Both refer here to the international avoirdupois pound of mass. The unit symbol is lb; lbs is a common informal plural spelling. The conversion factor is the same: exactly 0.45359237 kg per pound.",
+      },
+      {
+        question: "Why is 10 lb 8 oz different from 10.8 lb?",
+        answer: "There are 16 avoirdupois ounces in a pound. Eight ounces are 8 ÷ 16 = 0.5 lb, so 10 lb 8 oz is 10.5 lb and equals 4.762719885 kg. The decimal portion of 10.8 lb is 0.8 lb, equivalent to 12.8 oz. Use the separate pounds-and-ounces fields when your record has both units.",
+      },
+      {
+        question: "Can I divide pounds by 2.2?",
+        answer: "Dividing by 2.2 is a rough mental estimate. For example, 100 ÷ 2.2 is approximately 45.454545 kg, while the full conversion of 100 lb is 45.359237 kg. Use pounds × 0.45359237 for the exact unit factor, then round the final display as needed.",
+      },
+      {
+        question: "How many decimal places should I use for a kilogram result?",
+        answer: "Match the final display to the source measurement and the form or specification you are using. Keep the unrounded value during later arithmetic or limit comparisons. Extra decimal places do not improve the accuracy of the original scale, and the CSV includes the currently displayed precision.",
+      },
       {
         question: "Can I enter pound-force in this calculator?",
         answer:

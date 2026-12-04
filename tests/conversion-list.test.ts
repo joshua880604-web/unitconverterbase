@@ -119,11 +119,12 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "lbs-to-kg", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
     "kg-to-lbs",
+    "lbs-to-kg",
     "mm-to-inches",
     "celsius-to-fahrenheit",
     "liters-to-us-gallons",

@@ -1,4 +1,12 @@
 export const conversionGuidance = {
+  lbs: {
+    title: "Use the full pound definition and keep the original measurement",
+    paragraphs: [
+      "The international avoirdupois pound is exactly 0.45359237 kg. Multiply the pound value by that factor once. A 150 lb record therefore represents 68.0388555 kg, and 12 lb represents 5.44310844 kg. The factor applies to mass independently of the material being weighed.",
+      "A mixed pounds-and-ounces record needs a base of 16. Ten pounds and eight ounces make 10.5 decimal pounds. Choose the separate fields when both units are written on your record; use decimal pounds for each list row. The main input and the list are independent, so an invalid single reading does not change a valid list.",
+      "Convert the measured mass before applying a carrier’s billing rule, package increment or form-specific rounding. For a stated limit, compare the unrounded values. Keeping additional display digits helps later arithmetic but cannot make the original scale more accurate. The list converts records individually and does not calculate a shipment total or any health assessment.",
+    ],
+  },
   cm: {
     title: "Use the inch result for the measurement you actually have",
     paragraphs: [

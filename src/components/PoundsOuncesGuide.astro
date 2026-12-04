@@ -1,0 +1,13 @@
+---
+import { poundsOuncesToPounds } from "../lib/pounds-ounces";
+import { convert, formatResult } from "../lib/conversion";
+const decimalPounds = poundsOuncesToPounds(10, 8);
+const kilograms = convert(decimalPounds, "weight", "lb", "kg");
+---
+<section id="pounds-ounces" class="section">
+  <h2>Convert pounds and ounces to kilograms</h2>
+  <p>For a mixed-unit record, choose Pounds + ounces while Pounds is selected as the source. Enter a whole-pound amount and an ounce amount, using 0 for an unused part. Decimal ounces are supported; 16 oz or more are included in the total rather than discarded.</p>
+  <div class="formula">kg = (lb + oz ÷ 16) × 0.45359237</div>
+  <p>For 10 lb 8 oz: 8 ÷ 16 = 0.5 lb, giving {decimalPounds} lb in total. Then {decimalPounds} × 0.45359237 = {formatResult(kilograms, 9)} kg. Writing 10.8 decimal pounds would describe a different mass.</p>
+  <p>The live equation shows your input parts and their decimal-pound total. Changing the source away from Pounds returns to decimal input; a valid mixed amount is carried across as a number. Quick values and case buttons restore this page’s pound-to-kilogram pair in decimal mode. The list below the result always uses plain numbers in its selected source unit.</p>
+</section>

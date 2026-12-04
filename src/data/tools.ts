@@ -143,12 +143,12 @@ export const tools: Tool[] = [
   {
     category: "weight",
     slug: "lbs-to-kg",
-    tableValues: [1, 10, 50, 100, 150, 180, 200],
+    tableValues: [1, 3, 5, 10, 12, 15, 25, 50, 100, 140, 150, 165, 185, 190, 200, 220, 250],
     name: "lbs to kg",
     from: "lb",
     to: "kg",
     description:
-      "Convert pounds to kilograms instantly using the exact international pound definition. Check common values for fitness, travel, and parcels.",
+      "Convert pounds to kilograms instantly. Use decimal pounds or pounds and ounces, adjust precision, and copy results. Includes a formula and conversion table.",
     formula: "kilograms = pounds × 0.45359237",
     example: "150 lb equals 150 × 0.45359237 = 68.0388555 kg.",
     note: "The abbreviations lb and lbs refer to the same pound unit. For a weight limit, compare the unrounded value before rounding for display.",
@@ -160,7 +160,7 @@ export const tools: Tool[] = [
       {
         question: "Can I enter pounds and ounces?",
         answer:
-          "Convert ounces to a fraction of a pound first. 10 lb 8 oz is 10.5 lb because 16 ounces equal one pound.",
+          "Yes. With Pounds selected as the source, choose Pounds + ounces and enter nonnegative whole pounds and ounces in separate fields. Decimal ounces and extra ounces of 16 or more are included in the total. You can also enter decimal pounds directly: 10 lb 8 oz is 10.5 lb because 16 ounces equal one pound.",
       },
     ],
   },
