@@ -4,6 +4,7 @@ import Converter from "../../components/Converter.astro";
 import GallonComparison from "../../components/GallonComparison.astro";
 import PressureReference from "../../components/PressureReference.astro";
 import CubicVolumeGuide from "../../components/CubicVolumeGuide.astro";
+import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
@@ -92,6 +93,7 @@ const schema = {
       {content.gallonComparison && <a href="#gallon-comparison">Gallon comparison</a>}
       {content.pressureReference && <a href="#pressure-reference">Pressure reference</a>}
       {content.cubicVolumeGuide && <a href="#cubic-volume-guide">Cubic units</a>}
+      {content.areaUnitGuide && <a href="#area-unit-guide">Area units</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -116,6 +118,7 @@ const schema = {
         {content.gallonComparison && <GallonComparison {...content.gallonComparison} />}
         {content.pressureReference && <PressureReference {...content.pressureReference} from={tool.from} to={tool.to} />}
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
+        {content.areaUnitGuide && <AreaUnitGuide />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

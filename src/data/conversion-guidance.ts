@@ -79,4 +79,20 @@ export const conversionGuidance = {
       "Coverage also needs a depth: 54 ft³ spread uniformly at 0.5 ft depth covers 108 ft² geometrically. Actual yield can vary with placement and settling. To estimate mass, use an appropriate bulk density and moisture or compaction condition. Use the list for separate volume records and retain sufficient precision until any later ordering calculation.",
     ],
   },
+  squareFeet: {
+    title: "Keep measured floor area separate from purchasing calculations",
+    paragraphs: [
+      "One international foot is exactly 0.3048 m. Area has two length dimensions, so 1 ft² equals 0.3048 × 0.3048 = 0.09290304 m². Multiply an existing square-foot area by this factor once. For example, a 10 ft by 10 ft floor is 100 ft², or 9.290304 m²; multiplying the area by 0.3048 would use the wrong factor.",
+      "Use the same measured boundaries when comparing records. For multiple non-overlapping rooms, retain the available precision and avoid counting shared or overlapping sections twice. The list converts each room’s recorded area independently without adding the rows. A list of lengths is not a list of areas: calculate length × width first, or use the linked Square Footage Calculator.",
+      "A price per unit area converts in the opposite direction to the area count. In the same currency, divide a price per ft² by 0.09290304 to express it per m²: $3/ft² is approximately $32.291731/m². This tool converts area, not the quote. Installation charges, waste allowances and whole-package purchasing remain separate from the measured floor area.",
+    ],
+  },
+  squareMeters: {
+    title: "Compare floor records that use the same measurement convention",
+    paragraphs: [
+      "Divide square meters by exactly 0.09290304 to get square feet. One square meter is approximately 10.7639104167 ft². The larger square-meter unit means the same area has a larger numerical count in square feet. A 20 m² area is approximately 215.278208 ft² regardless of its particular length and width.",
+      "Unit conversion preserves the source area’s definition. Gross floor area, internal usable area and a listing that includes balconies or wall thickness can describe different extents. Converting a 50 m² listing to approximately 538.195521 ft² does not reconcile those measurement conventions. Keep the source label and measured boundaries when comparing plans or listings.",
+      "For flooring, convert the measured area before making a separate purchasing calculation. A project-specific allowance and the coverage per carton determine the order, with any full-carton rounding applied afterward. Neither the main converter nor the list adds waste, deducts openings or estimates cost. Keep full precision for later arithmetic and choose display precision appropriate to the original measurements.",
+    ],
+  },
 };

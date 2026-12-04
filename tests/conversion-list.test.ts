@@ -8,6 +8,7 @@ import {
 import { toolContent } from "../src/data/tool-content";
 import { pageIntents } from "../src/data/search-intents";
 import { tools, toolUrl } from "../src/data/tools";
+import { convert } from "../src/lib/conversion";
 const length = { category: "length", from: "cm", to: "inch", precision: 4 };
 const weight = { category: "weight", from: "kg", to: "lb", precision: 4 };
 test("list values reuse exact unit definitions before display rounding", () => {
@@ -118,7 +119,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -131,6 +132,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "bar-to-psi",
     "cubic-feet-to-cubic-yards",
     "cubic-yards-to-cubic-feet",
+    "square-feet-to-square-meters",
+    "square-meters-to-square-feet",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
@@ -142,6 +145,25 @@ test("only the selected landing pages own the list questions and seeded values",
       [toolUrl(tools.find(tool => tool.slug === slug)!)],
     );
   }
+});
+
+test("area lists use squared length units for both directions and zero", () => {
+  const settings = { category: "area", from: "ft2", to: "m2", precision: 6 };
+  assert.deepEqual(convertList("0\n1\n100\n250", settings).map(row => row.formatted), ["0", "0.092903", "9.290304", "23.22576"]);
+  assert.deepEqual(convertList("0\n1\n10\n20\n50", { ...settings, from: "m2", to: "ft2" }).map(row => row.formatted), ["0", "10.76391", "107.639104", "215.278208", "538.195521"]);
+  const edge = convert(1, "length", "ft", "m");
+  assert.ok(Math.abs(convertList("1", settings)[0].result - edge ** 2) < 1e-15);
+  assert.equal(convertList("144", { ...settings, from: "in2", to: "ft2" })[0].formatted, "1");
+});
+test("area list display precision preserves measured inputs and full conversion results", () => {
+  const settings = { category: "area", from: "m2", to: "ft2", precision: 8 };
+  const precise = convertList("1\n20", settings);
+  const rounded = convertList("1\n20", { ...settings, precision: 0 });
+  assert.deepEqual(precise.map(row => row.formatted), ["10.76391042", "215.27820833"]);
+  assert.deepEqual(rounded.map(row => row.formatted), ["11", "215"]);
+  assert.deepEqual(precise.map(row => row.result), rounded.map(row => row.result));
+  assert.deepEqual(rounded.map(row => row.input), ["1", "20"]);
+  assert.equal(convertList("9.290304", settings)[0].formatted, "100");
 });
 
 test("cubic-volume lists apply the cubed length factor to fractional and repeated volumes", () => {

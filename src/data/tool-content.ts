@@ -7,6 +7,7 @@ export interface ToolContent {
   gallonComparison?: { source: "liters" | "gallons"; values: number[] };
   pressureReference?: { gaugeValue: number };
   cubicVolumeGuide?: boolean;
+  areaUnitGuide?: boolean;
   aliases: string[];
   introduction: string;
   inputHint: string;
@@ -951,6 +952,11 @@ export const toolContent: Record<string, ToolContent> = {
       "square feet to square metres",
       "convert square feet to square meters",
     ],
+    listValues: [100, 250, 500, 1000],
+    listNote:
+      "Enter recorded areas, not room lengths. Each row uses the selected area units and display precision independently. The list does not total rooms, add waste or convert prices per unit area; CSV contains the displayed results and unit headers.",
+    guidance: conversionGuidance.squareFeet,
+    areaUnitGuide: true,
     introduction:
       "Express a floor or land area recorded in square feet in square meters. If your starting information is a room’s length and width, find the square-foot area first using dimensions measured in feet.",
     inputHint:
@@ -981,6 +987,11 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert a list of square-foot areas to square meters?",
+        answer:
+          "Yes. Open Convert a list and enter up to 50 plain numbers, one per line, with Square feet as the source and Square meters as the destination. Each row converts independently using the selected precision, and Copy CSV includes explicit area-unit headers. Calculate room areas from dimensions first; the list does not add the rows or apply a flooring allowance.",
+      },
+      {
         question: "Can I convert an irregular floor with this tool?",
         answer:
           "Enter its area in square feet after calculating it. For a shape made from rectangles, calculate each section’s length times width and add the section areas before converting.",
@@ -997,6 +1008,11 @@ export const toolContent: Record<string, ToolContent> = {
       "m² to ft²",
       "convert square meters to square feet",
     ],
+    listValues: [1, 10, 20, 50],
+    listNote:
+      "Use one measured area per line with a consistent measurement convention. Changing units does not turn gross area into usable area. CSV includes displayed area values only, without purchase allowances, package rounding or a room total.",
+    guidance: conversionGuidance.squareMeters,
+    areaUnitGuide: true,
     introduction:
       "Read a metric floor-area measurement in square feet for apartment listings, room plans, or space comparisons. The calculator accepts the total area, so length and width measurements need to be multiplied first.",
     inputHint:
@@ -1026,6 +1042,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several square-meter measurements to square feet together?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numeric areas, including decimals, one per line. Select Square meters as the source and Square feet as the destination. Copy CSV preserves each original numeric input and its displayed converted area with unit headers. The tool retains the source measurement convention and does not infer room dimensions or a total.",
+      },
       {
         question: "How should I round a converted floor area?",
         answer:

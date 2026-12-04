@@ -1,0 +1,41 @@
+---
+import { convert, formatResult } from "../lib/conversion";
+const metersPerFoot = convert(1, "length", "ft", "m");
+const squareMetersPerFoot = convert(1, "area", "ft2", "m2");
+const squareFeetPerMeter = convert(1, "area", "m2", "ft2");
+const meterSide = 240;
+const footSide = meterSide * metersPerFoot;
+const footTop = 275 - footSide;
+---
+<section id="area-unit-guide" class="section" aria-labelledby="area-unit-title">
+  <h2 id="area-unit-title">Why the length factor is squared for area</h2>
+  <figure>
+    <svg viewBox="0 0 360 330" role="img" aria-labelledby="area-unit-svg-title area-unit-svg-desc">
+      <title id="area-unit-svg-title">One square foot compared with one square meter</title>
+      <desc id="area-unit-svg-desc">Two nested squares use the same length scale. The larger square has one-meter edges. The highlighted smaller square has one-foot edges, each 0.3048 meters long, and covers 0.09290304 of a square meter.</desc>
+      <rect x="50" y="35" width={meterSide} height={meterSide} fill="var(--tint-bg)" stroke="var(--diagram-stroke)" stroke-width="2" />
+      <rect x="50" y={footTop} width={footSide} height={footSide} fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2" data-square-foot />
+      <g fill="none" stroke="var(--diagram-guide)" stroke-width="1.5">
+        <path d="M50 20H290M50 15V25M290 15V25M307 35V275M302 35H312M302 275H312" />
+        <path d={`M50 292H${50 + footSide}M50 287V297M${50 + footSide} 287V297M33 ${footTop}V275M28 ${footTop}H38M28 275H38`} />
+      </g>
+      <g fill="var(--diagram-text)" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">
+        <text x="170" y="13">1 m</text>
+        <text x="328" y="155" transform="rotate(-90 328 155)">1 m</text>
+        <text x="190" y="145" font-size="24">1 m²</text>
+        <text x={50 + footSide / 2} y={footTop + footSide / 2 + 6}>1 ft²</text>
+        <text x={50 + footSide / 2} y="315">1 ft</text>
+        <text x="19" y={footTop + footSide / 2} transform={`rotate(-90 19 ${footTop + footSide / 2})`}>1 ft</text>
+      </g>
+    </svg>
+    <figcaption>Both squares use the same length scale. The highlighted square is 1 ft², with each edge equal to {metersPerFoot} m.</figcaption>
+  </figure>
+  <div class="formula">1 ft² = ({metersPerFoot} m)² = {formatResult(squareMetersPerFoot, 8)} m²</div>
+  <p>One square meter is approximately {formatResult(squareFeetPerMeter, 6)} ft². These fixed reference squares illustrate the unit relationship; they do not change with calculator selections or represent your room’s dimensions.</p>
+  <p>Have room dimensions instead of a measured area? Use the <a href="/construction/square-footage-calculator/">Square Footage Calculator</a> to find area from rectangles, triangles, circles or multiple sections.</p>
+</section>
+<style>
+  figure{margin:20px 0;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  svg{display:block;width:100%;max-width:360px;height:auto;margin:auto;}
+  figcaption{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center;}
+</style>
