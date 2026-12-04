@@ -1,15 +1,22 @@
 ---
 import GeometryRow from './GeometryRow.astro';
+import { millingsTool } from '../data/millings';
 import { densityUnits } from '../data/gravel';
 import { dimensionUnits } from '../data/geometry-units';
 import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
 ---
 <section class="converter geometry-calculator" data-millings aria-label="Asphalt millings material calculator">
   <div class="calculator-heading"><span class="eyebrow">MILLINGS QUANTITY & COVERAGE</span><span class="local-label"><span></span>Calculated on your device</span></div>
-  <label>Calculation task<select data-task disabled><option value="dimensions">Dimensions / area → quantity</option><option value="quantity">Volume ↔ weight</option><option value="coverage">Available weight → coverage</option></select></label>
+  <label>Calculation task<select id="millings-task" data-task disabled><option value="dimensions">Dimensions / area → quantity</option><option value="quantity">Volume ↔ weight</option><option value="coverage">Available weight → coverage</option></select></label>
+  <div class="millings-quick-start">
+    <div class="geometry-actions"><button type="button" class="geometry-button" data-millings-demo data-examples={JSON.stringify(millingsTool.cases.map(({input,options})=>({input,options})))} disabled>Try an illustrative example</button><a class="geometry-button" href="#millings-result" data-jump-result>View result ↓</a></div>
+    <p class="input-hint">Loads an example for the selected task and replaces its inputs, density, allowance and quote. Example density is hypothetical; use your supplier’s value for an actual estimate.</p>
+  </div>
   <fieldset class="geometry-section"><legend>Material density — required</legend>
     <label>Measurement basis<select data-basis><option value="">Choose matching material state</option><option value="loose">Loose material</option><option value="compacted">Compacted material</option></select></label>
     <div class="geometry-fields density-fields"><label>Supplier / project bulk density<input data-density type="number" min="0" step="any" inputmode="decimal" placeholder="Enter your material density" /></label><label>Density unit<select data-density-unit>{densityUnits.map(unit=><option value={unit.id} selected={unit.id==='short-ton-yd3'}>{unit.label}</option>)}</select></label></div>
+    <p class="density-feedback" data-density-feedback role="status" hidden></p>
+    <details class="density-help"><summary>Where do I find a matching density?</summary><p>Ask your supplier for the product’s bulk density, its unit, and whether it describes loose or compacted material. Confirm the moisture basis. Use volume and thickness for that same state; this calculator cannot infer a compaction factor from a material name.</p><a class="primary-link" href="#density-guide">Read the material and density guide →</a></details>
     <p class="input-hint">Use density and dimensions for the same loose or compacted state. No universal millings density or automatic compaction factor is supplied. Changing the basis clears density.</p>
   </fieldset>
   <div data-dimension-task>
@@ -29,10 +36,11 @@ import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
   </fieldset>
   <div class="geometry-fields allowance-fields"><label><span data-allowance-label>Extra material allowance (%)</span><input data-allowance type="number" min="0" max="100" step="any" inputmode="decimal" value="0" /></label></div>
   <p class="input-hint" data-allowance-help>Quantity including allowance = net requirement × (1 + allowance / 100).</p>
-  <div class="result-box" aria-live="polite" aria-atomic="true">
-    <span class="eyebrow" data-result-heading>ESTIMATED MILLINGS INCLUDING ALLOWANCE</span>
+  <div class="result-box" id="millings-result" data-result-panel tabindex="-1" aria-labelledby="millings-result-heading" aria-live="polite" aria-atomic="true">
+    <span class="eyebrow" id="millings-result-heading" data-result-heading>ESTIMATED MILLINGS INCLUDING ALLOWANCE</span>
     <div class="result-line"><output data-result>—</output><span data-result-unit>US short tons</span><button type="button" class="copy-button" data-copy disabled>Copy millings estimate</button></div>
-    <p data-secondary></p><p data-breakdown></p><p data-cost></p><p data-message>Choose the material basis and enter its supplier / project density to calculate.</p>
+    <p data-secondary></p><p data-breakdown></p><p data-density-source></p><p data-cost></p><p data-message>Choose the material basis and enter its supplier / project density to calculate.</p>
+    <a class="geometry-button result-back-link" href="#millings-task" data-back-inputs>← Back to inputs</a>
   </div>
   <details class="millings-quote"><summary>Optional material-only quote</summary>
     <div class="geometry-fields"><label>Material price (USD per selected unit)<input data-price type="number" min="0" step="any" inputmode="decimal" placeholder="Not quoted" /></label><label>Quote selling unit<select data-price-basis><option value="short-ton">US short ton (2,000 lb)</option><option value="tonne">Metric tonne (1,000 kg)</option><option value="yd3">Cubic yard (same material state)</option><option value="m3">Cubic meter (same material state)</option></select></label></div>
@@ -43,6 +51,16 @@ import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
   <noscript><p class="notice">Enable JavaScript for live estimates. Formulas, examples and the reference table remain available below.</p></noscript>
 </section>
 <style>
+  .millings-quick-start { margin-top: 16px; }
+  .millings-quick-start .input-hint { margin: 8px 0 0; }
+  .millings-quick-start a, .result-back-link { display: inline-flex; align-items: center; }
+  .result-back-link { margin-top: 12px; }
+  .density-feedback { margin-top: 12px; color: var(--accent-text); font-size: 13px; overflow-wrap: anywhere; }
+  .density-help { margin-top: 14px; font-size: 13px; }
+  .density-help summary { cursor: pointer; color: var(--label-text); font-weight: 600; }
+  .density-help p { margin-top: 10px; }
+  .density-help .primary-link { margin-top: 10px; }
+  [data-basis][aria-invalid="true"] { border-color: var(--invalid); }
   .density-fields, .allowance-fields { margin-top: 18px; }
   .millings-quote { margin-top: 20px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
   .millings-quote summary { cursor: pointer; font-weight: 600; }

@@ -18,12 +18,17 @@ if (root) {
   const copy = find<HTMLButtonElement>('[data-copy]');
   const status = find('[data-status]');
   const result = find('[data-result]');
+  const resultPanel = find('[data-result-panel]');
+  const densityFeedback = find('[data-density-feedback]');
+  const densitySource = find('[data-density-source]');
   const secondary = find('[data-secondary]');
   const breakdown = find('[data-breakdown]');
   const cost = find('[data-cost]');
   const message = find('[data-message]');
   let previousDensityUnit = densityUnit.value as DensityUnit;
   let previousBasis = basis.value;
+  let exampleDensity = false;
+  let densityNotice = '';
   let copyText = '';
   let revision = 0;
   let copyRequest = 0;
@@ -56,6 +61,10 @@ if (root) {
   function update() {
     revision++; copyText=''; copy.disabled=true;
     root!.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
+    const hasDensity=!!density.value.trim()&&Number.isFinite(Number(density.value))&&Number(density.value)>0;
+    densityFeedback.textContent=hasDensity?(exampleDensity?'Illustrative example density — not a supplier specification. Replace it for your project.':'Entered density. Confirm it matches the selected material state.'):densityNotice;
+    densityFeedback.hidden=!densityFeedback.textContent;
+    densityFeedback.dataset.kind=hasDensity?(exampleDensity?'example':'entered'):'empty';
     const list=rows(); const coverage=task.value==='coverage';
     find('[data-dimension-task]').hidden=task.value!=='dimensions';
     find('[data-quantity-task]').hidden=task.value!=='quantity';
@@ -88,6 +97,7 @@ if (root) {
       result.textContent=fmt(coverage?answer.coverageSquareFeet!:answer.shortTons);
       secondary.textContent=(coverage?`${fmt(answer.coverageM2!)} m² coverage · Available load: `:'')+`${fmt(answer.shortTons)} US short tons · ${fmt(answer.tonnes)} metric tonnes · ${fmt(answer.pounds)} lb · ${fmt(answer.totalKg)} kg · ${fmt(answer.cubicYards)} yd³ · ${fmt(answer.cubicFeet)} ft³ · ${fmt(answer.totalVolumeM3)} m³`;
       breakdown.textContent=`${coverage?'Usable':'Net requirement'}: ${fmt(answer.netKg/kgPerShortTon)} US short tons · ${coverage?'Reserved':'Extra'} (${allowancePercent}%): ${fmt(answer.extraKg/kgPerShortTon)} US short tons. ${coverage?'Usable':'Net'} volume: ${fmt(answer.netVolumeM3)} m³. Density: ${options.density} ${densityUnit.selectedOptions[0].textContent}; ${options.basis} basis.`;
+      densitySource.textContent=exampleDensity?'Density source: illustrative example, not a supplier specification.':'Density source: entered by you.';
       const priceLabel=options.priceBasis==='short-ton'?'US short ton':options.priceBasis==='tonne'?'metric tonne':options.priceBasis==='yd3'?'yd³':'m³';
       cost.textContent=answer.cost===null?'Material cost not quoted.':`Material only: ${answer.cost.toLocaleString('en-US',{style:'currency',currency:'USD'})} at ${options.unitPrice} USD/${priceLabel} (${coverage?'entire available load':'including allowance'}).`;
       message.textContent='Density and dimensions must describe the same material state. No automatic compaction factor or truckload rounding. Installation, delivery, base preparation, equipment, tax and disposal excluded.';
@@ -97,10 +107,10 @@ if (root) {
         const subtotal=fmt(answer.lineCubicFeet[i]);list[i].querySelector('[data-subtotal]')!.textContent=`${subtotal} ft³ before allowance; quantity ${section.quantity}.`;
         return `Section ${i+1}: ${dims}; ${section.depth} ${label(section.depthUnit)} layer; quantity ${section.quantity}; ${subtotal} ft³ before allowance.`;
       }):input.mode==='quantity'?[`Known net quantity: ${input.quantity} ${label(input.unit)}`]:[`Available load: ${input.mass} ${label(input.massUnit)}; layer thickness ${input.depth} ${label(input.depthUnit)}.`];
-      copyText=['Asphalt millings material estimate',...measurements,breakdown.textContent,`${coverage?'Coverage':'Order including allowance'}: ${result.textContent} ${coverage?'ft²':'US short tons'}`,secondary.textContent,cost.textContent,message.textContent,'Displayed quantities are rounded; calculations use full numeric values.','https://unitconverterbase.com/construction/asphalt-millings-calculator/'].join('\n');
+      copyText=['Asphalt millings material estimate',...measurements,breakdown.textContent,densitySource.textContent,`${coverage?'Coverage':'Order including allowance'}: ${result.textContent} ${coverage?'ft²':'US short tons'}`,secondary.textContent,cost.textContent,message.textContent,'Displayed quantities are rounded; calculations use full numeric values.','https://unitconverterbase.com/construction/asphalt-millings-calculator/'].join('\n');
       copy.disabled=false;
     } catch(error) {
-      result.textContent='—';secondary.textContent='';breakdown.textContent='';cost.textContent='';
+      result.textContent='—';secondary.textContent='';breakdown.textContent='';densitySource.textContent='';cost.textContent='';
       message.textContent=error instanceof Error?error.message:'Check your active measurements.';
     }
   }
@@ -126,13 +136,14 @@ if (root) {
       field(root!,'[data-coverage-depth]').value=String(input.depth);field(root!,'[data-coverage-depth-unit]').value=input.depthUnit;
     }
   }
-  root.addEventListener('input',update);
+  root.addEventListener('input',event=>{if(event.target===density){exampleDensity=false;densityNotice='';}update();});
   root.addEventListener('change',event=>{
-    if(event.target===basis&&basis.value!==previousBasis){density.value='';previousBasis=basis.value;}
+    if(event.target===density){exampleDensity=false;densityNotice='';}
+    if(event.target===basis&&basis.value!==previousBasis){density.value='';exampleDensity=false;previousBasis=basis.value;densityNotice=basis.value?`Basis changed. Enter density for ${basis.value} material.`:'Choose a material state, then enter its matching density.';}
     if(event.target===densityUnit){
       if(density.value.trim()){
         try{const value=densityFromKgM3(densityToKgM3(Number(density.value),previousDensityUnit),densityUnit.value as DensityUnit);if(!Number.isFinite(value)||value<=0)throw new Error();density.value=String(value);}
-        catch{density.value='';}
+        catch{density.value='';exampleDensity=false;densityNotice='Density could not be converted. Enter it in the selected unit.';}
       }
       previousDensityUnit=densityUnit.value as DensityUnit;
     }
@@ -150,18 +161,38 @@ if (root) {
     sections.innerHTML=original;
     for(const [selector,value] of [['quantity-value','10'],['quantity-unit','yd3'],['mass','7'],['mass-unit','short-ton'],['coverage-depth','3'],['coverage-depth-unit','inch'],['allowance','0'],['price',''],['price-basis','short-ton']] as const) field(root!,`[data-${selector}]`).value=value;
     densityUnit.value='short-ton-yd3';previousDensityUnit='short-ton-yd3';
-    task.value='dimensions';basis.value='';previousBasis='';density.value='';precision.value='4';find<HTMLDetailsElement>('.millings-quote').open=false;update();basis.focus();
+    task.value='dimensions';basis.value='';previousBasis='';density.value='';exampleDensity=false;densityNotice='';precision.value='4';find<HTMLDetailsElement>('.millings-quote').open=false;update();basis.focus();
   });
+  function showResult() {
+    resultPanel.focus({preventScroll:true});
+    resultPanel.scrollIntoView({block:'start'});
+  }
+  function loadExample(example: {input:MillingsInput;options:MillingsOptions}, quick = false) {
+    calculateMillings(example.input,example.options);
+    populate(example.input,example.options);exampleDensity=true;densityNotice='';
+    find<HTMLDetailsElement>('.millings-quote').open=example.options.unitPrice!==undefined;
+    update();
+    status.textContent='Illustrative example loaded. Replace its density with your project value.';
+    if(quick) showResult();
+    else {root!.scrollIntoView({block:'start'});task.focus({preventScroll:true});}
+  }
   document.querySelectorAll<HTMLButtonElement>('[data-millings-example]').forEach(button=>{
     button.disabled=false;button.addEventListener('click',()=>{
-      try{
-        const example=JSON.parse(button.dataset.millingsExample!) as {input:MillingsInput;options:MillingsOptions};
-        calculateMillings(example.input,example.options);populate(example.input,example.options);
-        find<HTMLDetailsElement>('.millings-quote').open=example.options.unitPrice!==undefined;
-        update();root!.scrollIntoView({block:'start'});task.focus({preventScroll:true});
-      }catch{status.textContent='This example could not be loaded.';}
+      try{loadExample(JSON.parse(button.dataset.millingsExample!));}
+      catch{status.textContent='This example could not be loaded.';}
     });
   });
+  const demo=find<HTMLButtonElement>('[data-millings-demo]');demo.disabled=false;
+  demo.addEventListener('click',()=>{
+    try {
+      const examples=JSON.parse(demo.dataset.examples!) as {input:MillingsInput;options:MillingsOptions}[];
+      const example=examples.find(item=>item.input.mode===task.value);
+      if(!example) throw new Error('No example for this task.');
+      loadExample(example,true);
+    } catch {status.textContent='This example could not be loaded.';}
+  });
+  find('[data-jump-result]').addEventListener('click',event=>{event.preventDefault();showResult();});
+  find('[data-back-inputs]').addEventListener('click',event=>{event.preventDefault();task.focus({preventScroll:true});task.scrollIntoView({block:'start'});});
   copy.addEventListener('click',async()=>{
     if(!copyText)return;const text=copyText;const current=revision;const request=++copyRequest;
     try{await navigator.clipboard.writeText(text);if(current===revision&&request===copyRequest)status.textContent='Millings estimate copied';}
