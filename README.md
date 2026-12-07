@@ -374,3 +374,7 @@ The two square-foot/square-meter pages compare different rectangles with equal a
 ## kPa and psi pressure records
 
 Both kPa/psi pages add list conversion, CSV, loadable cases and reference tables, plus guidance on Pa versus kPa and gauge/absolute/differential records. A shared proportional diagram illustrates ambient plus gauge pressure under an explicit standard-atmosphere assumption, including the original bar/psi pages. The main converter applies no atmospheric offset; CSV keeps units and leaves reference context with the user's records. See `docs/kpa-pressure-workflow.md` for scope, examples and checks.
+
+## Inch dimensions and ounce records
+
+Inches to mm adds loadable fraction/mixed-number references and a worked nominal-dimension/tolerance interval. Ounces to Grams distinguishes avoirdupois and troy mass from US/Imperial fluid-ounce volume, and links combined package labels to the existing pounds-and-ounces input. Both pages add decimal lists, CSV and loadable tables, preserving original values through display rounding. See `docs/inch-ounce-workflow.md` for data, supported inputs and checks.

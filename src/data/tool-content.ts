@@ -15,6 +15,8 @@ export interface ToolContent {
   raceDistanceGuide?: boolean;
   raceLabelGuide?: boolean;
   heightFormatGuide?: boolean;
+  inchFractionGuide?: boolean;
+  ounceDefinitionGuide?: boolean;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -951,6 +953,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "ounces-to-grams": {
     primaryKeyword: "ounces to grams",
+    interactiveTable: true,
+    listValues: [1, 2, 4, 8, 16],
+    listNote:
+      "Enter avoirdupois weight ounces as plain numbers, one per line. Do not mix in troy ounces, fluid ounces or pound-and-ounce labels. Each row converts separately, and CSV contains the displayed mass values with unit headers.",
+    guidance: conversionGuidance.weightOunces,
+    ounceDefinitionGuide: true,
     aliases: [
       "oz to grams",
       "oz to g",
@@ -987,14 +995,25 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert a list of weight ounces to grams?",
+        answer:
+          "Yes. Open Convert a list, select Ounces and Grams and enter up to 50 plain decimal numbers on separate lines. The source is avoirdupois mass. Copy CSV contains the displayed rounded results with unit headers. Keep fluid ounces and troy ounces out of this list; combine any pounds-and-ounces label into total ounces first.",
+      },
+      {
         question: "How can I handle a package marked in pounds and ounces?",
         answer:
-          "Multiply the whole pounds by 16 and add the additional ounces before using this tool. A mass of 1 lb 8 oz is 24 oz, which equals 680.388555 g.",
+          "Multiply the whole pounds by 16 and add the additional ounces before using this tool. A mass of 1 lb 8 oz is 24 oz, which equals 680.388555 g. The package example can load 24 oz directly; the linked Pounds to Grams page also supports separate pounds and ounces fields.",
       },
     ],
   },
   "inches-to-mm": {
     primaryKeyword: "inches to mm",
+    interactiveTable: true,
+    listValues: [0.125, 0.25, 0.375, 1.25],
+    listNote:
+      "Use one decimal inch value per line. Write 0.25 for 1/4 inch and 1.25 for 1¼ inches; slash expressions are not parsed. Rows convert independently, and CSV contains displayed lengths without tolerance metadata or a total.",
+    guidance: conversionGuidance.decimalInches,
+    inchFractionGuide: true,
     aliases: [
       "inch to mm",
       "inches to millimeters",
@@ -1030,6 +1049,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I paste fractional inch measurements into a millimeter conversion list?",
+        answer:
+          "Convert fractions to decimal inches first: 1/8 becomes 0.125 and 1¼ becomes 1.25. Enter up to 50 plain decimal numbers, one per line, with Inches and Millimeters selected. Slash expressions and unit labels are rejected. The list converts separate dimensions and exports displayed results through Copy CSV without interpreting drawing tolerances.",
+      },
       {
         question:
           "Will every fraction of an inch give a whole number of millimeters?",

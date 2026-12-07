@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  decimalInches: {
+    title: "Preserve the original dimension and its tolerance",
+    paragraphs: [
+      "Multiply an inch length by exactly 25.4 to obtain millimeters. A fractional mark must first become a decimal number: ⅜ inch is 3 ÷ 8 = 0.375 inch, or exactly 9.525 mm. A mixed number such as 1¼ inches is 1.25 inches, not 0.25 inches or 1.4 inches.",
+      "A drawing's nominal dimension, its stated tolerance and a measured part size are different records. Convert a tolerance using the same length factor as the nominal dimension. The worked interval below shows both permitted endpoints; the numeric converter and list do not interpret a ± expression or decide whether a part meets a specification.",
+      "Keep the full converted value until final rounding. A nearby whole-millimeter or nominal hardware size is not automatically interchangeable with an inch specification. Reference and case buttons restore Inches → Millimeters and retain current precision and list text; list rows stay separate instead of becoming a combined dimension.",
+    ],
+  },
+  weightOunces: {
+    title: "Confirm the ounce type and the mass being recorded",
+    paragraphs: [
+      "Multiply avoirdupois ounces by exactly 28.349523125 for grams. This is the weight ounce used by the Ounces selector: 8 oz equals 226.796185 g and 16 oz equals one avoirdupois pound, or 453.59237 g. A decimal such as 1.5 oz means one and a half ounces.",
+      "A fluid ounce is a volume unit. Its conversion to grams also requires the substance's density and the correct US or Imperial volume definition. A troy ounce is a different mass unit, exactly 31.1034768 g, and should not be entered into this page as an avoirdupois ounce. The definition table below keeps these distinctions explicit.",
+      "A recipe's ingredient mass, a product's net contents and a gross parcel mass can describe different quantities. Preserve the intended basis when converting or comparing records. For a pounds-and-ounces package, combine pounds × 16 plus ounces, or use the linked tool's separate fields. Lists take decimal ounce masses only; CSV retains the selected display precision, so keep enough digits for any later calculation.",
+    ],
+  },
   kilopascals: {
     title: "Keep the kPa unit and pressure reference with the reading",
     paragraphs: [

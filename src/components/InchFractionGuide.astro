@@ -1,0 +1,44 @@
+---
+import { inchFractionReferences, inchToleranceReference } from "../data/inch-ounce-reference";
+import { formatResult } from "../lib/conversion";
+const tolerance = inchToleranceReference;
+---
+<section id="inch-fractions" class="section" aria-labelledby="inch-fractions-title">
+  <h2 id="inch-fractions-title">Read fractional and mixed inch measurements</h2>
+  <p>For a fraction, divide its numerator by its denominator. For a mixed number, add that fraction to the whole inches: 1¼ inches = 1 + ¼ = 1.25 inches. Enter a decimal in the calculator or choose a reference below; the number field and list do not parse slash expressions such as 1/4.</p>
+  <div class="inch-fractions">
+    {inchFractionReferences.map(reference => (
+      <article data-inch-fraction={reference.value}>
+        <h3>{reference.label}</h3>
+        <p>{reference.notation} = {reference.value} in<br /><strong>{formatResult(reference.millimeters, 6)} mm</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={reference.value} disabled>Use {reference.label}</button>
+      </article>
+    ))}
+  </div>
+  <p>The cards restore Inches → Millimeters, keep your decimal-place setting and leave your list text in place. The reference numbers use exactly 25.4 mm per international inch and stay fixed when calculator selections change.</p>
+  <h3>Convert the tolerance as well as the nominal dimension</h3>
+  <p>A drawing dimension and its tolerance are separate numbers that use the same length factor. In this illustrative drawing example:</p>
+  <div class="formula">{tolerance.nominal} ± {tolerance.tolerance} in = {formatResult(tolerance.millimeters, 6)} ± {formatResult(tolerance.toleranceMillimeters, 6)} mm</div>
+  <dl class="tolerance-record">
+    <div><dt>Lower permitted dimension</dt><dd>{tolerance.minimum} in = {formatResult(tolerance.minimumMillimeters, 6)} mm</dd></div>
+    <div><dt>Upper permitted dimension</dt><dd>{tolerance.maximum} in = {formatResult(tolerance.maximumMillimeters, 6)} mm</dd></div>
+  </dl>
+  <div class="tolerance-actions">
+    <button type="button" class="geometry-button" data-reference-value data-inch-limit="minimum" data-case-value={tolerance.minimum} disabled>Use lower dimension</button>
+    <button type="button" class="geometry-button" data-reference-value data-inch-limit="maximum" data-case-value={tolerance.maximum} disabled>Use upper dimension</button>
+  </div>
+  <p>The two buttons load the original endpoint dimensions, not their rounded millimeter labels. This is an illustrative tolerance, not a recommended fit. Converting a nominal size alone does not establish whether a part meets a specification; preserve the stated tolerance and round only after checking its effect on the permitted range.</p>
+  <p>A nearby whole-millimeter size is a different number: ¼ inch is 6.35 mm, not 6 mm. A drawing's nominal dimension and the measured size of a manufactured part can also differ within the stated tolerance.</p>
+</section>
+<style>
+  .inch-fractions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:0;}
+  h3{font-size:18px;line-height:1.4;}
+  article p{font-size:15px;line-height:1.8;font-variant-numeric:tabular-nums;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  .tolerance-record{padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums;}
+  .tolerance-record div{padding:14px 0;}.tolerance-record div+div{border-top:1px solid var(--row-border);}
+  dt{font-size:13px;color:var(--muted);font-weight:600;}dd{margin:6px 0 0;overflow-wrap:anywhere;}
+  .tolerance-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;}
+</style>

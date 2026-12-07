@@ -1,0 +1,43 @@
+---
+import { ounceDefinitions, ouncePackageReference } from "../data/inch-ounce-reference";
+import { formatResult } from "../lib/conversion";
+const packageRecord = ouncePackageReference;
+const rows = [
+  { name: "Avoirdupois ounce", label: "oz (weight)", quantity: `${formatResult(ounceDefinitions.avoirdupoisGrams, 9)} g`, use: "The mass unit used by this converter." },
+  { name: "Troy ounce", label: "ozt", quantity: `${formatResult(ounceDefinitions.troyGrams, 9)} g`, use: "A different mass unit, often used for precious metals." },
+  { name: "US fluid ounce", label: "US fl oz", quantity: `${formatResult(ounceDefinitions.usFluidMilliliters, 10)} mL`, use: "Volume; density is needed to relate it to mass." },
+  { name: "Imperial fluid ounce", label: "Imp fl oz", quantity: `${formatResult(ounceDefinitions.imperialFluidMilliliters, 10)} mL`, use: "A different fluid-ounce volume; density is still needed." },
+];
+---
+<section id="ounce-definitions" class="section" aria-labelledby="ounce-definitions-title">
+  <h2 id="ounce-definitions-title">Check which ounce the label means</h2>
+  <p>This page's Ounces selector means avoirdupois mass. It does not interpret fluid-ounce labels or switch to troy ounces. The exact definitions below show why those labels cannot be interchanged.</p>
+  <div class="definition-table">
+    <table>
+      <caption>Quantity represented by exactly one unit. Grams measure mass; milliliters measure volume.</caption>
+      <thead><tr><th scope="col">Label</th><th scope="col">One unit and its meaning</th></tr></thead>
+      <tbody>{rows.map(row => <tr><th scope="row">{row.label}</th><td><strong class="definition-value">{row.quantity}</strong><p><strong>{row.name}.</strong> {row.use}</p></td></tr>)}</tbody>
+    </table>
+  </div>
+  <button type="button" class="geometry-button" data-reference-value data-avoirdupois-example data-case-value="1" disabled>Use 1 weight ounce</button>
+  <p>An 8 oz ingredient mass is exactly 226.796185 g. An 8 fl oz liquid volume cannot be assigned that mass without knowing the fluid-ounce system and the substance's density at the applicable conditions. Do not assume every liquid has the density of water. To convert a US fluid-ounce volume to milliliters, use <a href="/volume/us-fl-oz-to-ml/">US fl oz to mL</a>; its calculator also offers the separately labeled Imperial fluid-ounce unit.</p>
+  <h3>Read a package marked in pounds and ounces</h3>
+  <p>For avoirdupois mass there are 16 oz in one pound. Keep the parts separate until you combine them:</p>
+  <div class="formula">{packageRecord.pounds} lb {packageRecord.ounces} oz = ({packageRecord.pounds} × 16) + {packageRecord.ounces} = {packageRecord.totalOunces} oz = {formatResult(packageRecord.grams, 9)} g</div>
+  <button type="button" class="geometry-button" data-reference-value data-package-ounces data-case-value={packageRecord.totalOunces} disabled>Use {packageRecord.totalOunces} weight ounces</button>
+  <p>These buttons restore Ounces → Grams while retaining display precision and your list text. For separate pound and ounce fields, open the <a href="/weight/pounds-to-grams/#pounds-ounces">pounds-and-ounces input in Pounds to Grams</a>. The list on this page still takes one decimal ounce number per line; a record such as 1 lb 8 oz must be combined first.</p>
+  <p>Retain the mass basis when copying a label. Net contents and gross parcel mass differ when packaging adds mass. Converting net content to grams does not measure the packaging or apply a carrier's separate billing rule. Choose final precision to match the scale or record, and retain sufficient CSV precision before later arithmetic.</p>
+  <p class="definition-source">Unit definitions: <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>. These fixed references do not change with calculator selections.</p>
+</section>
+<style>
+  .definition-table{margin:20px 0;}
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+  caption{text-align:left;color:var(--muted);font-size:13px;line-height:1.7;padding-bottom:12px;}
+  th,td{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--row-border);font-size:13px;}
+  thead th{background:var(--table-head-bg);color:var(--table-heading);}
+  th:first-child{width:32%;}
+  tbody th{font-weight:600;overflow-wrap:anywhere;}td{line-height:1.7;overflow-wrap:anywhere;}
+  td p{font-size:12px;line-height:1.7;margin:8px 0 0;}
+  .definition-value{color:var(--accent-text);font-size:14px;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+</style>

@@ -480,7 +480,7 @@ export const tools: Tool[] = [
     to: "g",
     tableValues: [0.5, 1, 2, 4, 8, 12, 16],
     description:
-      "Convert weight ounces to grams for recipes, product labels, and package measurements. Uses the avoirdupois ounce with examples, a reference table, and ounce-system guidance.",
+      "Convert weight ounces to grams with live results, lists, CSV and package examples. Compare avoirdupois, troy and fluid-ounce labels before choosing the input.",
     formula: "grams = ounces × 28.349523125",
     example: "An 8 oz mass equals 8 × 28.349523125 = 226.796185 g.",
     note: "Ounces here are avoirdupois units of mass. A fluid ounce measures volume and requires the substance’s density to convert to grams. Precious-metal weights may use troy ounces.",
@@ -505,7 +505,7 @@ export const tools: Tool[] = [
     to: "mm",
     tableValues: [0.125, 0.25, 0.5, 1, 2, 6, 12],
     description:
-      "Convert decimal inches to millimeters for drawings, materials, and component dimensions. Includes fractional-inch input guidance, exact formulas, and a reference table.",
+      "Convert inches to mm with live results, lists, CSV and loadable fractional-inch examples. Follow mixed inch measurements and a worked drawing-tolerance interval.",
     formula: "millimeters = inches × 25.4",
     example: "A 0.5 inch thickness equals 0.5 × 25.4 = 12.7 mm.",
     note: "One international inch is exactly 25.4 millimeters. Convert a fractional-inch dimension to a decimal before entering it, and retain sufficient precision for the specified tolerance.",
