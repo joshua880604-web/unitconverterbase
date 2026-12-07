@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  heightCentimeters: {
+    title: "Keep the centimeter record separate from its rounded display",
+    paragraphs: [
+      "Divide centimeters by exactly 2.54 to obtain total inches, then separate whole groups of 12 inches into feet. For 190.5 cm, 75 total inches becomes 6 ft 3 in. This combined result is different notation from 6.25 decimal feet, even though both describe the same length.",
+      "Decimal places applies to the remaining inch amount. A rounded remainder of 12 inches is carried into the next whole foot. Extra display digits retain more conversion detail but do not make the original measurement more accurate. Swap uses the input height before display rounding.",
+      "Use the same measurement basis when comparing records: a height measured with shoes and a barefoot record can differ before any unit conversion. Reference and case buttons load the original measurement and restore this page's direction, retaining your precision. The format guide below illustrates how a rounded label differs from a fresh measurement.",
+    ],
+  },
+  heightFeet: {
+    title: "Enter whole feet and decimal inches in separate fields",
+    paragraphs: [
+      "The Feet field holds a whole number and the Inches field holds the remaining inches. For 5 ft 6½ in, use 5 and 6.5. A label written with foot and inch marks, such as 5′ 6″, describes the same two parts; enter their numeric values in the separate fields.",
+      "Decimal feet uses a base of one foot rather than one inch. To interpret 5.5 decimal feet, multiply the fractional 0.5 by 12 to get 6 inches. Entering 5 feet and 5 inches would describe 165.1 cm instead of 167.64 cm. The reference cards load these two cases with the correct field values.",
+      "Use 0 for an unused part. Inches of 12 or more are included in the total; 5 ft 15 in equals 190.5 cm and normalizes to 6 ft 3 in when swapped. Choose centimeter precision appropriate to the source record, and retain the original measurement when comparing forms or scale readings.",
+    ],
+  },
   gramsToPounds: {
     title: "Read decimal pounds and keep the original mass basis",
     paragraphs: [

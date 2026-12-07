@@ -362,3 +362,7 @@ Grams to pounds adds an optional whole-pounds-plus-remaining-ounces result; poun
 ## Named running-distance references
 
 Kilometers to miles includes named 5K, 10K, half-marathon and marathon references with proportional bars and input loading. Miles to kilometers compares rounded 13.1/26.2-mile labels with the standard distances, retaining full mile inputs for standard-distance buttons. References remain static while calculator precision and list text stay independent. World Athletics sources and the shared mile definition support the figures. See `docs/race-distance-workflow.md` for evidence, page ownership and checks.
+
+## Height formats and loadable references
+
+Both compound-height pages include loadable cases and height tables, a twelve-inch notation comparison, and original-versus-rounded measurement examples. Decimal-foot table values appear as whole feet plus remaining inches. Loading restores the page direction and retains precision; Swap retains the original height, while copy feedback ignores stale requests. Static guidance and NIST definition links remain readable without JavaScript. See `docs/height-reference-workflow.md` for scope and verification.

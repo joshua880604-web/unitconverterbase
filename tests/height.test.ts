@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { heightNotationExamples, heightRoundingReference } from "../src/data/height-reference";
 import {
   cmToFeetAndInches,
   feetAndInchesToCm,
@@ -63,4 +64,24 @@ test("raw compound parts preserve height through a conversion round trip", () =>
 
 test("large whole-foot counts retain their displayed digits", () => {
   assert.match(formatHeight(1e20), /^3,280,839,895,013,123,600 ft /);
+});
+
+test("height notation references distinguish decimal feet from remaining inches", () => {
+  assert.deepEqual(heightNotationExamples.map(({ feet, inches }) => ({ feet, inches })), [
+    { feet: 5, inches: 6 },
+    { feet: 5, inches: 5 },
+  ]);
+  close(heightNotationExamples[0].centimeters, 167.64);
+  close(heightNotationExamples[1].centimeters, 165.1);
+  close(heightNotationExamples[0].centimeters - heightNotationExamples[1].centimeters, 2.54);
+});
+
+test("the original centimeter height differs from entering its rounded label", () => {
+  assert.equal(heightRoundingReference.centimeters, 180);
+  assert.equal(heightRoundingReference.preciseLabel, "5 ft 10.866142 in");
+  assert.equal(heightRoundingReference.roundedLabel, "5 ft 11 in");
+  assert.equal(heightRoundingReference.fromRoundedLabel, 180.34);
+  assert.equal(heightRoundingReference.difference, 0.34);
+  const raw = cmToFeetAndInches(heightRoundingReference.centimeters);
+  close(feetAndInchesToCm(raw.feet, raw.inches), 180);
 });

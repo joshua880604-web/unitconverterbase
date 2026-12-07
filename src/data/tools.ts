@@ -682,7 +682,7 @@ export const tools: Tool[] = [
     presentation: "height",
     tableValues: [150, 160, 165, 170, 175, 180, 190.5],
     description:
-      "Convert a height in centimeters to feet and inches together. Includes a live height calculator, inch-rounding controls, worked examples, and a common height table.",
+      "Convert cm to feet and inches with a live height calculator and loadable height table. Learn inch rounding and how a combined height differs from decimal feet.",
     formula:
       "total inches = centimeters ÷ 2.54; whole feet = floor(total inches ÷ 12); remaining inches = total inches − whole feet × 12",
     example:
@@ -710,7 +710,7 @@ export const tools: Tool[] = [
     presentation: "height",
     tableValues: [4.5, 5, 5.5, 5.75, 6, 6.25, 6.5],
     description:
-      "Convert a height entered as separate feet and inches to centimeters. Supports decimal inches, instant results, unit swapping, worked examples, and a height reference table.",
+      "Convert feet and inches to cm using separate inputs and loadable examples. Supports decimal inches and explains 5.5 feet versus 5 feet 5 inches.",
     formula: "centimeters = (whole feet × 30.48) + (inches × 2.54)",
     example: "5 ft 6 in equals (5 × 30.48) + (6 × 2.54) = 167.64 cm.",
     note: "Enter whole feet in the Feet field and decimal inches in the Inches field. A fraction such as ½ inch is entered as 0.5. Enter 0 in an unused field.",

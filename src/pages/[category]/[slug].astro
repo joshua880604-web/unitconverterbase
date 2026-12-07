@@ -11,6 +11,7 @@ import PoundFractionGuide from "../../components/PoundFractionGuide.astro";
 import RaceDistanceGuide from "../../components/RaceDistanceGuide.astro";
 import RaceLabelGuide from "../../components/RaceLabelGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
+import HeightFormatGuide from "../../components/HeightFormatGuide.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
@@ -41,6 +42,8 @@ const compoundSource = tool.presentation === "height" && tool.from === "ft";
 const compoundTarget = tool.presentation === "height" && tool.to === "ft";
 const sourceSymbol = compoundSource ? "" : from.symbol;
 const targetSymbol = compoundTarget ? "" : to.symbol;
+const sourceName = compoundSource ? "feet and inches" : from.name.toLowerCase();
+const targetName = compoundTarget ? "feet and inches" : to.name.toLowerCase();
 const faqs = [...tool.faq, ...content.extraFaq];
 const schema = {
   "@context": "https://schema.org",
@@ -106,6 +109,7 @@ const schema = {
       {content.poundFractionGuide && <a href="#pound-fractions">Fractional pounds</a>}
       {content.raceDistanceGuide && <a href="#race-distances">Running distances</a>}
       {content.raceLabelGuide && <a href="#race-labels">Race mile labels</a>}
+      {content.heightFormatGuide && <a href="#height-formats">Height formats</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -136,6 +140,7 @@ const schema = {
         {content.poundFractionGuide && <PoundFractionGuide />}
         {content.raceDistanceGuide && <RaceDistanceGuide />}
         {content.raceLabelGuide && <RaceLabelGuide />}
+        {content.heightFormatGuide && <HeightFormatGuide fromCentimeters={tool.from === "cm"} />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>
@@ -170,7 +175,7 @@ const schema = {
                 {targetSymbol}
               </p>
               <p>{example.explanation}</p>
-              {content.listValues && <button type="button" class="geometry-button" data-conversion-example data-case-value={example.value} disabled>Use this value</button>}
+              {(content.listValues || tool.presentation === "height") && <button type="button" class="geometry-button" data-conversion-example data-case-value={example.value} disabled>Use this value</button>}
             </article>
           ))}
         </section>
@@ -187,7 +192,7 @@ const schema = {
       <aside>
         <section id="conversion-table" class="table-card">
           <h2>Conversion table</h2>
-          {content.interactiveTable && <p class="reference-help">Choose a source value to load it into the calculator, then adjust precision or copy the result. Each button restores {from.name.toLowerCase()} → {to.name.toLowerCase()}.</p>}
+          {content.interactiveTable && <p class="reference-help">Choose a source value to load it into the calculator, then adjust precision or copy the result. Each button restores {sourceName} → {targetName}.</p>}
           <table>
             <caption>
               {tool.presentation === "height"
@@ -209,7 +214,7 @@ const schema = {
                 <tr>
                   <td>
                     {content.interactiveTable ? (
-                      <button type="button" class="reference-value" data-reference-value data-case-value={value} disabled aria-label={`Load ${value} ${from.symbol} into the calculator`}>{value}<span aria-hidden="true"></span></button>
+                      <button type="button" class="reference-value" data-reference-value data-case-value={value} disabled aria-label={`Load ${compoundSource ? formatToolNumber(value, tool, from.id, 6) : `${value} ${from.symbol}`} into the calculator`}>{compoundSource ? formatToolNumber(value, tool, from.id, 6) : value}<span aria-hidden="true"></span></button>
                     ) : compoundSource
                       ? formatToolNumber(value, tool, from.id, 6)
                       : value}
@@ -226,7 +231,7 @@ const schema = {
               ))}
             </tbody>
           </table>
-          <p>{content.interactiveTable ? `This reference table always shows ${from.name.toLowerCase()} to ${to.name.toLowerCase()}, rounded to 6 decimal places where needed. Calculator selections do not change the table.` : "Rounded to 6 decimal places where needed."}</p>
+          <p>{content.interactiveTable ? `This reference table always shows ${sourceName} to ${targetName}, rounded to 6 decimal places where needed. Calculator selections do not change the table.` : "Rounded to 6 decimal places where needed."}</p>
         </section>
       </aside>
     </div>

@@ -25,7 +25,7 @@ const fromCentimeters = tool.from === "cm";
   <div class="quick-values" role="group" aria-label="Common input heights">
     <span>Try a height</span>
     {quickValues.map((value) => (
-      <button type="button" data-quick-value={value}>
+      <button type="button" data-quick-value={value} disabled>
         {formatToolNumber(value, tool, tool.from)}
         {fromCentimeters ? " cm" : ""}
       </button>
@@ -123,7 +123,7 @@ const fromCentimeters = tool.from === "cm";
     <span class="eyebrow">RESULT</span>
     <div class="result-line">
       <output data-result></output>
-      <button type="button" data-copy class="copy-button">
+      <button type="button" data-copy class="copy-button" disabled>
         Copy result <span aria-hidden="true">⧉</span>
       </button>
     </div>
@@ -184,6 +184,8 @@ const fromCentimeters = tool.from === "cm";
       const defaultFrom = root.dataset.defaultFrom!;
       let sourceUnit = from.value;
       let copyText = "";
+      let resultRevision = 0;
+      let copyRequest = 0;
 
       function readNumber(input: HTMLInputElement): number {
         if (input.value.trim() === "" || input.validity.badInput)
@@ -200,6 +202,7 @@ const fromCentimeters = tool.from === "cm";
         return value;
       }
       function update() {
+        resultRevision++;
         from.value = sourceUnit;
         to.value = sourceUnit === "cm" ? "ft" : "cm";
         cmGroup.hidden = sourceUnit !== "cm";
@@ -261,6 +264,24 @@ const fromCentimeters = tool.from === "cm";
         }
         update();
       }
+      function loadCentimeters(value: number) {
+        sourceUnit = defaultFrom;
+        fillHeight(value);
+        update();
+        root.scrollIntoView({ block: "start" });
+        (sourceUnit === "cm" ? cm : feet).focus();
+      }
+      document.querySelectorAll<HTMLButtonElement>("[data-conversion-example], [data-reference-value]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          const value = Number(button.dataset.caseValue);
+          loadCentimeters(defaultFrom === "ft" ? convert(value, "length", "ft", "cm") : value);
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>("[data-height-cm]").forEach(button => {
+        button.disabled = false;
+        button.addEventListener("click", () => loadCentimeters(Number(button.dataset.heightCm)));
+      });
       [cm, feet, inches, precision].forEach((input) =>
         input.addEventListener("input", update),
       );
@@ -275,7 +296,8 @@ const fromCentimeters = tool.from === "cm";
         );
       root
         .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
-        .forEach((button) =>
+        .forEach((button) => {
+          button.disabled = false;
           button.addEventListener("click", () => {
             sourceUnit = defaultFrom;
             const value = Number(button.dataset.quickValue);
@@ -285,13 +307,19 @@ const fromCentimeters = tool.from === "cm";
                 : value,
             );
             update();
-          }),
-        );
+          });
+        });
       copy.addEventListener("click", async () => {
+        if (copy.disabled || !copyText) return;
+        const textToCopy = copyText;
+        const revision = resultRevision;
+        const request = ++copyRequest;
         try {
-          await navigator.clipboard.writeText(copyText);
+          await navigator.clipboard.writeText(textToCopy);
+          if (revision !== resultRevision || request !== copyRequest) return;
           status.textContent = "Result copied to clipboard";
         } catch {
+          if (revision !== resultRevision || request !== copyRequest) return;
           status.textContent =
             "Copy unavailable. Select the result to copy it manually.";
         }

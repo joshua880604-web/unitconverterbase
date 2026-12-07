@@ -1,0 +1,47 @@
+---
+import { heightNotationExamples, heightRoundingReference } from "../data/height-reference";
+import { formatResult } from "../lib/conversion";
+interface Props { fromCentimeters: boolean; }
+const { fromCentimeters } = Astro.props;
+const reference = heightRoundingReference;
+---
+<section id="height-formats" class="section" aria-labelledby="height-formats-title">
+  <h2 id="height-formats-title">{fromCentimeters ? "Read feet and inches as two separate parts" : "5.5 feet and 5 ft 5 in are different heights"}</h2>
+  <p>A foot contains 12 inches. The decimal part of a foot is multiplied by 12 to obtain inches: 5.5 decimal feet means 5 ft 6 in. A record written as 5 ft 5 in contains five remaining inches instead.</p>
+  <div class="notation-grid">
+    {heightNotationExamples.map(example => (
+      <article data-height-notation={example.id}>
+        <h3>{example.label}</h3>
+        <p><strong>{example.feet} ft {example.inches} in = {formatResult(example.centimeters, 6)} cm</strong></p>
+        <div class="inch-strip" aria-hidden="true">{Array.from({length:12}, (_, index) => <span class:list={{filled:index < example.inches}} data-inch-filled={index < example.inches ? "true" : "false"}></span>)}</div>
+        <p class="strip-note">Remaining inches: {example.inches} of the 12 inches in one foot.</p>
+        <button type="button" class="geometry-button" data-height-cm={example.centimeters} disabled>Use {example.feet} ft {example.inches} in</button>
+      </article>
+    ))}
+  </div>
+  <p>The two records differ by one inch, exactly 2.54 cm. The strips use twelve equal sections to illustrate only the remaining part after the five whole feet.</p>
+  <p>{fromCentimeters ? "Reference buttons restore Centimeters → Feet and inches." : "Reference buttons restore Feet and inches → Centimeters and fill the separate fields."} They retain your decimal-place setting. In the Feet field, use a whole number; enter a fractional inch as a decimal in the Inches field, such as 6.5 for 6½ inches.</p>
+  <h3>Rounding a displayed height does not replace the original record</h3>
+  <p>{reference.centimeters} cm is approximately {reference.preciseLabel}. At zero decimal places the inch result displays as {reference.roundedLabel}. Converting that rounded label as a new input gives {reference.fromRoundedLabel} cm, a difference of {reference.difference} cm.</p>
+  <div class="rounding-actions">
+    <button type="button" class="geometry-button" data-height-cm={reference.centimeters} disabled>Use original {reference.centimeters} cm</button>
+    <button type="button" class="geometry-button" data-height-cm={reference.fromRoundedLabel} disabled>Use rounded label: {reference.roundedLabel}</button>
+  </div>
+  <p>Swap carries the height from the input fields, before display rounding. Use the original record for later arithmetic and choose display precision appropriate to its measurement accuracy.</p>
+  <p>Additional inches are included in the total: 5 ft 15 in equals 6 ft 3 in, or 190.5 cm. A rounded 12-inch remainder carries into the next whole foot. The reference values in this guide stay fixed when calculator settings change.</p>
+  <p class="definition-source">Definitions: 1 international foot = 30.48 cm and 1 inch = 2.54 cm exactly. See the <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>.</p>
+</section>
+<style>
+  .notation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:17px;line-height:1.4;}
+  article p{margin:12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  .inch-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:16px 0;}
+  .inch-strip span{display:block;height:16px;border:1px solid var(--border);background:var(--tint-bg);}
+  .inch-strip .filled{background:var(--blue);border-color:var(--blue);}
+  .strip-note{font-size:12px;line-height:1.6;}
+  .rounding-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  @media(max-width:600px){.notation-grid{grid-template-columns:1fr;}}
+</style>

@@ -1,0 +1,13 @@
+# Height notation, references and display rounding
+
+This round deepens `/length/cm-to-feet-and-inches/` and `/length/feet-and-inches-to-cm/`. The site's existing 49 tools and URL count stay unchanged. The 190.5 cm long tail belongs to the existing centimeter-height page; it does not generate a numeric page or duplicate the reverse direction.
+
+Both pages have a fixed height-format guide, loadable practical examples and source-column reference buttons. Loading restores the page's default direction, fills the appropriate fields, retains display precision, scrolls to the calculator and focuses the source input. Internal decimal-foot table values remain implementation data: a value of 5.5 is displayed and announced as 5 ft 6 in, then loaded into the separate 5-foot and 6-inch fields. No table button invites a decimal entry into the whole-foot field.
+
+`src/data/height-reference.ts` uses the shared height helpers for its two notation examples. Twelve equal decorative sections illustrate six remaining inches for 5.5 decimal feet and five remaining inches for 5 ft 5 in. Text explicitly gives 167.64 cm and 165.1 cm and the one-inch difference. The exact definitions are 1 international foot = 30.48 cm and 1 inch = 2.54 cm, with the existing NIST SP 811 definition reference linked in the guide and formula section.
+
+The fixed rounding example distinguishes the original 180 cm record from a new 5 ft 11 in record. The latter is 180.34 cm, a 0.34 cm difference computed using exact decimal fractions. Buttons load either physical height, not a rounded string. Swap continues using the unrounded input height. Existing support for decimal inches, extra inches and 12-inch display carry remains intact; this round does not change the conversion engine.
+
+Copy feedback now belongs to the result and copy request that started it. A delayed clipboard success or failure cannot replace the status after an input, precision, direction or example change. Copy and all newly loadable buttons are disabled until initialization; the formulas, tables, guide and FAQs remain readable without JavaScript. The calculator copy button and added controls have a 44 px minimum height.
+
+Core tests check independent notation facts and the rounded-label difference, together with the existing exact unit, carry, tiny value, validation and round-trip tests. `tests/height-guide.site.test.ts` exercises every loadable case/reference/guide value on both pages, wrong-direction and invalid-input recovery, focus and precision, separate fields, raw swaps, copy and out-of-order clipboard responses, fixed references, canonical/FAQ/source/search ownership, no-JavaScript and Day/Night at seven widths. Global and shared converter regression suites check the common page template.

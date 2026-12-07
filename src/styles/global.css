@@ -1267,6 +1267,9 @@ p {
 .height-converter .result-line output {
   font-size: 30px;
 }
+.height-converter .copy-button {
+  min-height: 44px;
+}
 @media (max-width: 600px) {
   .height-mode-row {
     grid-template-columns: 1fr;
