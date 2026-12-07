@@ -1,0 +1,30 @@
+---
+import { compoundMassExamples } from "../data/compound-mass";
+import { convert, formatResult } from "../lib/conversion";
+import { formatPoundsOunces } from "../lib/pounds-ounces";
+---
+<section id="pounds-ounces-result" class="section" aria-labelledby="pounds-ounces-result-title">
+  <h2 id="pounds-ounces-result-title">Read grams as pounds and ounces</h2>
+  <p>Choose Pounds + ounces under Result format while Pounds is the destination. The whole-pound part stays separate and the fractional pound is multiplied by 16 to find the remaining ounces. These are avoirdupois weight ounces, not fluid ounces.</p>
+  <div class="formula">decimal lb = g ÷ 453.59237<br />remaining oz = (decimal lb − whole lb) × 16</div>
+  <p>A 500 g package is approximately {formatResult(convert(500, "weight", "g", "lb"), 10)} decimal pounds, or {formatPoundsOunces(convert(500, "weight", "g", "lb"), 6)}. Read the full lb and oz labels; the digits after the decimal point in pounds are not an ounce amount.</p>
+  <div class="mixed-examples">
+    {compoundMassExamples.map(example => (
+      <article data-mixed-example={example.grams}>
+        <h3>{example.label}</h3>
+        <p>{example.grams} g ≈ <strong>{formatPoundsOunces(convert(example.grams, "weight", "g", "lb"), 6)}</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={example.grams} data-case-output="compound" disabled>Use pounds + ounces result</button>
+      </article>
+    ))}
+  </div>
+  <p>These fixed examples use six decimal places for ounces. Loading an example restores Grams → Pounds and the compound result format while retaining your current precision and list text. Decimal places rounds the ounce field; a rounded 16 oz carries into the next whole pound. Swap still uses the unrounded converted mass.</p>
+  <p>Compound display supports nonnegative masses within the safe whole-pound range. Use Decimal pounds for signed differences or larger values. The list and CSV always use the selected single unit, independently of the main result format. Choose adequate precision before copying a measurement for later use.</p>
+</section>
+<style>
+  .mixed-examples{display:grid;gap:16px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:16px;line-height:1.4;}
+  article p{margin:12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;}
+</style>

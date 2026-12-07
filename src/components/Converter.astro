@@ -12,6 +12,7 @@ interface Props {
   listValues?: number[];
   listNote?: string;
   allowPoundsOunces?: boolean;
+  allowPoundsOuncesResult?: boolean;
   reverseTool?: { href: string; label: string };
 }
 const {
@@ -24,16 +25,18 @@ const {
   listValues = [],
   listNote,
   allowPoundsOunces = false,
+  allowPoundsOuncesResult = false,
   reverseTool,
 } = Astro.props;
 const selected = getCategory(category);
 const fromId = from ?? selected.defaults[0];
 const toId = to ?? selected.defaults[1];
 const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
+const hasPoundFormats = allowPoundsOunces || allowPoundsOuncesResult;
 ---
 
 <section
-  class:list={["converter", { "pound-converter": allowPoundsOunces }]}
+  class:list={["converter", { "pound-converter": hasPoundFormats }]}
   data-converter
   data-category={category}
   aria-label="Unit conversion calculator"
@@ -60,7 +63,7 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       ))}
     </div>
   )}
-  {quickValues.length > 0 && !allowPoundsOunces && <QuickValues values={quickValues} symbol={sourceSymbol} />}
+  {quickValues.length > 0 && !hasPoundFormats && <QuickValues values={quickValues} symbol={sourceSymbol} />}
   {allowPoundsOunces && (
     <fieldset class="pound-modes" data-pound-modes disabled>
       <legend>Pound input format</legend>
@@ -125,24 +128,32 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       </select>
     </div>
   </div>
-  {inputHint && !allowPoundsOunces && (
+  {inputHint && !hasPoundFormats && (
     <p id="value-hint" class="input-hint">
       {inputHint}
     </p>
+  )}
+  {allowPoundsOuncesResult && (
+      <fieldset class="pound-modes pound-result-modes" data-pound-result-modes disabled hidden={toId !== "lb"}>
+        <legend>Result format</legend>
+        <label><input type="radio" name="pound-result-mode" value="decimal" data-pound-result-mode checked /> Decimal pounds</label>
+        <label><input type="radio" name="pound-result-mode" value="compound" data-pound-result-mode /> Pounds + ounces</label>
+      </fieldset>
   )}
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">RESULT</span>
     <div class="result-line">
       <output data-result></output>
       <span data-result-unit></span>
-      <button type="button" data-copy class="copy-button" disabled={allowPoundsOunces}>
-        <span data-copy-label aria-hidden={allowPoundsOunces ? "true" : undefined}>Copy result</span>
+      <button type="button" data-copy class="copy-button" disabled={hasPoundFormats}>
+        <span data-copy-label aria-hidden={hasPoundFormats ? "true" : undefined}>Copy result</span>
         <span aria-hidden="true">⧉</span>
-        {allowPoundsOunces && <span class="sr-only">Copy result</span>}
+        {hasPoundFormats && <span class="sr-only">Copy result</span>}
       </button>
     </div>
     <p data-equation></p>
   </div>
+  {allowPoundsOuncesResult && <p class="input-hint" data-pound-result-note hidden>Decimal places applies to ounces. A rounded 16 oz carries into the next pound. Very small amounts may use scientific notation. List results and CSV stay in the selected single unit.</p>}
   <div class="calculator-footer">
     <label for="precision">
       Decimal places{" "}
@@ -158,8 +169,8 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       Results update as you type
     </span>
   </div>
-  {quickValues.length > 0 && allowPoundsOunces && <QuickValues values={quickValues} symbol={sourceSymbol} />}
-  {inputHint && allowPoundsOunces && (
+  {quickValues.length > 0 && hasPoundFormats && <QuickValues values={quickValues} symbol={sourceSymbol} />}
+  {inputHint && hasPoundFormats && (
     <details class="input-tips">
       <summary>Input tips</summary>
       <p id="value-hint" class="input-hint">{inputHint}</p>
@@ -183,6 +194,10 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
   .pound-modes legend,.compound-weight legend{font-size:12px;font-weight:650;padding:0 4px;color:var(--label-text);}
   .pound-modes label{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-right:16px;font-size:13px;}
   .pound-modes input{accent-color:var(--blue);width:16px;height:16px;}
+  .pound-result-modes{margin:14px 0 0;border-color:var(--result-border);}
+  .pound-converter .pound-result-modes[hidden]{display:none;}
+  .result-line output.compound-result{font-size:30px;letter-spacing:-0.6px;}
+  @media(max-width:600px){.result-line output.compound-result{font-size:25px;}}
   .pound-modes p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 0;}
   .compound-weight{margin:0;padding:0;border:0;min-width:0;}
   .compound-weight legend{padding:0;margin-bottom:8px;}
@@ -228,7 +243,7 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
 <script>
   import { categories, getCategory } from "../data/units";
   import { convert, formatResult } from "../lib/conversion";
-  import { poundsOuncesToPounds, splitDecimalPounds, PoundsOuncesError } from "../lib/pounds-ounces";
+  import { poundsOuncesToPounds, splitDecimalPounds, formatPoundsOunces, PoundsOuncesError } from "../lib/pounds-ounces";
   import { swapConversion, type SwapMemory } from "../lib/conversion-swap";
   document.querySelectorAll<HTMLElement>("[data-converter]").forEach((root) => {
     const input = root.querySelector<HTMLInputElement>("[data-value]")!;
@@ -258,6 +273,10 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
     const wholePounds = root.querySelector<HTMLInputElement>("[data-whole-pounds]");
     const extraOunces = root.querySelector<HTMLInputElement>("[data-extra-ounces]");
     const modeNote = root.querySelector<HTMLElement>("[data-pound-mode-note]");
+    const resultModes = root.querySelector<HTMLFieldSetElement>("[data-pound-result-modes]");
+    const decimalResultMode = root.querySelector<HTMLInputElement>('[data-pound-result-mode][value="decimal"]');
+    const compoundResultMode = root.querySelector<HTMLInputElement>('[data-pound-result-mode][value="compound"]');
+    const resultNote = root.querySelector<HTMLElement>("[data-pound-result-note]");
     let transitionError: Error | null = null;
     let swapMemory: SwapMemory | null = null;
     if (modes) modes.disabled = false;
@@ -288,6 +307,12 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       input.disabled = compound;
       [input, wholePounds, extraOunces].forEach(field => field?.removeAttribute("aria-invalid"));
       status.textContent = "Results update as you type";
+      const poundTarget = category.id === "weight" && to.value === "lb";
+      if (resultModes) { resultModes.hidden = !poundTarget; resultModes.disabled = !poundTarget; }
+      if (!poundTarget && decimalResultMode) decimalResultMode.checked = true;
+      const compoundResult = Boolean(compoundResultMode?.checked && poundTarget);
+      if (resultNote) resultNote.hidden = !compoundResult;
+      output.classList.toggle("compound-result", compoundResult);
       if (hint)
         hint.textContent =
           compound ? "Enter nonnegative whole pounds and ounces. Decimal ounces and amounts of 16 oz or more are supported; extra ounces are included in the total. Use 0 for either empty part." : from.value === defaultFrom && to.value === defaultTo
@@ -304,12 +329,15 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
         const formatted = formatResult(result, Number(precision.value));
         const fromUnit = category.units.find((unit) => unit.id === from.value)!;
         const toUnit = category.units.find((unit) => unit.id === to.value)!;
-        output.textContent = formatted;
-        symbol.textContent = toUnit.symbol;
-        equation.textContent = compound
+        const mixedText = compoundResult ? formatPoundsOunces(result, Number(precision.value)) : "";
+        output.textContent = compoundResult ? mixedText : formatted;
+        symbol.textContent = compoundResult ? "" : toUnit.symbol;
+        equation.textContent = compoundResult
+          ? `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} ≈ ${mixedText}`
+          : compound
           ? `${wholePounds!.value} lb + ${extraOunces!.value} oz = ${value} lb = ${formatted} ${toUnit.symbol}`
           : `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
-        copyText = `${formatted} ${toUnit.symbol}`;
+        copyText = compoundResult ? mixedText : `${formatted} ${toUnit.symbol}`;
         copy.disabled = false;
         input.removeAttribute("aria-invalid");
       } catch (error) {
@@ -334,6 +362,7 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
         transitionError = null;
         from.value = defaultFrom; to.value = defaultTo;
         input.value = button.dataset.caseValue!;
+        if (button.dataset.caseOutput === "compound" && compoundResultMode) compoundResultMode.checked = true;
         update(); root.scrollIntoView({ block: "start" }); input.focus();
       });
     });
@@ -354,6 +383,7 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       element.addEventListener("input", () => { if (element !== precision) swapMemory = null; update(); }),
     );
     [wholePounds, extraOunces].forEach(field => field?.addEventListener("input", () => { transitionError = null; swapMemory = null; update(); }));
+    root.querySelectorAll<HTMLInputElement>("[data-pound-result-mode]").forEach(radio => radio.addEventListener("change", () => update()));
     root.querySelectorAll<HTMLInputElement>("[data-pound-mode]").forEach(radio => radio.addEventListener("change", () => {
       swapMemory = null;
       transitionError = null;
@@ -422,12 +452,12 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
         await navigator.clipboard.writeText(textToCopy);
         if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent = "Result copied to clipboard";
-        if (modes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
+        if (modes || resultModes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
       } catch {
         if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent =
           "Copy unavailable. Select the result to copy it manually.";
-        if (modes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
+        if (modes || resultModes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
       }
     });
     update();

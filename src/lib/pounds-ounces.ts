@@ -30,3 +30,23 @@ export function splitDecimalPounds(value: number): { pounds: number; ounces: num
   const ounces = pounds + tidyOunces / 16 === value ? tidyOunces : rawOunces;
   return { pounds: Object.is(pounds, -0) ? 0 : pounds, ounces };
 }
+
+/** Round only the displayed remainder; the conversion's raw value stays separate. */
+export function formatPoundsOunces(value: number, precision = 4): string {
+  if (!Number.isInteger(precision) || precision < 0 || precision > 10)
+    throw new Error("Invalid precision.");
+  const parts = splitDecimalPounds(value);
+  let pounds = parts.pounds;
+  let ounceText = parts.ounces.toLocaleString("en-US", { maximumFractionDigits: precision });
+  const roundedOunces = Number(ounceText.replaceAll(",", ""));
+  if (roundedOunces >= 16) {
+    pounds++;
+    if (!Number.isSafeInteger(pounds))
+      throw new PoundsOuncesError("amount", "This rounded result is outside the pounds + ounces range. Use decimal pounds.");
+    ounceText = "0";
+  } else if (pounds === 0 && parts.ounces > 0 && roundedOunces === 0) {
+    // Keep genuinely tiny nonzero masses visible, as the ordinary converter does.
+    ounceText = parts.ounces.toExponential(precision);
+  }
+  return `${pounds.toLocaleString("en-US", { maximumFractionDigits: 0 })} lb ${ounceText} oz`;
+}

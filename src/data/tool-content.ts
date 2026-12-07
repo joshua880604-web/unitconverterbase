@@ -10,6 +10,7 @@ export interface ToolContent {
   cubicVolumeGuide?: boolean;
   areaUnitGuide?: boolean;
   allowPoundsOunces?: boolean;
+  allowPoundsOuncesResult?: boolean;
   poundFractionGuide?: boolean;
   pageTitle?: string;
   heading?: string;
@@ -1576,10 +1577,11 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "grams-to-pounds": {
     primaryKeyword: "grams to pounds",
+    allowPoundsOuncesResult: true,
     interactiveTable: true,
     listValues: [100, 250, 500, 1000],
     listNote:
-      "Enter gram measurements as plain numbers, one per line. Each record converts independently to the selected unit; decimal pounds are not separate pounds and ounces. Copy CSV includes unit headers and displayed precision. The list does not add ingredient amounts or apply shipping increments.",
+      "Enter gram measurements as plain numbers, one per line. Each record converts independently to the selected single unit; choosing a pounds + ounces main result does not change this list or CSV. Copy CSV includes unit headers and displayed precision. The list does not add ingredient amounts or apply shipping increments.",
     guidance: conversionGuidance.gramsToPounds,
     aliases: [
       "g to lb",
@@ -1588,15 +1590,18 @@ export const toolContent: Record<string, ToolContent> = {
       "gram to pound",
       "convert grams to pounds",
       "100g to pounds",
+      "grams to pounds and ounces",
+      "grams to pounds and oz",
+      "convert grams to pounds and ounces",
     ],
     introduction:
-      "Read a gram-based mass in decimal pounds when comparing package weights, ingredient quantities, or product specifications. The conversion applies to the stated mass. For a parcel, include the packaging when the shipping limit applies to the entire package.",
+      "Read a gram-based mass as decimal pounds or as whole pounds plus remaining weight ounces. Use the format that matches your package record, recipe or specification. For a parcel, include the packaging when the shipping limit applies to the entire package.",
     inputHint:
-      "Enter grams, such as 500. The result is decimal pounds using the standard avoirdupois definition.",
+      "Enter grams, such as 500. With Pounds as the destination, choose decimal pounds or pounds + ounces. Both use avoirdupois mass units.",
     steps: [
       "Enter the mass in grams from your scale or label. Use the same basis, such as net or packed mass, when comparing two measurements.",
       "Keep Grams as the source and Pounds as the destination. The calculator divides by 453.59237.",
-      "Read the decimal-pound result, adjust decimal places, and copy the value with its lb unit. Retain extra digits if you will use the result in another calculation.",
+      "Choose Decimal pounds or Pounds + ounces under Result format. Decimal places applies to the pound value or the remaining ounces respectively. Copy includes the displayed units.",
     ],
     quickValues: [100, 250, 453.59237, 500, 1000, 2000],
     cases: [
@@ -1606,7 +1611,7 @@ export const toolContent: Record<string, ToolContent> = {
         context:
           "A small package has a measured packed mass of 500 g. Express that same packed mass in pounds.",
         explanation:
-          "The package weighs about 1.102311 lb. This is a decimal-pound result. The fractional part does not directly represent ounces.",
+          "The package weighs about 1.102311 decimal pounds. Choose Pounds + ounces to split the fractional pound into remaining weight ounces; the fractional digits alone are not an ounce amount.",
       },
       {
         title: "A 250 g ingredient portion",
@@ -1621,12 +1626,17 @@ export const toolContent: Record<string, ToolContent> = {
       {
         question: "Can I convert a list of gram measurements to pounds?",
         answer:
-          "Yes. Open Convert a list, keep Grams as the source and Pounds as the destination, and enter up to 50 plain numbers on separate lines. Copy CSV exports the displayed decimal-pound results with unit headers. Each record converts independently; the list does not add their masses or apply package billing rules.",
+          "Yes. Open Convert a list, keep Grams as the source and Pounds as the destination, and enter up to 50 plain numbers on separate lines. Copy CSV exports the displayed decimal-pound results with unit headers, independently of the main result format. Each record converts independently; the list does not add their masses or apply package billing rules.",
       },
       {
-        question: "Does the decimal-pound result show pounds and ounces?",
+        question: "Can I show grams as pounds and ounces?",
         answer:
-          "The result is a single decimal-pound value. For example, 1.5 lb means 1 lb plus half a pound, which is 8 oz because there are 16 avoirdupois ounces per pound. It does not mean 1 lb 5 oz. Keep the full converted value before any separate ounce rounding.",
+          "Yes. With Pounds as the destination, choose Pounds + ounces under Result format. A 500 g mass is approximately 1 lb 1.636981 oz at six decimal places. One pound contains 16 avoirdupois ounces; a rounded 16 oz carries into the next pound. Copy includes both unit labels. Decimal pounds remains available, while list results and CSV always use the selected single unit.",
+      },
+      {
+        question: "Does 1.5 decimal pounds mean 1 pound 5 ounces?",
+        answer:
+          "1.5 lb means 1 lb plus half a pound, which is 8 oz because there are 16 avoirdupois ounces per pound. The mixed result is 1 lb 8 oz. Whole pounds and remaining ounces are displayed separately; these are weight ounces, not fluid ounces.",
       },
       {
         question:
@@ -1638,6 +1648,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "pounds-to-grams": {
     primaryKeyword: "pounds to grams",
+    allowPoundsOunces: true,
     interactiveTable: true,
     poundFractionGuide: true,
     listValues: [0.25, 0.5, 1, 1.5],
@@ -1653,13 +1664,16 @@ export const toolContent: Record<string, ToolContent> = {
       "1/4 pound in grams",
       "half a pound in grams",
       "1 and a half pounds in grams",
+      "pounds and ounces to grams",
+      "lb oz to grams",
+      "lbs and oz to grams",
     ],
     introduction:
-      "Express a pound-based ingredient amount or product mass in grams for a metric kitchen scale or a specification sheet. Decimal pounds and a pounds-and-ounces label need different input preparation. Convert any ounce portion to a fraction of a pound before entering it.",
+      "Express a pound-based ingredient amount or product mass in grams for a metric kitchen scale or a specification sheet. Choose Decimal pounds for a single number or Pounds + ounces to enter a mixed-unit label in separate fields.",
     inputHint:
-      "Enter decimal pounds. For example, 1 lb 8 oz is 1.5 lb and half a pound is 0.5 lb.",
+      "Enter decimal pounds, or choose Pounds + ounces and enter the two parts separately. For example, 1 lb 8 oz is the same mass as 1.5 decimal pounds.",
     steps: [
-      "Write the source mass in decimal pounds. If ounces are listed too, divide that portion by 16 and add it to the whole pounds.",
+      "Choose Decimal pounds for a single value, or Pounds + ounces for separate whole-pound and ounce fields. Use 0 for an unused part.",
       "Enter the resulting number with Pounds selected as the source and Grams as the destination.",
       "Read the gram result. Choose a final amount that matches the resolution of your scale and copy the value if needed.",
     ],
@@ -1691,7 +1705,12 @@ export const toolContent: Record<string, ToolContent> = {
       {
         question: "How do I enter a quarter pound or one and a half pounds?",
         answer:
-          "Enter 0.25 for ¼ lb and 1.5 for 1½ lb. These convert to 113.3980925 g and 680.388555 g respectively. Use the Fractional pound inputs buttons to load decimal values; the input fields and list accept decimal numbers rather than 1/4 or mixed-fraction text.",
+          "Enter 0.25 for ¼ lb and 1.5 for 1½ lb. These convert to 113.3980925 g and 680.388555 g respectively. The Fractional pound inputs buttons load decimal values. Decimal input and list rows use plain numbers rather than 1/4 or mixed-fraction text; Pounds + ounces uses separate whole-pound and decimal-ounce fields.",
+      },
+      {
+        question: "Can I enter pounds and ounces directly to get grams?",
+        answer:
+          "Yes. With Pounds as the source, choose Pounds + ounces. Enter nonnegative whole pounds and a nonnegative ounce amount, using 0 for an unused part. Decimal ounces and amounts of 16 oz or more are included in the total. For example, 1 lb 8 oz equals 1.5 lb and converts to 680.388555 g. The list continues to use decimal pounds rather than mixed-unit text.",
       },
       {
         question: "Can I use pounds to grams for a fluid-ounce recipe amount?",
