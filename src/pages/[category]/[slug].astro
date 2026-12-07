@@ -5,6 +5,7 @@ import GallonComparison from "../../components/GallonComparison.astro";
 import PressureReference from "../../components/PressureReference.astro";
 import CubicVolumeGuide from "../../components/CubicVolumeGuide.astro";
 import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
+import AreaRecordGuide from "../../components/AreaRecordGuide.astro";
 import PoundsOuncesGuide from "../../components/PoundsOuncesGuide.astro";
 import PoundsOuncesResultGuide from "../../components/PoundsOuncesResultGuide.astro";
 import PoundFractionGuide from "../../components/PoundFractionGuide.astro";
@@ -104,6 +105,7 @@ const schema = {
       {content.pressureReference && <a href="#pressure-reference">Pressure reference</a>}
       {content.cubicVolumeGuide && <a href="#cubic-volume-guide">Cubic units</a>}
       {content.areaUnitGuide && <a href="#area-unit-guide">Area units</a>}
+      {content.areaUnitGuide && <a href="#area-records">Area records</a>}
       {content.allowPoundsOunces && <a href="#pounds-ounces">Pounds + ounces</a>}
       {content.allowPoundsOuncesResult && <a href="#pounds-ounces-result">Pounds + ounces result</a>}
       {content.poundFractionGuide && <a href="#pound-fractions">Fractional pounds</a>}
@@ -135,6 +137,7 @@ const schema = {
         {content.pressureReference && <PressureReference {...content.pressureReference} from={tool.from} to={tool.to} />}
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
         {content.areaUnitGuide && <AreaUnitGuide />}
+        {content.areaUnitGuide && <AreaRecordGuide from={tool.from === "ft2" ? "ft2" : "m2"} />}
         {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} />}
         {content.allowPoundsOuncesResult && <PoundsOuncesResultGuide />}
         {content.poundFractionGuide && <PoundFractionGuide />}

@@ -1,0 +1,65 @@
+---
+import { areaReferences, type AreaReferenceSource } from "../data/area-reference";
+import { formatResult } from "../lib/conversion";
+interface Props { from: AreaReferenceSource; }
+const { from } = Astro.props;
+const reference = areaReferences[from];
+const rounding = reference.rounding;
+---
+<section id="area-records" class="section" aria-labelledby="area-records-title">
+  <h2 id="area-records-title">The same area can have different lengths and widths</h2>
+  <p>{from === "ft2" ? "A 12 ft × 10 ft rectangle and a 20 ft × 6 ft rectangle both cover 120 ft². Both convert to 11.1483648 m², even though their side lengths differ." : "A 5 m × 4 m room and a 10 m × 2 m room both cover 20 m². Both convert to approximately 215.278208 ft², even though their proportions differ."} An area value by itself does not tell you the dimensions or shape.</p>
+  <div class="area-shapes">
+    {reference.shapes.map((shape, index) => {
+      const width = shape.width * reference.pixelsPerUnit;
+      const height = shape.height * reference.pixelsPerUnit;
+      const x = (360 - width) / 2;
+      const y = (175 - height) / 2 + 15;
+      return (
+        <article data-area-shape={index}>
+          <h3>{shape.width} {reference.lengthFrom} × {shape.height} {reference.lengthFrom}</h3>
+          <svg viewBox="0 0 360 225" role="img" aria-labelledby={`area-record-${index}-title area-record-${index}-desc`}>
+            <title id={`area-record-${index}-title`}>{shape.width} by {shape.height} {reference.lengthFrom} rectangle</title>
+            <desc id={`area-record-${index}-desc`}>Width {shape.width} {reference.lengthFrom}, height {shape.height} {reference.lengthFrom}, area {shape.area} {reference.sourceSymbol}. Both rectangles on this page share the same length scale.</desc>
+            <rect x={x} y={y} width={width} height={height} data-area-rectangle data-width={shape.width} data-height={shape.height} fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2" />
+            <g fill="var(--diagram-text)" font-size="16" text-anchor="middle">
+              <text x="180" y={y + height / 2 + 6}>{shape.area} {reference.sourceSymbol}</text>
+              <text x="180" y={y + height + 25}>{shape.width} {reference.lengthFrom}</text>
+              <text x={x - 14} y={y + height / 2} transform={`rotate(-90 ${x - 14} ${y + height / 2})`}>{shape.height} {reference.lengthFrom}</text>
+            </g>
+          </svg>
+          <p>Converted sides: approximately <strong>{formatResult(shape.convertedWidth, 6)} {reference.lengthTo} × {formatResult(shape.convertedHeight, 6)} {reference.lengthTo}</strong>.</p>
+          <p class="area-answer">{shape.area} {reference.sourceSymbol} ≈ {formatResult(shape.convertedArea, 8)} {reference.targetSymbol}</p>
+        </article>
+      );
+    })}
+  </div>
+  <p class="reference-note">Both rectangles use the same length scale. Side labels are rounded to six decimal places; the area conversion uses the full factor, not those rounded labels.</p>
+  <button type="button" class="geometry-button" data-reference-value data-area-load="shape" data-case-value={reference.shapes[0].area} disabled>Use {reference.shapes[0].area} {reference.sourceSymbol}</button>
+  <p>Convert both side lengths when you have dimensions, or convert the measured area once. Multiplying a {reference.sourceSymbol} value by the linear length factor would miss one dimension. For a square, the square root of its area gives its side; that shortcut requires knowing the shape is square.</p>
+  <p>For several non-overlapping shapes, calculate each section before adding. Keep a record's measured boundaries: converting gross floor area does not deduct walls or make it usable floor area. Use the <a href="/construction/square-footage-calculator/">Square Footage Calculator</a> when you need area from dimensions.</p>
+  <h3>Round after adding measured areas</h3>
+  <p>Consider two separate sections, each exactly 1 {reference.sourceSymbol}, with a total of 2 {reference.sourceSymbol}. At two decimal places, rounding each converted section before adding gives a different total:</p>
+  <dl class="rounding-comparison">
+    <div><dt>Round each section first</dt><dd>{formatResult(rounding.oneRounded, 2)} + {formatResult(rounding.oneRounded, 2)} = <strong>{formatResult(rounding.sumAfterRounding, 2)} {reference.targetSymbol}</strong></dd></div>
+    <div><dt>Add original areas, then convert and round once</dt><dd>2 {reference.sourceSymbol} ≈ <strong>{formatResult(rounding.totalConverted, 2)} {reference.targetSymbol}</strong></dd></div>
+  </dl>
+  <button type="button" class="geometry-button" data-reference-value data-area-load="total" data-case-value={rounding.sourceTotal} disabled>Use the original total: 2 {reference.sourceSymbol}</button>
+  <p>The buttons restore {reference.sourceSymbol} → {reference.targetSymbol}, keeping your selected decimal places and list text. The example above stays fixed at two decimal places. Convert a list treats each row independently and does not sum them; CSV contains displayed values, so preserve sufficient precision before later arithmetic.</p>
+  <p>Display rounding does not add an installation allowance or determine the number of packages. Keep the measured area separate from any purchasing calculation based on material coverage.</p>
+</section>
+<style>
+  .area-shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:20px 0;}
+  article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:18px;line-height:1.4;}
+  svg{display:block;width:100%;height:auto;margin:12px auto;}
+  article p{font-size:14px;line-height:1.7;overflow-wrap:anywhere;}
+  .area-answer{color:var(--accent-text);font-weight:600;font-variant-numeric:tabular-nums;}
+  .reference-note{font-size:13px;line-height:1.7;}
+  .rounding-comparison{padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums;}
+  .rounding-comparison div{padding:16px 0;}
+  .rounding-comparison div+div{border-top:1px solid var(--row-border);}
+  dt{font-size:13px;font-weight:600;color:var(--muted);}
+  dd{margin:8px 0 0;overflow-wrap:anywhere;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+</style>

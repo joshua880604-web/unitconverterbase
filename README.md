@@ -366,3 +366,7 @@ Kilometers to miles includes named 5K, 10K, half-marathon and marathon reference
 ## Height formats and loadable references
 
 Both compound-height pages include loadable cases and height tables, a twelve-inch notation comparison, and original-versus-rounded measurement examples. Decimal-foot table values appear as whole feet plus remaining inches. Loading restores the page direction and retains precision; Swap retains the original height, while copy feedback ignores stale requests. Static guidance and NIST definition links remain readable without JavaScript. See `docs/height-reference-workflow.md` for scope and verification.
+
+## Area records and final rounding
+
+The two square-foot/square-meter pages compare different rectangles with equal areas at a shared diagram scale. Full source-area buttons and both reference tables load the existing calculator. A two-section example shows why rounding after adding original areas differs from adding rounded converted rows; lists remain independent records. The existing dimensions calculator keeps that task through an internal link. See `docs/area-record-workflow.md` for the data, page ownership and verification.
