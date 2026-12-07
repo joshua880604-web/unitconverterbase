@@ -426,9 +426,9 @@ export const tools: Tool[] = [
     name: "km to miles",
     from: "km",
     to: "mi",
-    tableValues: [1, 5, 10, 20, 42.195, 50, 100],
+    tableValues: [1, 5, 10, 20, 21.0975, 42.195, 50, 100],
     description:
-      "Convert kilometers to miles for road distances, running routes, and travel records. Includes the exact mile definition, worked examples, and a common conversion table.",
+      "Convert kilometers to miles instantly or paste a list of distances. Adjust precision, copy CSV, and use worked examples with the exact statute-mile definition.",
     formula: "miles = kilometers ÷ 1.609344",
     example:
       "A 5 km route measures 5 ÷ 1.609344 = approximately 3.106856 miles.",
@@ -629,9 +629,9 @@ export const tools: Tool[] = [
     name: "miles to km",
     from: "mi",
     to: "km",
-    tableValues: [1, 3, 5, 10, 26.2, 50, 100],
+    tableValues: [1, 3, 5, 10, 13.1, 26.2, 50, 100],
     description:
-      "Convert miles to kilometers for road trips, walking routes, and distance records. Uses the exact international mile definition with worked examples and a reference table.",
+      "Convert miles to kilometers for trips and distance records. Convert a list, adjust precision, and copy CSV using the exact international statute-mile definition.",
     formula: "kilometers = miles × 1.609344",
     example: "A distance of 10 miles equals 10 × 1.609344 = 16.09344 km.",
     note: "The Miles option uses the international statute mile, exactly 1.609344 km. A nautical mile is exactly 1.852 km and needs its own factor.",

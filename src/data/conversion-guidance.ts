@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  kilometers: {
+    title: "Use measured route distances and keep full precision",
+    paragraphs: [
+      "Use the distance measured along your running route or road itinerary. Converting its units does not replace that measurement with a straight-line distance or recalculate a route. A 5 km record is approximately 3.106856 international statute miles regardless of the route's shape.",
+      "For several distance records, paste one kilometer value per line in Convert a list. The sample includes 5 km, 10 km, 21.0975 km and 42.195 km. These are separate records, not legs of one journey. Swapping units converts the valid list to the new source unit using full values; selecting a unit directly keeps the numbers you entered.",
+      "A shortened multiplier such as 0.62 gives only an estimate: 100 km would become 62 miles instead of approximately 62.137119 miles. Keep the full factor for distance records, then choose display precision for the original measurement. Copy CSV exports those displayed rounded results, so choose sufficient decimal places before using the file for later arithmetic.",
+    ],
+  },
+  miles: {
+    title: "Keep the mile definition and the source reading with each record",
+    paragraphs: [
+      "The Miles option means international statute miles, with exactly 1.609344 kilometers per mile. A marine or aviation record marked nautical miles uses a different definition, 1.852 kilometers per nautical mile. Check the source label before entering the number; the calculator cannot infer which mile definition the record intended.",
+      "A rounded distance label remains the value you enter. For example, 26.2 miles converts to 42.1648128 km rather than 42.195 km. Choose enough decimal places to preserve the distinction, while remembering that extra display digits do not make an odometer reading or route label more accurate.",
+      "Use Convert a list for separate walking, driving or training records in miles. It does not add legs together or estimate a journey's time. The main input and list remain independent, so loading a walking or itinerary example changes the single input without replacing your list. CSV unit headers follow the selected unit pair and its displayed precision.",
+    ],
+  },
   lbs: {
     title: "Use the full pound definition and keep the original measurement",
     paragraphs: [

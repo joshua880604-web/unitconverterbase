@@ -792,6 +792,11 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "km-to-miles": {
     primaryKeyword: "km to miles",
+    interactiveTable: true,
+    listValues: [5, 10, 21.0975, 42.195],
+    listNote:
+      "Enter recorded distances in the selected source unit, one plain number per line. Each row converts separately; the list does not add route legs, calculate pace or find a route. CSV contains the displayed rounded results with explicit distance-unit headers.",
+    guidance: conversionGuidance.kilometers,
     aliases: [
       "kilometers to miles",
       "kilometres to miles",
@@ -827,6 +832,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of kilometer distances to miles?",
+        answer:
+          "Yes. Open Convert a list, keep Kilometers as the source and Miles as the destination, and enter up to 50 plain numbers on separate lines. Blank lines are ignored. Choose decimal places before Copy CSV to export the displayed results with distance-unit headers. Each distance converts independently; route legs are not added together.",
+      },
       {
         question: "Does this result use nautical miles?",
         answer:
@@ -1180,6 +1190,11 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "miles-to-km": {
     primaryKeyword: "miles to km",
+    interactiveTable: true,
+    listValues: [1, 3, 13.1, 26.2],
+    listNote:
+      "Use decimal statute-mile distances with Miles selected as the source. A rounded label such as 26.2 miles stays 26.2 miles; it is not replaced by an official race distance. The list converts rows separately and Copy CSV exports the displayed precision, without totaling a trip or estimating travel time.",
+    guidance: conversionGuidance.miles,
     aliases: [
       "mile to km",
       "miles to kilometers",
@@ -1216,6 +1231,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several mile distances to kilometers at once?",
+        answer:
+          "Yes. Open Convert a list with Miles as the source and Kilometers as the destination. Enter up to 50 plain numbers, one per line, without mile labels or grouping commas. Each row uses the full international-mile factor before display rounding. Copy CSV includes the displayed results and unit headers; it does not total your trip legs.",
+      },
       {
         question: "Can I enter nautical miles in this tool?",
         answer:

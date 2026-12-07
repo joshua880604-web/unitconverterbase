@@ -11,6 +11,23 @@ import { tools, toolUrl } from "../src/data/tools";
 import { convert } from "../src/lib/conversion";
 const length = { category: "length", from: "cm", to: "inch", precision: 4 };
 const weight = { category: "weight", from: "kg", to: "lb", precision: 4 };
+test("distance lists distinguish exact race distances from rounded mile labels", () => {
+  const kilometers = convertList("0\n1.609344\n5\n21.0975\n42.195", { category: "length", from: "km", to: "mi", precision: 6 });
+  assert.deepEqual(kilometers.map(row => row.formatted), ["0", "1", "3.106856", "13.109379", "26.218757"]);
+  const miles = convertList("0\n1\n3\n13.1\n26.2", { category: "length", from: "mi", to: "km", precision: 8 });
+  assert.deepEqual(miles.map(row => row.formatted), ["0", "1.609344", "4.828032", "21.0824064", "42.1648128"]);
+  assert.ok(Math.abs((42.195 - miles[4].result) - 0.0301872) < 1e-12);
+  assert.ok(Math.abs((21.0975 - miles[3].result) - 0.0150936) < 1e-12);
+});
+test("distance CSV exports selected precision without changing the underlying route readings", () => {
+  const settings = { category: "length", from: "km", to: "mi", precision: 6 };
+  const rows = convertList("5\n42.195", settings);
+  const rounded = convertList("5\n42.195", { ...settings, precision: 0 });
+  assert.deepEqual(rounded.map(row => row.formatted), ["3", "26"]);
+  assert.deepEqual(rounded.map(row => row.result), rows.map(row => row.result));
+  assert.equal(conversionListCSV(rows, "Kilometers (km)", "Miles (mi)"), '"Kilometers (km)","Miles (mi)"\r\n"5","3.106856"\r\n"42.195","26.218757"');
+  assert.equal(conversionListCSV(rounded, "Kilometers (km)", "Miles (mi)"), '"Kilometers (km)","Miles (mi)"\r\n"5","3"\r\n"42.195","26"');
+});
 test("list values reuse exact unit definitions before display rounding", () => {
   assert.deepEqual(
     convertList("2.54\n10\n40", length).map((row) => row.formatted),
@@ -119,7 +136,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "lbs-to-kg", "liters-to-us-gallons", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "km-to-miles", "lbs-to-kg", "liters-to-us-gallons", "miles-to-km", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -135,6 +152,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "cubic-yards-to-cubic-feet",
     "square-feet-to-square-meters",
     "square-meters-to-square-feet",
+    "km-to-miles",
+    "miles-to-km",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);
