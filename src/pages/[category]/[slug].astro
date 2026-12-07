@@ -6,6 +6,7 @@ import PressureReference from "../../components/PressureReference.astro";
 import CubicVolumeGuide from "../../components/CubicVolumeGuide.astro";
 import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
 import PoundsOuncesGuide from "../../components/PoundsOuncesGuide.astro";
+import PoundFractionGuide from "../../components/PoundFractionGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
@@ -97,6 +98,7 @@ const schema = {
       {content.cubicVolumeGuide && <a href="#cubic-volume-guide">Cubic units</a>}
       {content.areaUnitGuide && <a href="#area-unit-guide">Area units</a>}
       {content.allowPoundsOunces && <a href="#pounds-ounces">Pounds + ounces</a>}
+      {content.poundFractionGuide && <a href="#pound-fractions">Fractional pounds</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -123,6 +125,7 @@ const schema = {
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
         {content.areaUnitGuide && <AreaUnitGuide />}
         {content.allowPoundsOunces && <PoundsOuncesGuide />}
+        {content.poundFractionGuide && <PoundFractionGuide />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  gramsToPounds: {
+    title: "Read decimal pounds and keep the original mass basis",
+    paragraphs: [
+      "Divide grams by exactly 453.59237 for international avoirdupois pounds. A 100 g portion is approximately 0.220462 lb, and a 500 g package is approximately 1.102311 lb. The result is decimal pounds: a fractional 0.5 lb means 8 ounces, not 5 ounces.",
+      "Compare matching measurements when checking a package limit. Net contents and packed mass can differ because packaging adds mass. A 500 g packed parcel is heavier than a 1 lb limit even if a whole-pound display rounds its converted reading to 1 lb. Compare the full value before applying a carrier's separate rounding or billing rule.",
+      "For a recipe, convert each ingredient's stated mass separately. Gram-to-pound conversion uses the same factor for flour, sugar or any other material. Cups and fluid ounces describe volume and need ingredient-specific information to relate them to mass. The list preserves separate records and CSV contains the displayed precision, so choose enough decimal places for later arithmetic.",
+    ],
+  },
+  poundsToGrams: {
+    title: "Prepare fractional pounds for a gram scale",
+    paragraphs: [
+      "Multiply decimal pounds by exactly 453.59237. A quarter pound is 0.25 lb, or 113.3980925 g. The fractional-pound cards below load common decimal values directly into the calculator; entering a slash expression such as 1/4 is not supported by the number fields or list.",
+      "A label with pounds and ounces needs a base of 16: 1 lb 8 oz is 1 + 8 ÷ 16 = 1.5 lb, giving 680.388555 g. Writing 1.8 lb would describe a different mass. Prepare decimal pounds first, then use the main input or one decimal value per list row.",
+      "Choose final display precision to match the scale you will use. Half a pound is exactly 226.796185 g, while a whole-gram display shows 227 g. That rounded display does not alter the mass definition or improve a scale's resolution. Keep recipe portions separate from product net contents or packed shipping mass, and retain sufficient CSV precision if another calculation follows.",
+    ],
+  },
   kilometers: {
     title: "Use measured route distances and keep full precision",
     paragraphs: [

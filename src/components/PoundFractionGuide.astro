@@ -1,0 +1,28 @@
+---
+import { poundFractions } from "../data/pound-fractions";
+import { convert, formatResult } from "../lib/conversion";
+---
+<section id="pound-fractions" class="section" aria-labelledby="pound-fractions-title">
+  <h2 id="pound-fractions-title">Fractional pound inputs</h2>
+  <p>Write fractions as decimal pounds: enter 0.25 for ¼ lb rather than typing 1/4. Choose a card to load its decimal value with Pounds → Grams selected. Your current display precision is retained and your list text is kept.</p>
+  <div class="fraction-grid">
+    {poundFractions.map(fraction => (
+      <article data-pound-fraction={fraction.value}>
+        <h3>{fraction.description}</h3>
+        <p class="fraction-equation">{fraction.label} = {fraction.value} lb<br /><strong>{formatResult(convert(fraction.value, "weight", "lb", "g"), 7)} g</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={fraction.value} disabled>Use {fraction.label}</button>
+      </article>
+    ))}
+  </div>
+  <p class="fraction-note">These fixed reference values use the exact 453.59237 g per pound definition and show up to 7 decimal places. They do not change with calculator selections. For a pounds-and-ounces label, first divide the ounces by 16 and add them to the whole pounds: 1 lb 8 oz = 1.5 lb.</p>
+</section>
+<style>
+  .fraction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:16px;line-height:1.4;}
+  .fraction-equation{font-size:15px;line-height:1.8;margin:12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;}
+  .fraction-note{font-size:13px;line-height:1.7;}
+  @media(max-width:600px){.fraction-grid{grid-template-columns:1fr;}}
+</style>

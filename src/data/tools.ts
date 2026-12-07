@@ -835,9 +835,9 @@ export const tools: Tool[] = [
     name: "grams to pounds",
     from: "g",
     to: "lb",
-    tableValues: [1, 10, 100, 250, 453.59237, 500, 1000, 2000],
+    tableValues: [1, 10, 100, 113.3980925, 226.796185, 250, 453.59237, 500, 1000, 2000],
     description:
-      "Convert grams to pounds for packages, ingredients, and product weights. Use an accurate calculator, reference table, and worked mass-conversion examples.",
+      "Convert grams to decimal pounds for packages and ingredients. Convert up to 50 measurements, copy CSV, and use an accurate reference table with worked examples.",
     formula: "pounds = grams ÷ 453.59237",
     example: "A 500 g package weighs 500 ÷ 453.59237 ≈ 1.102311 lb.",
     note: "This tool uses the international avoirdupois pound, defined as exactly 453.59237 grams. Its result is decimal pounds. A value of 1.5 lb means 1 lb 8 oz because one pound contains 16 weight ounces.",
@@ -860,9 +860,9 @@ export const tools: Tool[] = [
     name: "pounds to grams",
     from: "lb",
     to: "g",
-    tableValues: [0.25, 0.5, 1, 1.5, 2, 2.2, 5, 10, 16],
+    tableValues: [0.25, 0.5, 0.75, 1, 1.5, 2, 2.2, 5, 10, 16],
     description:
-      "Convert pounds to grams with the exact 453.59237 factor. Find recipe and package examples, decimal-pound guidance, and a common conversion table.",
+      "Convert pounds to grams with the exact 453.59237 factor. Load quarter- and half-pound values, convert a list, copy CSV, and explore recipe and package examples.",
     formula: "grams = pounds × 453.59237",
     example: "Half a pound equals 0.5 × 453.59237 = 226.796185 g.",
     note: "The labels lb and lbs both refer to pounds. Enter decimal pounds in the calculator. For a combined weight in pounds and ounces, divide the ounces by 16 and add that fraction to the pounds first.",

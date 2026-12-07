@@ -31,13 +31,15 @@ export function formatResult(value: number, precision = 4): string {
   if (!Number.isFinite(value)) throw new Error("Result must be finite.");
   if (!Number.isInteger(precision) || precision < 0 || precision > 10)
     throw new Error("Invalid precision.");
-  if (
-    value !== 0 &&
-    (Math.abs(value) >= 1e15 || Number(value.toFixed(precision)) === 0)
-  ) {
+  if (value !== 0 && Math.abs(value) >= 1e15) {
     return value.toExponential(precision);
   }
-  return Number(value.toFixed(precision)).toLocaleString("en-US", {
+  // Format once using Intl's default half-expand rounding. Pre-rounding with
+  // toFixed can round decimal ties such as 340.1942775 down at six places.
+  const formatted = (Object.is(value, -0) ? 0 : value).toLocaleString("en-US", {
     maximumFractionDigits: precision,
   });
+  if (value !== 0 && Number(formatted.replaceAll(",", "")) === 0)
+    return value.toExponential(precision);
+  return formatted;
 }

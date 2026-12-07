@@ -9,8 +9,27 @@ import { toolContent } from "../src/data/tool-content";
 import { pageIntents } from "../src/data/search-intents";
 import { tools, toolUrl } from "../src/data/tools";
 import { convert } from "../src/lib/conversion";
+import { poundFractions } from "../src/data/pound-fractions";
 const length = { category: "length", from: "cm", to: "inch", precision: 4 };
 const weight = { category: "weight", from: "kg", to: "lb", precision: 4 };
+test("fractional pounds use decimal inputs and the avoirdupois gram definition", () => {
+  assert.deepEqual(poundFractions.map(fraction => fraction.value), [0.25, 0.5, 0.75, 1.5]);
+  const settings = { category: "weight", from: "lb", to: "g", precision: 7 };
+  assert.deepEqual(convertList("0.25\n0.5\n0.75\n1.5", settings).map(row => row.formatted), ["113.3980925", "226.796185", "340.1942775", "680.388555"]);
+  for (const fraction of ["1/4", "¼", "1½", "1 lb 8 oz"])
+    assert.throws(() => convertList(`1\n${fraction}`, settings), /Line 2.*plain number/);
+});
+test("gram records keep their full pound values before rounding or CSV export", () => {
+  const settings = { category: "weight", from: "g", to: "lb", precision: 6 };
+  assert.deepEqual(convertList("0\n113.3980925\n226.796185\n453.59237\n680.388555", settings).map(row => row.formatted), ["0", "0.25", "0.5", "1", "1.5"]);
+  const rows = convertList("100\n500", settings);
+  assert.deepEqual(rows.map(row => row.formatted), ["0.220462", "1.102311"]);
+  const rounded = convertList("100\n500", { ...settings, precision: 0 });
+  assert.ok(rows[1].result > 1, "A whole-pound display of 1 must not imply that 500 g meets a 1 lb limit");
+  assert.deepEqual(rounded.map(row => row.result), rows.map(row => row.result));
+  assert.equal(rounded[1].formatted, "1");
+  assert.equal(conversionListCSV(rows, "Grams (g)", "Pounds (lb)"), '"Grams (g)","Pounds (lb)"\r\n"100","0.220462"\r\n"500","1.102311"');
+});
 test("distance lists distinguish exact race distances from rounded mile labels", () => {
   const kilometers = convertList("0\n1.609344\n5\n21.0975\n42.195", { category: "length", from: "km", to: "mi", precision: 6 });
   assert.deepEqual(kilometers.map(row => row.formatted), ["0", "1", "3.106856", "13.109379", "26.218757"]);
@@ -136,7 +155,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "kg-to-lbs", "km-to-miles", "lbs-to-kg", "liters-to-us-gallons", "miles-to-km", "mm-to-inches", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "grams-to-pounds", "kg-to-lbs", "km-to-miles", "lbs-to-kg", "liters-to-us-gallons", "miles-to-km", "mm-to-inches", "pounds-to-grams", "psi-to-bar", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -154,6 +173,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "square-meters-to-square-feet",
     "km-to-miles",
     "miles-to-km",
+    "grams-to-pounds",
+    "pounds-to-grams",
   ]) {
     const content = toolContent[slug];
     assert.ok(content.listValues!.length > 1);

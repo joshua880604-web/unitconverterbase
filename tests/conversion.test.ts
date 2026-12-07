@@ -114,6 +114,16 @@ test("format precision, thousands, scientific notation and negative zero", () =>
   assert.throws(() => formatResult(Infinity));
   assert.throws(() => formatResult(1, 11));
 });
+test("decimal display ties round away from zero without nudging nearby readings", () => {
+  assert.equal(formatResult(convert(0.75, "weight", "lb", "g"), 6), "340.194278");
+  assert.equal(formatResult(convert(-0.75, "weight", "lb", "g"), 6), "-340.194278");
+  assert.equal(formatResult(1.005, 2), "1.01");
+  assert.equal(formatResult(-1.005, 2), "-1.01");
+  assert.equal(formatResult(2.675, 2), "2.68");
+  assert.equal(formatResult(1.00499999999999, 2), "1");
+  assert.equal(formatResult(340.1942774999999, 6), "340.194277");
+  assert.equal(formatResult(340.1942775000001, 6), "340.194278");
+});
 
 test("absolute zero converts exactly and values below it are rejected", () => {
   assert.equal(convert(-459.67, "temperature", "f", "k"), 0);
