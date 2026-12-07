@@ -1,0 +1,41 @@
+---
+import { roundedRaceLabels, raceDistanceSource } from "../data/race-distances";
+import { formatResult } from "../lib/conversion";
+---
+<section id="race-labels" class="section" aria-labelledby="race-labels-title">
+  <h2 id="race-labels-title">13.1 and 26.2 miles versus standard race distances</h2>
+  <p>Convert a recorded mile value as written. A rounded race label and the standard event distance are two different inputs; choosing a display precision does not turn one into the other.</p>
+  <div class="label-comparisons">
+    {roundedRaceLabels.map(label => (
+      <article data-race-label={label.miles}>
+        <h3>{label.miles} miles and the {label.raceName.toLowerCase()}</h3>
+        <dl>
+          <div><dt>Entered mile label</dt><dd><strong>{label.miles} mi = {formatResult(label.kilometers, 7)} km</strong></dd></div>
+          <div><dt>Standard event distance</dt><dd>{label.standardKilometers} km ≈ {formatResult(label.standardMiles, 6)} mi</dd></div>
+          <div><dt>Difference</dt><dd>The entered mile label is {formatResult(label.shortfallMeters, 4)} m shorter.</dd></div>
+        </dl>
+        <div class="comparison-actions">
+          <button type="button" class="geometry-button" data-reference-value data-race-label-load="rounded" data-case-value={label.miles} disabled>Use {label.miles} mi</button>
+          <button type="button" class="geometry-button" data-reference-value data-race-label-load="standard" data-case-value={label.standardMiles} disabled>Use {label.raceName.toLowerCase()} mile value</button>
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="reference-note">Buttons restore Miles → Kilometers while retaining your precision and list text. A standard-distance button uses the full calculated mile value, rather than the six-decimal reference shown here. These fixed comparisons remain independent of calculator selections.</p>
+  <p>For example, 13.1 mi is exactly 21.0824064 km using the international mile. Rounding that display to 21.1 km does not make it the 21.0975 km half-marathon distance. Keep the original recorded number when converting a walking route, road trip or race record.</p>
+  <p>To start with a named event in kilometers, use the <a href="/length/km-to-miles/#race-distances">5K, 10K and marathon distance reference</a>. These comparisons convert distance; they do not calculate pace, elapsed time or a route.</p>
+  <p class="reference-note">Standard road distances: <a href={raceDistanceSource.href}>{raceDistanceSource.label}</a>; <a href={raceDistanceSource.halfMarathonHref}>half-marathon definition</a>. Mile values use 1 mi = 1.609344 km.</p>
+</section>
+<style>
+  .label-comparisons{display:grid;gap:20px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:18px;line-height:1.4;}
+  dl{margin:16px 0;font-variant-numeric:tabular-nums;}
+  dl div{padding:12px 0;border-bottom:1px solid var(--row-border);}
+  dt{font-size:12px;color:var(--muted);font-weight:600;}
+  dd{margin:5px 0 0;color:var(--ink);font-size:15px;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  .comparison-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  .reference-note{font-size:13px;line-height:1.7;}
+</style>

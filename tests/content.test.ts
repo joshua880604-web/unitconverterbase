@@ -92,6 +92,9 @@ test("directional aliases and numerical long tails have the intended owner", () 
   assert.equal(owner("lb to kg"), "/weight/lbs-to-kg/");
   assert.equal(owner("1/4 pound in grams"), "/weight/pounds-to-grams/");
   assert.equal(owner("100g to pounds"), "/weight/grams-to-pounds/");
+  assert.equal(owner("how many miles is a 5k"), "/length/km-to-miles/");
+  assert.equal(owner("how many miles is a half marathon"), "/length/km-to-miles/");
+  assert.equal(owner("how many kilometers is 13.1 miles"), "/length/miles-to-km/");
   assert.equal(owner("40 cm to inches"), "/length/cm-to-inches/");
   assert.equal(owner("inches to cm"), "/length/inches-to-cm/");
   assert.equal(owner("gallons to liters"), "/volume/us-gallons-to-liters/");

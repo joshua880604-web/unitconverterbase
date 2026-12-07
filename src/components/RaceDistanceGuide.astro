@@ -1,0 +1,35 @@
+---
+import { raceDistances, raceDistanceSource } from "../data/race-distances";
+import { formatResult } from "../lib/conversion";
+const maximum = Math.max(...raceDistances.map(race => race.kilometers));
+---
+<section id="race-distances" class="section" aria-labelledby="race-distances-title">
+  <h2 id="race-distances-title">5K, 10K, half marathon and marathon in miles</h2>
+  <p>The K in a running-distance label stands for kilometers: a 5K is 5 km. Use these standard road-event distances to compare a race label with a record in international statute miles.</p>
+  <div class="race-grid">
+    {raceDistances.map(race => (
+      <article data-race-distance={race.id}>
+        <h3>{race.name}</h3>
+        <p class="race-value"><strong>{race.kilometers} km</strong> ≈ {formatResult(race.miles, 6)} mi</p>
+        <div class="distance-track" aria-hidden="true"><span data-distance-bar data-distance={race.kilometers} style={`width:${race.kilometers / maximum * 100}%`}></span></div>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={race.kilometers} disabled>Use {race.name} ({race.kilometers} km)</button>
+      </article>
+    ))}
+  </div>
+  <p class="reference-note">All bars share one distance scale, with the marathon as 100%. Mile references are rounded to six decimal places. A button restores Kilometers → Miles and keeps your chosen precision and list text; the reference cards remain fixed.</p>
+  <p>A half marathon is approximately 13.109379 mi, and a marathon approximately 26.218757 mi. The familiar 13.1- and 26.2-mile labels are shorter rounded descriptions. To convert one of those recorded mile numbers as entered, use the <a href="/length/miles-to-km/#race-labels">mile-label comparison</a>.</p>
+  <p>Use the stated event distance when converting a race record. A GPS watch reading can differ from the event distance; this converter changes units for the number you enter. Timing, pace and route measurement require their own information.</p>
+  <p class="reference-note">Standard road distances: <a href={raceDistanceSource.href}>{raceDistanceSource.label}</a>; <a href={raceDistanceSource.halfMarathonHref}>half-marathon definition</a>. Mile values use 1 mi = 1.609344 km.</p>
+</section>
+<style>
+  .race-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;}
+  article{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:17px;line-height:1.4;}
+  .race-value{font-variant-numeric:tabular-nums;margin:12px 0;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  .distance-track{height:8px;border-radius:4px;background:var(--tint-bg);margin:16px 0;overflow:hidden;}
+  .distance-track span{display:block;height:100%;background:var(--blue);border-radius:4px;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  .reference-note{font-size:13px;line-height:1.7;}
+  @media(max-width:600px){.race-grid{grid-template-columns:1fr;}}
+</style>

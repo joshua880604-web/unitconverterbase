@@ -8,6 +8,8 @@ import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
 import PoundsOuncesGuide from "../../components/PoundsOuncesGuide.astro";
 import PoundsOuncesResultGuide from "../../components/PoundsOuncesResultGuide.astro";
 import PoundFractionGuide from "../../components/PoundFractionGuide.astro";
+import RaceDistanceGuide from "../../components/RaceDistanceGuide.astro";
+import RaceLabelGuide from "../../components/RaceLabelGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
@@ -102,6 +104,8 @@ const schema = {
       {content.allowPoundsOunces && <a href="#pounds-ounces">Pounds + ounces</a>}
       {content.allowPoundsOuncesResult && <a href="#pounds-ounces-result">Pounds + ounces result</a>}
       {content.poundFractionGuide && <a href="#pound-fractions">Fractional pounds</a>}
+      {content.raceDistanceGuide && <a href="#race-distances">Running distances</a>}
+      {content.raceLabelGuide && <a href="#race-labels">Race mile labels</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -130,6 +134,8 @@ const schema = {
         {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} />}
         {content.allowPoundsOuncesResult && <PoundsOuncesResultGuide />}
         {content.poundFractionGuide && <PoundFractionGuide />}
+        {content.raceDistanceGuide && <RaceDistanceGuide />}
+        {content.raceLabelGuide && <RaceLabelGuide />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

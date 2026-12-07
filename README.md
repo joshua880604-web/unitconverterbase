@@ -358,3 +358,7 @@ The privacy policy documents GA4 cookies and usage information, excluded applica
 ## Compound mass formats
 
 Grams to pounds adds an optional whole-pounds-plus-remaining-ounces result; pounds to grams adds separate lb and oz inputs. Displayed ounce rounding carries 16 oz into the next pound, while Swap retains the unrounded mass. Lists and CSV remain independent single-unit records. The shared input guide adapts to grams or kilograms, and static compound-result examples use the same formatter as live results. See `docs/compound-mass-workflow.md` for keyword ownership, supported ranges and verification.
+
+## Named running-distance references
+
+Kilometers to miles includes named 5K, 10K, half-marathon and marathon references with proportional bars and input loading. Miles to kilometers compares rounded 13.1/26.2-mile labels with the standard distances, retaining full mile inputs for standard-distance buttons. References remain static while calculator precision and list text stay independent. World Athletics sources and the shared mile definition support the figures. See `docs/race-distance-workflow.md` for evidence, page ownership and checks.

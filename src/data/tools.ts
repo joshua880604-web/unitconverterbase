@@ -428,7 +428,7 @@ export const tools: Tool[] = [
     to: "mi",
     tableValues: [1, 5, 10, 20, 21.0975, 42.195, 50, 100],
     description:
-      "Convert kilometers to miles instantly or paste a list of distances. Adjust precision, copy CSV, and use worked examples with the exact statute-mile definition.",
+      "Convert kilometers to miles, compare 5K, 10K and marathon distances, or convert a list. Copy results or CSV using the full international mile factor.",
     formula: "miles = kilometers ÷ 1.609344",
     example:
       "A 5 km route measures 5 ÷ 1.609344 = approximately 3.106856 miles.",
@@ -440,7 +440,7 @@ export const tools: Tool[] = [
           "One kilometer is approximately 0.6213711922 international miles. Divide the kilometer value by 1.609344 for the conversion.",
       },
       {
-        question: "Is a 5K race exactly 3 miles?",
+        question: "How many miles is a 5K?",
         answer:
           "A 5K distance is 5 kilometers, which is approximately 3.106856 miles. A distance of exactly 3 international miles is 4.828032 km.",
       },
@@ -631,7 +631,7 @@ export const tools: Tool[] = [
     to: "km",
     tableValues: [1, 3, 5, 10, 13.1, 26.2, 50, 100],
     description:
-      "Convert miles to kilometers for trips and distance records. Convert a list, adjust precision, and copy CSV using the exact international statute-mile definition.",
+      "Convert miles to kilometers, including lists and CSV. Compare 13.1 and 26.2 miles with standard race distances using the full international mile factor.",
     formula: "kilometers = miles × 1.609344",
     example: "A distance of 10 miles equals 10 × 1.609344 = 16.09344 km.",
     note: "The Miles option uses the international statute mile, exactly 1.609344 km. A nautical mile is exactly 1.852 km and needs its own factor.",

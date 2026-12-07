@@ -12,6 +12,8 @@ export interface ToolContent {
   allowPoundsOunces?: boolean;
   allowPoundsOuncesResult?: boolean;
   poundFractionGuide?: boolean;
+  raceDistanceGuide?: boolean;
+  raceLabelGuide?: boolean;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -794,6 +796,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "km-to-miles": {
     primaryKeyword: "km to miles",
+    raceDistanceGuide: true,
     interactiveTable: true,
     listValues: [5, 10, 21.0975, 42.195],
     listNote:
@@ -804,6 +807,14 @@ export const toolContent: Record<string, ToolContent> = {
       "kilometres to miles",
       "kilometer to mile",
       "convert km to miles",
+      "how many miles is a 5k",
+      "5k in miles",
+      "5k to miles",
+      "10k in miles",
+      "half marathon in miles",
+      "how many miles is a half marathon",
+      "marathon in miles",
+      "how many miles is 42.195 km",
     ],
     introduction:
       "Express a metric route or recorded distance in international miles. Use the distance already measured along the route. A change of distance units preserves the route length and its original measurement uncertainty.",
@@ -838,6 +849,16 @@ export const toolContent: Record<string, ToolContent> = {
         question: "Can I convert a list of kilometer distances to miles?",
         answer:
           "Yes. Open Convert a list, keep Kilometers as the source and Miles as the destination, and enter up to 50 plain numbers on separate lines. Blank lines are ignored. Choose decimal places before Copy CSV to export the displayed results with distance-unit headers. Each distance converts independently; route legs are not added together.",
+      },
+      {
+        question: "How many miles is a half marathon?",
+        answer:
+          "The standard half-marathon distance is 21.0975 km, approximately 13.109379 international miles. The common 13.1-mile label is rounded. The running-distance reference loads 21.0975 km into this calculator; the mile-to-kilometer page compares the rounded mile label separately.",
+      },
+      {
+        question: "How many miles are in a marathon?",
+        answer:
+          "The standard marathon distance is 42.195 km, approximately 26.218757 international miles. Enter 42.195 or use the Marathon reference button. A recorded value of 26.2 miles is a shorter rounded label and converts to 42.1648128 km.",
       },
       {
         question: "Does this result use nautical miles?",
@@ -1192,6 +1213,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "miles-to-km": {
     primaryKeyword: "miles to km",
+    raceLabelGuide: true,
     interactiveTable: true,
     listValues: [1, 3, 13.1, 26.2],
     listNote:
@@ -1203,6 +1225,8 @@ export const toolContent: Record<string, ToolContent> = {
       "miles to kilometres",
       "mi to km",
       "convert miles to km",
+      "how many kilometers is 13.1 miles",
+      "is 26.2 miles exactly 42.195 km",
     ],
     introduction:
       "Express a road, walking, or recorded distance in kilometers when the source is measured in international miles. Use the stated route distance as the input and retain its original precision when reporting the converted value.",
@@ -1242,6 +1266,11 @@ export const toolContent: Record<string, ToolContent> = {
         question: "Can I enter nautical miles in this tool?",
         answer:
           "The Miles option represents statute miles. For a nautical-mile source, multiply the value by 1.852 to obtain kilometers. Confirm the unit when reading marine or aviation distances.",
+      },
+      {
+        question: "Is 13.1 miles exactly a half marathon?",
+        answer:
+          "13.1 international miles is exactly 21.0824064 km, which is 15.0936 m shorter than the standard half-marathon distance of 21.0975 km. Convert 13.1 as entered when that is your recorded distance. The comparison can instead load the full mile value corresponding to the standard event distance.",
       },
     ],
   },
