@@ -376,7 +376,7 @@ export const tools: Tool[] = [
     to: "psi",
     tableValues: [1, 50, 100, 200, 220, 250, 300],
     description:
-      "Convert kilopascals to psi for tire labels, gauges, and equipment readings. Includes a clear formula, worked examples, and a common kPa-to-psi reference table.",
+      "Convert kPa to psi with live results, lists, CSV and a loadable reference table. Learn Pa versus kPa and keep gauge and absolute pressure readings distinct.",
     formula: "psi ≈ kPa × 0.145037737730",
     example:
       "A 200 kPa pressure is approximately 200 × 0.145037737730 = 29.007548 psi.",
@@ -402,7 +402,7 @@ export const tools: Tool[] = [
     to: "kpa",
     tableValues: [1, 10, 20, 30, 32, 35, 40],
     description:
-      "Convert psi to kilopascals for pressure gauges, product manuals, and technical records. Includes useful reference values, a formula, and worked pressure examples.",
+      "Convert psi to kPa with live results, lists, CSV and reference values. Follow signed pressure differences and distinguish psig from psia in a worked example.",
     formula: "kPa ≈ psi × 6.89475729317",
     example:
       "A reading of 32 psi equals approximately 32 × 6.89475729317 = 220.632233 kPa.",

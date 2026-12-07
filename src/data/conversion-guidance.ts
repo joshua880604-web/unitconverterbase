@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  kilopascals: {
+    title: "Keep the kPa unit and pressure reference with the reading",
+    paragraphs: [
+      "A kilopascal is exactly 1,000 Pa. Divide a kPa value by approximately 6.89475729317 to express it in psi; the calculator uses the full stored factor. A 220 kPa reading is approximately 31.908302 psi. Confusing Pa with kPa introduces a factor of 1,000 before the conversion begins.",
+      "The unit does not identify the pressure reference. A label such as kPa(g) is relative to ambient pressure; kPa(a) is relative to an absolute vacuum. Converting kPa(g) to psi gives a gauge reading, not psia. A differential reading keeps its pressure-difference meaning and uses the same multiplicative unit factor.",
+      "Zero gauge pressure remains zero gauge pressure in psi. A signed gauge reading or pressure difference retains its sign; a negative absolute pressure would be physically invalid. Retain the reference, measurement conditions and instrument resolution with each record. Reference buttons restore kPa → psi and keep precision and list text. The fixed atmospheric example below explains a change of reference separately from changing units.",
+    ],
+  },
+  psiKilopascals: {
+    title: "Convert the psi reading without changing its reference",
+    paragraphs: [
+      "Multiply psi by approximately 6.89475729317 for kPa. The calculator uses the full stored factor: 32 psi is approximately 220.632233 kPa, while 35 psi is approximately 241.316505 kPa. Choose final display precision to match the instrument or record; extra decimal places do not improve measurement resolution.",
+      "Psig means gauge pressure relative to ambient; psia means absolute pressure relative to a vacuum. A value of 32 psig therefore converts to approximately 220.632233 kPa(g), while 32 psia converts to the same numerical kPa value with an absolute reference. These records describe different physical pressures. Changing their unit does not add atmospheric pressure.",
+      "A drop of 10 psi has a magnitude of approximately 68.947573 kPa. A signed change of −10 psi converts to approximately −68.947573 kPa; compare or subtract readings only when their references and units agree. Lists convert separate numeric records without calculating a drop or recording their reference labels. A converted tire or equipment value alone does not determine an appropriate operating setting; keep the manufacturer's stated conditions.",
+    ],
+  },
   heightCentimeters: {
     title: "Keep the centimeter record separate from its rounded display",
     paragraphs: [

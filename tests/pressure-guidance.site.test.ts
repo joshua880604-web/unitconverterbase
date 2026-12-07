@@ -148,8 +148,9 @@ try {
   }
   await fallbackContext.close();
   await page.goto(base + "/pressure/kpa-to-psi/");
-  assert.equal(await guide.count(), 0);
-  assert.equal(await panel.count(), 0);
+  assert.equal(await guide.count(), 1);
+  assert.equal(await panel.count(), 1);
+  assert.match(await guide.locator('[data-pressure-row="g"]').innerText(), /220 kPa \(g\)/);
   assert.deepEqual(errors, []);
   console.log("PASS: pressure reference examples with explicit atmospheric assumption, signed and zero list readings without offsets, bar versus atm, exact CSV units, precision, swap, case restoration, invalid rows, local calculations, no-JS and Day/Night at seven widths.");
 } finally {

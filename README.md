@@ -370,3 +370,7 @@ Both compound-height pages include loadable cases and height tables, a twelve-in
 ## Area records and final rounding
 
 The two square-foot/square-meter pages compare different rectangles with equal areas at a shared diagram scale. Full source-area buttons and both reference tables load the existing calculator. A two-section example shows why rounding after adding original areas differs from adding rounded converted rows; lists remain independent records. The existing dimensions calculator keeps that task through an internal link. See `docs/area-record-workflow.md` for the data, page ownership and verification.
+
+## kPa and psi pressure records
+
+Both kPa/psi pages add list conversion, CSV, loadable cases and reference tables, plus guidance on Pa versus kPa and gauge/absolute/differential records. A shared proportional diagram illustrates ambient plus gauge pressure under an explicit standard-atmosphere assumption, including the original bar/psi pages. The main converter applies no atmospheric offset; CSV keeps units and leaves reference context with the user's records. See `docs/kpa-pressure-workflow.md` for scope, examples and checks.

@@ -712,6 +712,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "kpa-to-psi": {
     primaryKeyword: "kpa to psi",
+    interactiveTable: true,
+    listValues: [100, 200, 220, 250],
+    listNote:
+      "Enter up to 50 plain numeric readings in the selected source unit, one per line. Keep gauge, absolute and differential records in separate lists. CSV includes units only and does not store the pressure reference or add atmospheric pressure.",
+    guidance: conversionGuidance.kilopascals,
+    pressureReference: { gaugeValue: 220 },
     aliases: [
       "kilopascals to psi",
       "kpa to pounds per square inch",
@@ -747,6 +753,11 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert a list of kPa readings to psi?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numbers, one per line. Select Kilopascals and Pounds per square inch, then choose precision or Copy CSV. Keep gauge, absolute and differential records separate and retain their reference labels with your records: CSV contains the unit names, not the pressure reference. Signed readings keep their sign without an atmospheric offset.",
+      },
+      {
         question: "Does 100 kPa equal one standard atmosphere?",
         answer:
           "One standard atmosphere is exactly 101.325 kPa. A reading of 100 kPa is slightly lower and equals approximately 14.503774 psi.",
@@ -755,6 +766,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "psi-to-kpa": {
     primaryKeyword: "psi to kpa",
+    interactiveTable: true,
+    listValues: [30, 32, 35, 40],
+    listNote:
+      "Use readings with one pressure reference and one source unit per list. Signed readings and pressure differences convert without an offset; negative absolute pressure is physically invalid. CSV labels units only, so retain gauge, absolute or differential context separately.",
+    guidance: conversionGuidance.psiKilopascals,
+    pressureReference: { gaugeValue: 32 },
     aliases: [
       "psi to kilopascals",
       "pounds per square inch to kpa",
@@ -788,6 +805,16 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several psi readings to kPa and copy CSV?",
+        answer:
+          "Yes. Open Convert a list, choose Pounds per square inch and Kilopascals, then enter up to 50 plain numbers on separate lines. Copy CSV exports the displayed readings with unit headers. Use a consistent pressure reference, retain that reference separately and choose sufficient precision before later arithmetic. The list does not calculate a pressure drop or add atmospheric pressure.",
+      },
+      {
+        question: "Does converting psig to kPa make the result absolute pressure?",
+        answer:
+          "No. A psig reading becomes kPa gauge; a psia reading becomes kPa absolute. Changing from gauge to absolute also requires the applicable ambient pressure. The fixed worked example assumes one standard atmosphere, while actual ambient pressure varies. Neither the main numeric converter nor the list infers a pressure reference.",
+      },
       {
         question: "How should I record a rounded kilopascal result?",
         answer:

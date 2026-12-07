@@ -1,6 +1,7 @@
 ---
-import { convert, formatResult } from "../lib/conversion";
+import { formatResult } from "../lib/conversion";
 import { getCategory } from "../data/units";
+import { pressureReferenceExample } from "../data/pressure-reference";
 interface Props {
   gaugeValue: number;
   from: string;
@@ -10,19 +11,22 @@ const { gaugeValue, from, to } = Astro.props;
 const units = getCategory("pressure").units;
 const source = units.find(unit => unit.id === from)!;
 const target = units.find(unit => unit.id === to)!;
-const ambientSource = convert(1, "pressure", "atm", from);
-const ambientTarget = convert(1, "pressure", "atm", to);
-const absoluteValue = gaugeValue + ambientSource;
-const rows = [
-  { name: "Gauge", reference: "g", value: gaugeValue },
-  { name: "Absolute", reference: "a", value: absoluteValue },
-];
+const { ambientSource, ambientTarget, absoluteValue, ambientPercent, rows } = pressureReferenceExample(gaugeValue, from, to);
 ---
 <section id="pressure-reference" class="section" aria-labelledby="pressure-reference-title">
   <h2 id="pressure-reference-title">Worked example: gauge and absolute pressure</h2>
   <p>For this example only, assume the ambient pressure is one standard atmosphere: exactly 101,325 Pa, or 1.01325 bar. Actual atmospheric pressure varies with location and weather; use the applicable ambient pressure when changing a real reading’s reference.</p>
   <div class="formula">Absolute pressure = gauge pressure + ambient pressure</div>
   <p class="reference-ambient">Assumed ambient pressure ≈ {formatResult(ambientSource, 6)} {source.symbol} ≈ {formatResult(ambientTarget, 6)} {target.symbol}.</p>
+  <figure aria-labelledby="pressure-scale-caption">
+    <div class="pressure-scale" aria-hidden="true">
+      <span class="ambient-part" data-pressure-part="ambient" data-pressure-value={ambientSource} style={`width:${ambientPercent}%`}></span>
+      <span class="gauge-part" data-pressure-part="gauge" data-pressure-value={gaugeValue} style={`width:${100 - ambientPercent}%`}></span>
+    </div>
+    <div class="pressure-endpoints" aria-hidden="true"><span>Absolute zero</span><span>Example pressure</span></div>
+    <figcaption id="pressure-scale-caption">The full bar represents {formatResult(absoluteValue, 6)} {source.symbol} absolute: an assumed ambient component of {formatResult(ambientSource, 6)} {source.symbol} plus a gauge component of {formatResult(gaugeValue, 6)} {source.symbol}. Segment widths share this pressure scale.</figcaption>
+    <ul class="pressure-legend"><li><span class="ambient-key" aria-hidden="true"></span>Ambient component</li><li><span class="gauge-key" aria-hidden="true"></span>Gauge component</li></ul>
+  </figure>
   <table>
     <caption>The same physical pressure under the stated ambient-pressure assumption. (g) means gauge; (a) means absolute.</caption>
     <thead><tr><th scope="col">Reference</th><th scope="col">{source.symbol}</th><th scope="col">{target.symbol}</th></tr></thead>
@@ -30,7 +34,7 @@ const rows = [
       {rows.map(row => <tr data-pressure-row={row.reference}>
         <th scope="row">{row.name}</th>
         <td>{formatResult(row.value, 6)} {source.symbol} ({row.reference})</td>
-        <td>{formatResult(convert(row.value, "pressure", from, to), 6)} {target.symbol} ({row.reference})</td>
+        <td>{formatResult(row.converted, 6)} {target.symbol} ({row.reference})</td>
       </tr>)}
     </tbody>
   </table>
@@ -43,5 +47,15 @@ const rows = [
   thead th{color:var(--table-heading);background:var(--table-head-bg);font-size:13px;}
   tbody th{font-weight:600;}
   .reference-ambient,.reference-note{color:var(--muted);font-size:12px;line-height:1.7;}
+  figure{margin:20px 0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  .pressure-scale{display:flex;height:30px;overflow:hidden;border:1px solid var(--diagram-stroke);border-radius:4px;}
+  .ambient-part{background:var(--diagram-bg);}
+  .gauge-part{background:var(--blue);border-left:1px solid var(--diagram-stroke);}
+  .pressure-endpoints{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:11px;color:var(--muted);}
+  figcaption{margin-top:16px;font-size:13px;line-height:1.7;}
+  .pressure-legend{display:flex;gap:12px 20px;flex-wrap:wrap;list-style:none;padding:0;margin:12px 0 0;font-size:12px;}
+  .pressure-legend li{display:flex;align-items:center;gap:6px;}
+  .pressure-legend li span{width:14px;height:14px;border:1px solid var(--diagram-stroke);}
+  .ambient-key{background:var(--diagram-bg);}.gauge-key{background:var(--blue);}
   @media(max-width:400px){th,td{padding:10px 5px;font-size:12px;}}
 </style>
