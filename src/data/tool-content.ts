@@ -1,6 +1,7 @@
 import { conversionGuidance } from "./conversion-guidance";
 export interface ToolContent {
   primaryKeyword: string;
+  interactiveTable?: boolean;
   listValues?: number[];
   listNote?: string;
   guidance?: { title: string; paragraphs: string[] };
@@ -215,6 +216,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "kg-to-lbs": {
     primaryKeyword: "kg to lbs",
+    interactiveTable: true,
     aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs"],
     listValues: [23, 32, 60, 80],
     guidance: conversionGuidance.kg,
@@ -261,6 +263,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "lbs-to-kg": {
     primaryKeyword: "lbs to kg",
+    interactiveTable: true,
     aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms"],
     pageTitle: "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base",
     heading: "Lbs to Kg Converter",
@@ -976,6 +979,7 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "square-feet-to-square-meters": {
     primaryKeyword: "square feet to square meters",
+    interactiveTable: true,
     aliases: [
       "sq ft to sq m",
       "sqft to sqm",

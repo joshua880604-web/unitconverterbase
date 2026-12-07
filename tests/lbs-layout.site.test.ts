@@ -96,7 +96,7 @@ try {
   assert.equal(await fallback.locator("[data-copy]").isDisabled(), true);
   await fallback.locator(".input-tips summary").click();
   assert.match(await fallback.locator("#value-hint").innerText(), /decimal pounds/);
-  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 17);
+  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 20);
   await fallbackContext.close();
   await page.goto(base + "/length/cm-to-inches/");
   assert.equal(await page.locator(".pound-converter").count(), 0);

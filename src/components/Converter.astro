@@ -326,7 +326,7 @@ const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
       }
       root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
     }
-    document.querySelectorAll<HTMLButtonElement>("[data-conversion-example]").forEach(button => {
+    document.querySelectorAll<HTMLButtonElement>("[data-conversion-example], [data-reference-value]").forEach(button => {
       button.disabled = false;
       button.addEventListener("click", () => {
         swapMemory = null;

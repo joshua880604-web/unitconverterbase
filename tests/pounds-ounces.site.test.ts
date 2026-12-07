@@ -217,7 +217,7 @@ try {
   assert.equal(await fallback.locator("[data-list-input]").isDisabled(), true);
   assert.equal(await fallback.locator("[data-conversion-example]").first().isDisabled(), true);
   assert.match(await fallback.locator("#pounds-ounces").innerText(), /4.762719885 kg/);
-  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 17);
+  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 20);
   await fallbackContext.close();
   await page.goto(base + "/weight/kg-to-lbs/");
   assert.equal(await compoundMode.count(), 0);
