@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f2f6ff"/>
+  <rect x="40" y="40" width="1120" height="550" rx="28" fill="#fff" stroke="#d9e4fa" stroke-width="2"/>
+  <rect x="88" y="92" width="76" height="76" rx="18" fill="#155ce7"/>
+  <path d="M108 116h36m-9-9 9 9-9 9M144 144h-36m9-9-9 9 9 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="88" y="270" font-family="Arial,sans-serif" font-size="69" font-weight="700" fill="#172a49">Unit Converter Base</text>
+  <text x="90" y="331" font-family="Arial,sans-serif" font-size="30" fill="#526889">Fast, clear unit conversions.</text>
+  <rect x="88" y="383" width="1024" height="105" rx="16" fill="#155ce7"/>
+  <text x="122" y="449" font-family="Arial,sans-serif" font-size="41" font-weight="700" fill="#fff">Every Conversion. Made Simple.</text>
+  <text x="90" y="544" font-family="Arial,sans-serif" font-size="25" fill="#526889">unitconverterbase.com</text>
+</svg>

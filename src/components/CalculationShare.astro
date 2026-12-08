@@ -1,0 +1,37 @@
+---
+import type { ShareConfig } from "../lib/calculation-share";
+interface Props { config: ShareConfig; }
+const { config } = Astro.props;
+---
+<details class="calculation-share" data-calculation-share>
+  <summary>{config.embedPath ? "Share or embed this calculation" : "Share this calculation"}</summary>
+  <p class="share-help">Links include the main input, units, precision and format. Opening a link restores those settings and calculates again. Lists stay on this page.</p>
+  <div class="share-actions">
+    <button type="button" class="geometry-button" data-share-copy disabled>Copy link</button>
+    <button type="button" class="geometry-button" data-share-native disabled hidden>Share…</button>
+    <a data-social="whatsapp" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a data-social="facebook" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a data-social="x" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">X</a>
+  </div>
+  <label class="share-label">Current calculation link<input data-share-url type="text" readonly aria-label="Current calculation link" /></label>
+  {config.embedPath && <details class="embed-options"><summary>Embed on your website</summary>
+    <p class="share-help">Copy this responsive iframe into your page. It includes the current calculation, a theme switch and a link to the full tool. Adjust its height if needed.</p>
+    <textarea data-embed-code readonly rows="5" aria-label="Calculator iframe code"></textarea>
+    <button type="button" class="geometry-button" data-embed-copy disabled>Copy embed code</button>
+  </details>}
+  <p class="share-status" data-share-status role="status">Enter a valid calculation to prepare a link.</p>
+  <noscript><p class="share-help">Enable JavaScript to prepare a calculation link.</p></noscript>
+</details>
+<style>
+ .calculation-share{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+ summary{color:var(--accent-text);font-size:14px;font-weight:650;cursor:pointer;}
+ .share-help,.share-status{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0;}
+ .share-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;}
+ .share-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--accent-text);}
+ .share-actions a[aria-disabled="true"]{opacity:.5;pointer-events:none;}
+ button{min-height:44px;}
+ .share-label{display:block;color:var(--label-text);font-size:12px;font-weight:600;}
+ input,textarea{display:block;width:100%;min-width:0;margin:7px 0 12px;padding:10px;border:1px solid var(--input-border);border-radius:6px;background:var(--input-bg);color:var(--ink);font-size:13px;line-height:1.6;}
+ textarea{font-family:ui-monospace,monospace;resize:vertical;}
+ .embed-options{margin-top:18px;}
+</style>

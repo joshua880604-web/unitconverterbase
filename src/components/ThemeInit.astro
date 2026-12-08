@@ -1,0 +1,9 @@
+<script is:inline>
+  (() => {
+    let theme = "day";
+    try { if (localStorage.getItem("unitconverterbase-theme") === "night") theme = "night"; } catch {}
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme === "night" ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "night" ? "#08090b" : "#155ce7");
+  })();
+</script>

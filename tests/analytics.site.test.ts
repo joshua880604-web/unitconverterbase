@@ -6,8 +6,8 @@ import {ga4MeasurementId} from '../src/data/analytics';
 const dist=resolve('dist');
 async function files(dir:string):Promise<string[]>{const entries=await readdir(dir,{withFileTypes:true});return(await Promise.all(entries.map(e=>e.isDirectory()?files(resolve(dir,e.name)):[resolve(dir,e.name)]))).flat();}
 const htmlFiles=(await files(dist)).filter(p=>p.endsWith('.html'));
-assert.equal(htmlFiles.length,61);
-for(const path of htmlFiles){const html=await readFile(path,'utf8');assert.equal((html.match(/data-ga4="G-WYD7CC2GRK"/g)??[]).length,1,path);assert.equal((html.match(/googletagmanager\.com\/gtag\/js/g)??[]).length,1,path);}
+assert.equal(htmlFiles.length,64);
+for(const path of htmlFiles){const html=await readFile(path,'utf8');if(path.includes('/embed/')){assert.doesNotMatch(html,/data-ga4=|googletagmanager/);continue;}assert.equal((html.match(/data-ga4="G-WYD7CC2GRK"/g)??[]).length,1,path);assert.equal((html.match(/googletagmanager\.com\/gtag\/js/g)??[]).length,1,path);}
 const home=await readFile(resolve(dist,'index.html'),'utf8');const bootstrap=home.match(/<script[^>]*data-ga4[^>]*>([\s\S]*?)<\/script>/)![1];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',headless:true});
 const errors:string[]=[];
@@ -36,6 +36,6 @@ try{
   const c=await context();await c.page.goto(origin+'/');await c.page.waitForLoadState('networkidle');assert.equal(c.tags.length,0,origin);assert.equal(await c.page.evaluate('typeof window.dataLayer'),'undefined',origin);await c.context.close();
  }
  const blocked=await context(true);await blocked.page.goto('https://unitconverterbase.com/length/cm-to-inches/');await blocked.page.locator('[data-value]').fill('25.4');assert.equal(await blocked.page.locator('[data-result]').innerText(),'10');await blocked.context.close();
- const privacy=await readFile(resolve(dist,'privacy/index.html'),'utf8');assert.match(privacy,/Google Analytics 4/);assert.match(privacy,/December 4, 2026/);assert.match(privacy,/gaoptout/);assert.doesNotMatch(privacy,/no advertising scripts or third-party\s+analytics scripts/);assert.deepEqual(errors,[]);
- console.log('PASS: GA4 ID and single bootstrap on 61 built routes, one production page view per document, sanitized URL/referrer, no calculator/copy events, no duplicate loader, excluded local/preview/http/nonstandard-port traffic, blocked-tag calculator behavior and updated privacy text. External analytics requests were mocked; no test traffic sent.');
+ const privacy=await readFile(resolve(dist,'privacy/index.html'),'utf8');assert.match(privacy,/Google Analytics 4/);assert.match(privacy,/December 8, 2026/);assert.match(privacy,/gaoptout/);assert.doesNotMatch(privacy,/no advertising scripts or third-party\s+analytics scripts/);assert.deepEqual(errors,[]);
+ console.log('PASS: GA4 ID and single bootstrap on 61 full routes, excluded three embed routes, one production page view per document, sanitized URL/referrer, no calculator/copy events, no duplicate loader, excluded local/preview/http/nonstandard-port traffic, blocked-tag calculator behavior and updated privacy text. External analytics requests were mocked; no test traffic sent.');
 }finally{await browser.close();}

@@ -1,12 +1,15 @@
 ---
 import type { Tool } from "../data/tools";
 import { formatToolNumber } from "../lib/tool-display";
+import CalculationShare from "./CalculationShare.astro";
+import type { ShareConfig } from "../lib/calculation-share";
 interface Props {
   tool: Tool;
   quickValues: number[];
   reverseTool?: { href: string; label: string };
+  sharing?: ShareConfig;
 }
-const { tool, quickValues, reverseTool } = Astro.props;
+const { tool, quickValues, reverseTool, sharing } = Astro.props;
 const fromCentimeters = tool.from === "cm";
 ---
 
@@ -14,6 +17,7 @@ const fromCentimeters = tool.from === "cm";
   class="converter height-converter"
   data-height-converter
   data-default-from={tool.from}
+  data-share-config={sharing ? JSON.stringify(sharing) : undefined}
   aria-label="Height conversion calculator"
 >
   <div class="calculator-heading">
@@ -149,6 +153,7 @@ const fromCentimeters = tool.from === "cm";
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
     </a>
   )}
+  {sharing && <CalculationShare config={sharing} />}
   <noscript>
     <p class="notice">
       Enable JavaScript for live conversion. The formulas and reference tables
@@ -157,6 +162,8 @@ const fromCentimeters = tool.from === "cm";
   </noscript>
 </section>
 <script>
+  import { attachCalculationSharing } from "../lib/calculation-sharing-client";
+  import type { ShareConfig } from "../lib/calculation-share";
   import { convert, formatResult } from "../lib/conversion";
   import {
     feetAndInchesToCm,
@@ -239,6 +246,7 @@ const fromCentimeters = tool.from === "cm";
             input.setAttribute("aria-invalid", "true"),
           );
         }
+        root.dispatchEvent(new CustomEvent("heightchange"));
       }
       function fillHeight(value: number) {
         if (sourceUnit === "cm") cm.value = String(value);
@@ -325,5 +333,11 @@ const fromCentimeters = tool.from === "cm";
         }
       });
       update();
+      if (root.dataset.shareConfig) {
+        const config = JSON.parse(root.dataset.shareConfig) as ShareConfig;
+        attachCalculationSharing(root, () => ({ v: 1, tool: config.slug, from: sourceUnit, to: sourceUnit === "cm" ? "ft" : "cm", p: Number(precision.value),
+          mode: sourceUnit === "cm" ? "cm" : "height-feet", ...(sourceUnit === "cm" ? { value: cm.value } : { whole: feet.value, part: inches.value }), out: "decimal" }),
+          state => { sourceUnit = state.from; precision.value = String(state.p); if (state.mode === "cm") cm.value = state.value!; else { feet.value = state.whole!; inches.value = state.part!; } update(); });
+      }
     });
 </script>

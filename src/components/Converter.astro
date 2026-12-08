@@ -1,6 +1,8 @@
 ---
 import ConversionList from "./ConversionList.astro";
 import QuickValues from "./QuickValues.astro";
+import CalculationShare from "./CalculationShare.astro";
+import type { ShareConfig } from "../lib/calculation-share";
 import { categories, getCategory } from "../data/units";
 interface Props {
   category?: string;
@@ -15,6 +17,8 @@ interface Props {
   allowPoundsOuncesResult?: boolean;
   feetInches?: boolean;
   reverseTool?: { href: string; label: string };
+  sharing?: ShareConfig;
+  embedded?: boolean;
 }
 const {
   category = "length",
@@ -29,6 +33,8 @@ const {
   allowPoundsOuncesResult = false,
   feetInches = false,
   reverseTool,
+  sharing,
+  embedded = false,
 } = Astro.props;
 const selected = getCategory(category);
 const fromId = from ?? selected.defaults[0];
@@ -42,6 +48,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
   class:list={["converter", { "pound-converter": hasCompoundFormats, "feet-converter": feetInches }]}
   data-converter
   data-category={category}
+  data-share-config={sharing ? JSON.stringify(sharing) : undefined}
   aria-label="Unit conversion calculator"
 >
   <div class="calculator-heading">
@@ -208,6 +215,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
     </a>
   )}
+  {sharing && !embedded && <CalculationShare config={sharing} />}
   {listValues.length > 0 && <ConversionList values={listValues} note={listNote} />}
   <noscript>
     <p class="notice">
@@ -273,6 +281,8 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
   }
 </style>
 <script>
+  import { attachCalculationSharing } from "../lib/calculation-sharing-client";
+  import type { CalculationState, ShareConfig } from "../lib/calculation-share";
   import { categories, getCategory } from "../data/units";
   import { convert, formatResult } from "../lib/conversion";
   import { poundsOuncesToPounds, splitDecimalPounds, formatPoundsOunces, PoundsOuncesError } from "../lib/pounds-ounces";
@@ -571,5 +581,28 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       }
     });
     update();
+    if (root.dataset.shareConfig) {
+      const config = JSON.parse(root.dataset.shareConfig) as ShareConfig;
+      attachCalculationSharing(root, () => {
+        if (transitionError) throw transitionError;
+        const mode = compoundMode?.checked ? "pounds" : footCompoundMode?.checked ? "feet" : "decimal";
+        return { v: 1, tool: config.slug, from: from.value, to: to.value, p: Number(precision.value), mode,
+          ...(mode === "pounds" ? { whole: wholePounds!.value, part: extraOunces!.value } : mode === "feet" ? { whole: wholeFeet!.value, part: extraInches!.value } : { value: input.value }),
+          out: compoundResultMode?.checked ? "pounds" : footCompoundResult?.checked ? "feet" : "decimal" };
+      }, (state: CalculationState) => {
+        swapMemory = null; transitionError = null;
+        if (decimalMode) decimalMode.checked = true;
+        if (footDecimalMode) footDecimalMode.checked = true;
+        if (decimalResultMode) decimalResultMode.checked = true;
+        if (footDecimalResult) footDecimalResult.checked = true;
+        from.value = state.from; to.value = state.to; precision.value = String(state.p);
+        if (state.mode === "pounds") { compoundMode!.checked = true; wholePounds!.value = state.whole!; extraOunces!.value = state.part!; }
+        else if (state.mode === "feet") { footCompoundMode!.checked = true; wholeFeet!.value = state.whole!; extraInches!.value = state.part!; }
+        else input.value = state.value!;
+        if (state.out === "pounds") compoundResultMode!.checked = true;
+        if (state.out === "feet") footCompoundResult!.checked = true;
+        update();
+      });
+    }
   });
 </script>

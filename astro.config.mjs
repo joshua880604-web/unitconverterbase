@@ -6,6 +6,6 @@ export default defineConfig({
   site: "https://unitconverterbase.com",
   output: "static",
   trailingSlash: "always",
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/embed/") })],
   vite: { plugins: [tailwindcss()] },
 });

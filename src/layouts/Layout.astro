@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import ThemeSwitch from "../components/ThemeSwitch.astro";
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+import ThemeInit from "../components/ThemeInit.astro";
+import SocialMeta from "../components/SocialMeta.astro";
 import { categories } from "../data/units";
 import { informationPages } from "../data/site";
 interface Props {
@@ -18,30 +20,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#155ce7" />
-    <script is:inline>
-      // Apply the saved choice before styles paint, without relying on storage availability.
-      (() => {
-        let theme = "day";
-        try {
-          if (localStorage.getItem("unitconverterbase-theme") === "night")
-            theme = "night";
-        } catch {}
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme =
-          theme === "night" ? "dark" : "light";
-        document
-          .querySelector('meta[name="theme-color"]')
-          .setAttribute("content", theme === "night" ? "#08090b" : "#155ce7");
-      })();
-    </script>
+    <ThemeInit />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Unit Converter Base" />
+    <SocialMeta title={title} description={description} canonical={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <GoogleAnalytics />
   </head>

@@ -4,7 +4,7 @@ import { contactEmail } from "../data/site";
 ---
 
 <InformationLayout page="privacy">
-  <p>Effective December 4, 2026.</p>
+  <p>Effective December 8, 2026.</p>
   <section class="section">
     <h2>Calculator inputs</h2>
     <p>
@@ -19,6 +19,12 @@ import { contactEmail } from "../data/site";
     <p>
       Choosing Copy result asks your browser to write the displayed result to
       your device’s clipboard. Your browser controls clipboard access.
+    </p>
+    <p>
+      Choosing Copy link or Copy embed code creates a link containing the main calculation inputs, units, precision and format in its fragment. Opening it restores those settings and calculates locally. The application removes its calculation fragment from the current address after reading it and does not include lists in it. Anyone you give the link or iframe code to can read those settings; your browser may retain the original link in history.
+    </p>
+    <p>
+      System sharing sends the prepared text and link to the destination you select. WhatsApp, Facebook and X links open the corresponding service when you choose them, and that service controls the next steps. These controls do not load a social-media SDK or post on your behalf. A social preview shows the tool page and brand image rather than a private result image.
     </p>
   </section>
   <section class="section">
@@ -71,6 +77,7 @@ import { contactEmail } from "../data/site";
       <a href="https://tools.google.com/dlpage/gaoptout">Analytics opt-out browser add-on</a>.
       The site has no advertising integration.
     </p>
+    <p>The three embedded calculator pages do not load our Google Analytics integration. They calculate locally and link back to the full tool. Loading an embedded calculator still requests its files from Cloudflare.</p>
   </section>
   <section class="section">
     <h2>Email correspondence</h2>

@@ -24,6 +24,7 @@ import { getCategory } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
 import { toolContent } from "../../data/tool-content";
 import { convert } from "../../lib/conversion";
+import { shareConfig } from "../../data/sharing";
 export function getStaticPaths() {
   return tools.map((tool) => ({
     params: { category: tool.category, slug: tool.slug },
@@ -33,6 +34,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const category = getCategory(tool.category);
 const content = toolContent[tool.slug];
+const sharing = shareConfig(tool, content);
 const from = category.units.find((unit) => unit.id === tool.from)!;
 const to = category.units.find((unit) => unit.id === tool.to)!;
 const reverse = tools.find(
@@ -83,6 +85,7 @@ const schema = {
     {tool.presentation === "height" ? (
       <HeightConverter
         tool={tool}
+        sharing={sharing}
         quickValues={content.quickValues}
         reverseTool={
           reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
@@ -90,6 +93,7 @@ const schema = {
       />
     ) : (
       <Converter
+        sharing={sharing}
         category={category.id}
         from={tool.from}
         to={tool.to}

@@ -398,3 +398,7 @@ Page-filtered GSC signals inform three additional loadable pound references and 
 ## Temperature records and offset comparisons
 
 Fahrenheit to Celsius and both Celsius/Kelvin directions add lists, CSV and loadable references/cases. A shared guide distinguishes endpoint readings from changes and compares 273 K with 273.15 K or an original 298.15 K record with a rounded 298 K label. It uses the existing source-boundary validation and unrounded swaps. See `docs/temperature-record-workflow.md` for ownership, reference data, supported inputs and verification.
+
+## Calculation links, social sharing and embedded tools
+
+All 34 unit-conversion pages can copy a link to their original main input, units, precision and compound format, with optional system sharing and WhatsApp/Facebook/X links. Normal pages include a brand image for Open Graph and X Cards. The cm-to-inches, lbs-to-kg and Fahrenheit-to-Celsius tools also offer responsive iframe code. Their three dedicated embed views are excluded from the sitemap, use noindex and the full-tool canonical, and omit GA4. There are still 60 canonical content pages and 49 tools; static output adds three embed documents beside the custom 404. See `docs/calculation-sharing-workflow.md` for the payload contract, privacy, controls and checks.
