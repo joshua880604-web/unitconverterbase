@@ -80,7 +80,7 @@ try {
     assert.match(await staticPage.locator("#conversion-table").innerText(), /always shows.*6 decimal places/);
   }
   await fallback.close();
-  await page.goto(base + "/weight/grams-to-ounces/");
+  await page.goto(base + "/weight/");
   assert.equal(await page.locator("[data-reference-value]").count(), 0);
   assert.deepEqual(errors, []);
   console.log("PASS: query reference values, fixed SSG answers, keyboard loading after swaps and invalid compound input, precision/copy, independent lists, local execution, no-JS, 44px targets and Day/Night layouts.");

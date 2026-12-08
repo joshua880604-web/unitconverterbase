@@ -6,7 +6,7 @@ export const inchFractionReferences = [
   { label: "¼ inch", notation: "1/4", value: 0.25 },
   { label: "⅜ inch", notation: "3/8", value: 0.375 },
   { label: "1¼ inches", notation: "1 + 1/4", value: 1.25 },
-].map(reference => ({ ...reference, millimeters: convert(reference.value, "length", "inch", "mm") }));
+].map(reference => ({ ...reference, millimeters: convert(reference.value, "length", "inch", "mm"), centimeters: convert(reference.value, "length", "inch", "cm") }));
 
 const nominal = 0.5;
 const tolerance = 0.005;
@@ -18,6 +18,10 @@ export const inchToleranceReference = {
   toleranceMillimeters: convert(tolerance, "length", "inch", "mm"),
   minimumMillimeters: convert(minimum, "length", "inch", "mm"),
   maximumMillimeters: convert(maximum, "length", "inch", "mm"),
+  centimeters: convert(nominal, "length", "inch", "cm"),
+  toleranceCentimeters: convert(tolerance, "length", "inch", "cm"),
+  minimumCentimeters: convert(minimum, "length", "inch", "cm"),
+  maximumCentimeters: convert(maximum, "length", "inch", "cm"),
 };
 
 export const ounceDefinitions = {

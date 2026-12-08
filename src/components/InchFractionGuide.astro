@@ -1,7 +1,16 @@
 ---
 import { inchFractionReferences, inchToleranceReference } from "../data/inch-ounce-reference";
 import { formatResult } from "../lib/conversion";
+interface Props { target?: "cm" | "mm"; }
+const { target = "mm" } = Astro.props;
+const centimeters = target === "cm";
+const targetName = centimeters ? "Centimeters" : "Millimeters";
+const factor = centimeters ? 2.54 : 25.4;
 const tolerance = inchToleranceReference;
+const convertedNominal = centimeters ? tolerance.centimeters : tolerance.millimeters;
+const convertedTolerance = centimeters ? tolerance.toleranceCentimeters : tolerance.toleranceMillimeters;
+const convertedMinimum = centimeters ? tolerance.minimumCentimeters : tolerance.minimumMillimeters;
+const convertedMaximum = centimeters ? tolerance.maximumCentimeters : tolerance.maximumMillimeters;
 ---
 <section id="inch-fractions" class="section" aria-labelledby="inch-fractions-title">
   <h2 id="inch-fractions-title">Read fractional and mixed inch measurements</h2>
@@ -10,25 +19,26 @@ const tolerance = inchToleranceReference;
     {inchFractionReferences.map(reference => (
       <article data-inch-fraction={reference.value}>
         <h3>{reference.label}</h3>
-        <p>{reference.notation} = {reference.value} in<br /><strong>{formatResult(reference.millimeters, 6)} mm</strong></p>
+        <p>{reference.notation} = {reference.value} in<br /><strong>{formatResult(centimeters ? reference.centimeters : reference.millimeters, 6)} {target}</strong></p>
         <button type="button" class="geometry-button" data-reference-value data-case-value={reference.value} disabled>Use {reference.label}</button>
       </article>
     ))}
   </div>
-  <p>The cards restore Inches → Millimeters, keep your decimal-place setting and leave your list text in place. The reference numbers use exactly 25.4 mm per international inch and stay fixed when calculator selections change.</p>
+  <p>The cards restore Inches → {targetName}, keep your decimal-place setting and leave your list text in place. The reference numbers use exactly {factor} {target} per international inch and stay fixed when calculator selections change.</p>
   <h3>Convert the tolerance as well as the nominal dimension</h3>
   <p>A drawing dimension and its tolerance are separate numbers that use the same length factor. In this illustrative drawing example:</p>
-  <div class="formula">{tolerance.nominal} ± {tolerance.tolerance} in = {formatResult(tolerance.millimeters, 6)} ± {formatResult(tolerance.toleranceMillimeters, 6)} mm</div>
+  <div class="formula">{tolerance.nominal} ± {tolerance.tolerance} in = {formatResult(convertedNominal, 6)} ± {formatResult(convertedTolerance, 6)} {target}</div>
   <dl class="tolerance-record">
-    <div><dt>Lower permitted dimension</dt><dd>{tolerance.minimum} in = {formatResult(tolerance.minimumMillimeters, 6)} mm</dd></div>
-    <div><dt>Upper permitted dimension</dt><dd>{tolerance.maximum} in = {formatResult(tolerance.maximumMillimeters, 6)} mm</dd></div>
+    <div><dt>Lower permitted dimension</dt><dd>{tolerance.minimum} in = {formatResult(convertedMinimum, 6)} {target}</dd></div>
+    <div><dt>Upper permitted dimension</dt><dd>{tolerance.maximum} in = {formatResult(convertedMaximum, 6)} {target}</dd></div>
   </dl>
   <div class="tolerance-actions">
     <button type="button" class="geometry-button" data-reference-value data-inch-limit="minimum" data-case-value={tolerance.minimum} disabled>Use lower dimension</button>
     <button type="button" class="geometry-button" data-reference-value data-inch-limit="maximum" data-case-value={tolerance.maximum} disabled>Use upper dimension</button>
   </div>
-  <p>The two buttons load the original endpoint dimensions, not their rounded millimeter labels. This is an illustrative tolerance, not a recommended fit. Converting a nominal size alone does not establish whether a part meets a specification; preserve the stated tolerance and round only after checking its effect on the permitted range.</p>
-  <p>A nearby whole-millimeter size is a different number: ¼ inch is 6.35 mm, not 6 mm. A drawing's nominal dimension and the measured size of a manufactured part can also differ within the stated tolerance.</p>
+  <p>The two buttons load the original endpoint dimensions, before display rounding. This is an illustrative tolerance, not a recommended fit. Converting a nominal size alone does not establish whether a part meets a specification; preserve the stated tolerance and round only after checking its effect on the permitted range.</p>
+  <p>{centimeters ? "A shortened decimal is a different dimension: ¼ inch is 0.635 cm, while 0.6 cm is 0.035 cm shorter." : "A nearby whole-millimeter size is a different number: ¼ inch is 6.35 mm, not 6 mm."} A drawing's nominal dimension and the measured size of a manufactured part can also differ within the stated tolerance.</p>
+  <p>{centimeters ? <>For smaller metric dimensions, use <a href="/length/inches-to-mm/#inch-fractions">Inches to mm with fractional-inch references</a>.</> : <>For centimeter measurements, use <a href="/length/inches-to-cm/#inch-fractions">Inches to cm with fractional-inch references</a>.</>}</p>
 </section>
 <style>
   .inch-fractions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:20px 0;}

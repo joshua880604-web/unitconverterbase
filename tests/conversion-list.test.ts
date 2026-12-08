@@ -155,7 +155,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "grams-to-pounds", "inches-to-mm", "kg-to-lbs", "km-to-miles", "kpa-to-psi", "lbs-to-kg", "liters-to-us-gallons", "miles-to-km", "mm-to-inches", "ounces-to-grams", "pounds-to-grams", "psi-to-bar", "psi-to-kpa", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "grams-to-ounces", "grams-to-pounds", "inches-to-cm", "inches-to-mm", "kg-to-lbs", "km-to-miles", "kpa-to-psi", "lbs-to-kg", "liters-to-us-gallons", "miles-to-km", "mm-to-inches", "ounces-to-grams", "pounds-to-grams", "psi-to-bar", "psi-to-kpa", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -171,6 +171,8 @@ test("only the selected landing pages own the list questions and seeded values",
     "psi-to-kpa",
     "inches-to-mm",
     "ounces-to-grams",
+    "inches-to-cm",
+    "grams-to-ounces",
     "cubic-feet-to-cubic-yards",
     "cubic-yards-to-cubic-feet",
     "square-feet-to-square-meters",

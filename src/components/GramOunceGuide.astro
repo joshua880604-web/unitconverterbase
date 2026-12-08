@@ -1,0 +1,44 @@
+---
+import { gramOunceRecords, gramOunceRounding } from "../data/gram-ounce-reference";
+import { convert, formatResult } from "../lib/conversion";
+import { formatPoundsOunces } from "../lib/pounds-ounces";
+const rounding = gramOunceRounding;
+---
+<section id="ounce-records" class="section" aria-labelledby="ounce-records-title">
+  <h2 id="ounce-records-title">Read a decimal result as total weight ounces</h2>
+  <p>The result is one decimal number in avoirdupois ounces. A value of 1.5 oz means one and a half ounces. For a larger mass, 500 g is approximately {formatResult(convert(500, "weight", "g", "oz"), 6)} total ounces, or {formatPoundsOunces(convert(500, "weight", "g", "lb"), 6)}. The 16 ounces in each whole pound are included in the total-ounce result.</p>
+  <div class="ounce-records">
+    {gramOunceRecords.map(record => (
+      <article data-gram-ounce-record={record.grams}>
+        <h3>{record.label}</h3>
+        <p>{record.grams} g = <strong>{formatResult(record.ounces, 6)} oz</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={record.grams} disabled>Use {record.grams} g</button>
+      </article>
+    ))}
+  </div>
+  <p>These are weight ounces: 16 oz equals one avoirdupois pound. For separate whole-pound and remaining-ounce labels, use the <a href="/weight/grams-to-pounds/#pounds-ounces-result">Pounds + ounces result in Grams to Pounds</a> and enter the original gram mass. The list on this page keeps single-unit decimal-ounce results.</p>
+  <h3>A rounded ounce label describes a different input</h3>
+  <p>{rounding.grams} g is approximately {formatResult(rounding.ounces, 6)} oz. At zero decimal places the display rounds to {rounding.roundedOunces} oz. Entering that rounded label as a new mass gives {rounding.gramsFromRounded} g, which is {rounding.difference} g more than the original record.</p>
+  <dl class="rounding-records">
+    <div><dt>Original mass</dt><dd>{rounding.grams} g ≈ {formatResult(rounding.ounces, 6)} oz</dd></div>
+    <div><dt>New mass from the whole-ounce label</dt><dd>{rounding.gramsFromRounded} g = {rounding.roundedOunces} oz</dd></div>
+  </dl>
+  <div class="rounding-actions">
+    <button type="button" class="geometry-button" data-reference-value data-rounding-record="original" data-case-value={rounding.grams} disabled>Use original {rounding.grams} g</button>
+    <button type="button" class="geometry-button" data-reference-value data-rounding-record="rounded" data-case-value={rounding.gramsFromRounded} disabled>Use mass of {rounding.roundedOunces} oz</button>
+  </div>
+  <p>Swap carries the full converted mass before display rounding. These buttons load the original gram values and restore Grams → Ounces, retaining precision and your list text. The fixed references stay independent of calculator selections. For recipes, retain the original mass through scaling and round only for the final measurement; CSV contains displayed values, so choose sufficient precision for later arithmetic.</p>
+  <p>This mass conversion does not yield fluid ounces or measuring cups. Those are volume units and require the substance's density. For troy and fluid-ounce definitions, see the <a href="/weight/ounces-to-grams/#ounce-definitions">ounce-label comparison in Ounces to Grams</a>. Net ingredient or product mass and a gross parcel mass can also differ because packaging is included in the latter.</p>
+</section>
+<style>
+  .ounce-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin:20px 0;}
+  article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:18px;line-height:1.4;}
+  article p{font-size:15px;line-height:1.8;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  .rounding-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;}
+  .rounding-records{padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums;}
+  .rounding-records div{padding:14px 0;}.rounding-records div+div{border-top:1px solid var(--row-border);}
+  dt{font-size:13px;color:var(--muted);font-weight:600;}dd{margin:6px 0 0;overflow-wrap:anywhere;}
+</style>

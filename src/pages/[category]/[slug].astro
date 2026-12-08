@@ -15,6 +15,7 @@ import HeightConverter from "../../components/HeightConverter.astro";
 import HeightFormatGuide from "../../components/HeightFormatGuide.astro";
 import InchFractionGuide from "../../components/InchFractionGuide.astro";
 import OunceDefinitionGuide from "../../components/OunceDefinitionGuide.astro";
+import GramOunceGuide from "../../components/GramOunceGuide.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
@@ -116,6 +117,7 @@ const schema = {
       {content.heightFormatGuide && <a href="#height-formats">Height formats</a>}
       {content.inchFractionGuide && <a href="#inch-fractions">Inch fractions and tolerance</a>}
       {content.ounceDefinitionGuide && <a href="#ounce-definitions">Ounce definitions</a>}
+      {content.gramOunceGuide && <a href="#ounce-records">Ounce records and rounding</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -148,8 +150,9 @@ const schema = {
         {content.raceDistanceGuide && <RaceDistanceGuide />}
         {content.raceLabelGuide && <RaceLabelGuide />}
         {content.heightFormatGuide && <HeightFormatGuide fromCentimeters={tool.from === "cm"} />}
-        {content.inchFractionGuide && <InchFractionGuide />}
+        {content.inchFractionGuide && <InchFractionGuide target={tool.to === "cm" ? "cm" : "mm"} />}
         {content.ounceDefinitionGuide && <OunceDefinitionGuide />}
+        {content.gramOunceGuide && <GramOunceGuide />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

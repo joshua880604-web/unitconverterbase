@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  inchCentimeters: {
+    title: "Record the inch length before choosing final centimeter precision",
+    paragraphs: [
+      "Multiply inches by exactly 2.54 to obtain centimeters. A mixed inch number includes its whole part: 5½ inches is 5.5 inches, or 13.97 cm. Writing 5.05 instead would describe a different length. The fraction references below load the correct decimal source values without asking you to type a slash expression.",
+      "A screen's advertised inch size commonly describes its diagonal. A 24-inch diagonal is 60.96 cm, but width and height also depend on aspect ratio; the surrounding product dimensions can include a frame and stand. Use actual manufacturer dimensions when checking physical clearance. The converter changes the stated length unit, not which dimension was measured.",
+      "A technical dimension and its tolerance both use the length factor. Keep their original precision until checking the converted limits, then round appropriately for the record. Case and reference buttons restore Inches → Centimeters and retain current precision and list text. For millimeter specifications, use the linked Inches to mm page rather than relabeling a centimeter result.",
+    ],
+  },
+  gramOunces: {
+    title: "Keep the gram record and read total avoirdupois ounces",
+    paragraphs: [
+      "Divide grams by exactly 28.349523125 for avoirdupois weight ounces. A 100 g record is approximately 3.527396 oz; the same factor applies to any material measured by mass. An ounce of volume requires a different calculation using density, and a troy ounce is a different mass unit.",
+      "The result is total decimal ounces. A 500 g mass is approximately 17.636981 oz, rather than 17 pounds and 0.636981 ounces. To display whole pounds and remaining ounces, use the linked Grams to Pounds result format. The two representations describe the same mass when their full values are retained.",
+      "Keep a recipe ingredient's original gram mass through scaling, then round once for the scale's resolution. For a package, preserve whether the source is net contents or gross parcel mass. A rounded ounce display does not replace the original mass or determine a carrier's billing rule. Each list row is independent and CSV contains displayed rounded values, so select sufficient precision before later arithmetic.",
+    ],
+  },
   decimalInches: {
     title: "Preserve the original dimension and its tolerance",
     paragraphs: [

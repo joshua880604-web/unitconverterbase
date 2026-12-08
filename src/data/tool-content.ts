@@ -17,6 +17,7 @@ export interface ToolContent {
   heightFormatGuide?: boolean;
   inchFractionGuide?: boolean;
   ounceDefinitionGuide?: boolean;
+  gramOunceGuide?: boolean;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -91,6 +92,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "inches-to-cm": {
     primaryKeyword: "inches to cm",
+    interactiveTable: true,
+    listValues: [1, 5.5, 12, 24],
+    listNote:
+      "Use one decimal inch length per line. Write 5.5 for 5½ inches; slash expressions and unit labels are not parsed. Rows remain separate, and CSV contains displayed centimeter lengths without screen aspect ratios, tolerance metadata or a total.",
+    guidance: conversionGuidance.inchCentimeters,
+    inchFractionGuide: true,
     aliases: [
       "inch to cm",
       "inches to centimeters",
@@ -125,6 +132,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of inch lengths to centimeters?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain numbers, one per line, with Inches and Centimeters selected. Express fractions as decimals first, such as 5.5 for 5½ inches. Copy CSV includes the input values and displayed results with unit headers. Each row is an independent length; screen aspect ratio, drawing tolerances and totals are not inferred.",
+      },
       {
         question:
           "Does converting to centimeters improve measurement accuracy?",
@@ -338,6 +350,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "grams-to-ounces": {
     primaryKeyword: "grams to ounces",
+    interactiveTable: true,
+    listValues: [28.349523125, 100, 250, 500],
+    listNote:
+      "Enter one gram mass per line. Results are total decimal avoirdupois ounces, not fluid ounces or a pounds-plus-ounces label. CSV uses displayed precision; keep the mass basis and enough digits for later recipe scaling or record comparisons.",
+    guidance: conversionGuidance.gramOunces,
+    gramOunceGuide: true,
     aliases: ["g to oz", "grams to oz", "convert grams to ounces"],
     introduction:
       "Convert a gram mass to avoirdupois ounces for ingredient weights or package measurements. This tool works with mass, so the same factor applies to every material weighed in these units.",
@@ -368,6 +386,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several gram masses to ounces and copy CSV?",
+        answer:
+          "Yes. Enter up to 50 plain gram numbers in Convert a list with Grams and Ounces selected. Each row converts independently to total decimal avoirdupois ounces. Copy CSV includes unit headers and the displayed precision. The list does not produce fluid-ounce volumes or split results into pounds and ounces; keep ingredient and net or gross package records consistent.",
+      },
       {
         question: "How should I round ounces for a kitchen scale?",
         answer:

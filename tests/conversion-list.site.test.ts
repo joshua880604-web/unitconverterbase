@@ -189,6 +189,9 @@ try {
   }
   await fallbackContext.close();
   await page.goto(base + "/length/inches-to-cm/");
+  assert.equal(await panel.count(), 1);
+  assert.equal(await page.locator("[data-conversion-example]").count(), 2);
+  await page.goto(base + "/length/");
   assert.equal(await panel.count(), 0);
   assert.equal(await page.locator("[data-conversion-example]").count(), 0);
   assert.deepEqual(errors, []);

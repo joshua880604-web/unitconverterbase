@@ -378,3 +378,7 @@ Both kPa/psi pages add list conversion, CSV, loadable cases and reference tables
 ## Inch dimensions and ounce records
 
 Inches to mm adds loadable fraction/mixed-number references and a worked nominal-dimension/tolerance interval. Ounces to Grams distinguishes avoirdupois and troy mass from US/Imperial fluid-ounce volume, and links combined package labels to the existing pounds-and-ounces input. Both pages add decimal lists, CSV and loadable tables, preserving original values through display rounding. See `docs/inch-ounce-workflow.md` for data, supported inputs and checks.
+
+## Centimeter lengths and total-ounce records
+
+Inches to cm reuses the fractional-inch and tolerance guide with centimeter values and links to the millimeter counterpart. Grams to Ounces adds total-ounce mass references, a full-value versus whole-ounce rounding example and a link to the existing compound-pound result format. Both pages support numeric lists, CSV and loadable tables while retaining original measurements through display rounding. See `docs/reverse-record-workflow.md` for data, ownership and verification.

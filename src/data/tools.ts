@@ -49,7 +49,7 @@ export const tools: Tool[] = [
     from: "inch",
     to: "cm",
     description:
-      "Convert inches to centimeters using the exact factor of 2.54. Find a quick table and guidance for screen sizes and everyday measurements.",
+      "Convert inches to cm with live results, lists, CSV and loadable fractions. Follow mixed inch lengths, screen diagonals and an illustrative tolerance example.",
     formula: "centimeters = inches × 2.54",
     example: "A 24-inch measurement is 24 × 2.54 = 60.96 cm.",
     note: "Screen sizes usually refer to the diagonal. Converting a screen diagonal to centimeters does not give its width or height.",
@@ -172,7 +172,7 @@ export const tools: Tool[] = [
     from: "g",
     to: "oz",
     description:
-      "Convert grams to weight ounces for recipes and packages. Get decimal ounce results and learn the difference between ounces and fluid ounces.",
+      "Convert grams to ounces with live results, lists, CSV and weight records. Read total decimal ounces, compare pound-and-ounce formats and preserve original mass.",
     formula: "ounces = grams ÷ 28.349523125",
     example: "100 g is approximately 3.527396 ounces.",
     note: "This conversion uses avoirdupois ounces of mass. Fluid ounces measure volume, and troy ounces used for precious metals have a different mass.",
