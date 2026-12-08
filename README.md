@@ -382,3 +382,7 @@ Inches to mm adds loadable fraction/mixed-number references and a worked nominal
 ## Centimeter lengths and total-ounce records
 
 Inches to cm reuses the fractional-inch and tolerance guide with centimeter values and links to the millimeter counterpart. Grams to Ounces adds total-ounce mass references, a full-value versus whole-ounce rounding example and a link to the existing compound-pound result format. Both pages support numeric lists, CSV and loadable tables while retaining original measurements through display rounding. See `docs/reverse-record-workflow.md` for data, ownership and verification.
+
+## Feet and meters with compound length formats
+
+The existing Feet to Meters and Meters to Feet pages add separate feet/inches input and compound-foot results, with base-twelve rounding carry and full-value swaps. Lists/CSV remain independent single-unit decimal records. Research-backed guide examples, height references, FAQs and interactive tables stay on the original directional URLs. See `docs/feet-meter-workflow.md` for supported ranges, state transitions, source data and verification.

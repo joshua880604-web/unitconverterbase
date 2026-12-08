@@ -1,0 +1,52 @@
+---
+import { feetMeterInputs, meterFeetResults, meterFeetRounding } from "../data/feet-meter-reference";
+import { formatResult } from "../lib/conversion";
+interface Props { fromMeters: boolean; }
+const { fromMeters } = Astro.props;
+const rounding = meterFeetRounding;
+---
+<section id="feet-meter-formats" class="section" aria-labelledby="feet-meter-formats-title">
+  <h2 id="feet-meter-formats-title">{fromMeters ? "Read decimal feet and feet + inches" : "5.5 feet and 5 ft 5 in describe different lengths"}</h2>
+  {fromMeters ? (
+    <>
+      <p>Choose Feet + inches under Result format while Feet is the destination. Keep the whole-foot part and multiply the remaining fraction by 12. Decimal places controls the remaining inches in this format; a rounded 12 in carries into the next whole foot.</p>
+      <div class="formula">whole feet = floor(decimal feet)<br />remaining inches = (decimal feet − whole feet) × 12</div>
+      <div class="format-examples">
+        {meterFeetResults.map(record => <article data-meter-height={record.meters}>
+          <h3>{record.meters} m record</h3>
+          <p>{record.meters} m ≈ {formatResult(record.feet, 6)} decimal ft<br /><strong>{record.compound}</strong></p>
+          <button type="button" class="geometry-button" data-reference-value data-case-value={record.meters} data-case-foot-output="compound" disabled>Use {record.meters} m with feet + inches</button>
+        </article>)}
+      </div>
+      <p>The buttons restore Meters → Feet and select the compound result. They retain your current precision and list text; the fixed references above show six decimal places for inches.</p>
+      <h3>Keep the original meter record when rounding</h3>
+      <p>At zero decimal places, {rounding.meters} m displays as {rounding.wholeFeet} ft in decimal-foot format or {rounding.wholeInchLabel} in compound format. Entering those rounded labels as new lengths gives {rounding.wholeFeetMeters} m or {rounding.wholeInchMeters} m respectively. Swap uses the unrounded converted value and keeps the original {rounding.meters} m instead.</p>
+      <p>A meter is approximately 3.280839895 ft. Three feet is exactly 0.9144 m, so treating 1 m as exactly 3 ft changes the length. Keep the full factor for calculations, then choose a final precision appropriate to the measurement.</p>
+    </>
+  ) : (
+    <>
+      <p>Decimal feet is one number. Its decimal part is a fraction of a foot: 5.5 ft means 5 ft 6 in, not 5 ft 5 in. Choose Feet + inches under Foot input format to enter the whole feet and remaining inches separately.</p>
+      <div class="formula">decimal feet = whole feet + inches ÷ 12<br />meters = (whole feet × 0.3048) + (inches × 0.0254)</div>
+      <div class="format-examples">
+        {feetMeterInputs.map(record => <article data-foot-height={`${record.feet}-${record.inches}`}>
+          <h3>{record.feet} ft {record.inches} in</h3>
+          <p>Approximately {formatResult(record.decimalFeet, 6)} decimal ft<br /><strong>{formatResult(record.meters, 6)} m</strong></p>
+          <button type="button" class="geometry-button" data-reference-value data-case-value={record.decimalFeet} data-case-feet={record.feet} data-case-inches={record.inches} disabled>Use {record.feet} ft {record.inches} in</button>
+        </article>)}
+      </div>
+      <p>The buttons restore Feet → Meters and fill the two separate fields while retaining precision and list text. Decimal-foot labels in these fixed references are rounded to six places; the buttons load the original parts.</p>
+      <p>Use a whole number in Feet and a decimal in Inches: 6½ inches is entered as 6.5. Enter 0 for an unused part. Extra inches are included: 5 ft 15 in describes the same length as 6 ft 3 in. The input does not parse labels such as 5′ 10″ or a slash fraction; enter their numeric parts in the labeled fields.</p>
+    </>
+  )}
+  <p>Compound formats support nonnegative lengths within the supported whole-foot range. Use decimal feet for signed changes or larger values. Lists and CSV always use the selected single unit: a feet list takes decimal feet, not feet-and-inches strings, and a meter list takes meter values. The main input format and result format do not change those list records.</p>
+  <p>Converting a room's length does not calculate its floor area. Use compatible dimensions in the <a href="/construction/square-footage-calculator/">Square Footage Calculator</a> for that task. For centimeter height records, use <a href="/length/cm-to-feet-and-inches/">cm to feet and inches</a>.</p>
+  <p class="definition-source">These references use the international foot, exactly 0.3048 m, with 12 inches per foot. See the <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>.</p>
+</section>
+<style>
+  .format-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin:20px 0;}
+  article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:18px;line-height:1.4;}
+  article p{font-size:15px;line-height:1.8;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+</style>

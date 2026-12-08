@@ -94,12 +94,12 @@ export const tools: Tool[] = [
   {
     category: "length",
     slug: "feet-to-meters",
-    tableValues: [1, 3, 5, 5.5, 6, 10, 100],
+    tableValues: [1, 3, 5, 5.5, 6, 6.5, 10, 100],
     name: "feet to meters",
     from: "ft",
     to: "m",
     description:
-      "Convert feet to meters with the exact international foot definition. View useful reference values and learn how to handle feet and inches.",
+      "Convert feet to meters using decimal feet or feet and inches. Get live results, lists, CSV and loadable examples with the exact international foot factor.",
     formula: "meters = feet × 0.3048",
     example: "A 6-foot length equals 6 × 0.3048 = 1.8288 m.",
     note: "This tool uses the international foot. Historical US survey feet use a slightly different definition and may appear in older surveying records.",
@@ -322,9 +322,9 @@ export const tools: Tool[] = [
     name: "meters to feet",
     from: "m",
     to: "ft",
-    tableValues: [1, 1.5, 1.8, 2, 3, 5, 10],
+    tableValues: [1, 1.5, 1.6, 1.7, 1.75, 1.8, 2, 3, 5, 10],
     description:
-      "Convert meters to decimal feet using the exact international foot definition. Includes height and room examples, a reference table, and feet-and-inches guidance.",
+      "Convert meters to decimal feet or feet and inches. Use live results, lists, CSV and loadable height references with full-value swaps and correct inch rounding.",
     formula: "feet = meters ÷ 0.3048",
     example: "A 2 m length equals 2 ÷ 0.3048 = approximately 6.561680 ft.",
     note: "The result uses decimal feet. The digits after the decimal represent a fraction of a foot. Multiply that fraction by 12 to express it as inches.",

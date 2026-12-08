@@ -18,6 +18,7 @@ export interface ToolContent {
   inchFractionGuide?: boolean;
   ounceDefinitionGuide?: boolean;
   gramOunceGuide?: boolean;
+  feetMeterGuide?: boolean;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -197,14 +198,20 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "feet-to-meters": {
     primaryKeyword: "feet to meters",
-    aliases: ["ft to m", "feet to metres", "convert feet to meters"],
+    interactiveTable: true,
+    feetMeterGuide: true,
+    listValues: [1, 5.5, 6, 10],
+    listNote:
+      "A feet list takes decimal feet: use 5.5 for 5 ft 6 in. Feet + inches applies to the main input only. Each row converts independently, and CSV contains displayed single-unit results without a total, area or height interpretation.",
+    guidance: conversionGuidance.feetMeters,
+    aliases: ["ft to m", "feet to metres", "convert feet to meters", "feet and inches to meters", "how to convert feet and inches to meters", "feet to meters formula", "how many meters in a foot", "5 feet 10 inches to meters", "6 feet 2 inches to meters"],
     introduction:
-      "Convert a distance or dimension expressed in international feet to meters. For a measurement containing feet and inches, first express the entire length as decimal feet.",
-    inputHint: "Use decimal feet. A length of 5 ft 6 in is entered as 5.5.",
+      "Convert an international-foot length to meters using decimal feet or separate feet-and-inches inputs. A 5 ft 6 in measurement can be entered as 5.5 decimal feet or as the two labeled parts.",
+    inputHint: "Use decimal feet, or choose Feet + inches for separate fields. A length of 5 ft 6 in is 5.5 decimal feet.",
     steps: [
-      "If inches are included, divide them by 12 and add that amount to the feet.",
-      "Enter the resulting decimal-foot value.",
-      "Read the meter result. Use the formula below to check the calculation.",
+      "Choose Decimal feet for one number, or Feet + inches for whole feet and additional inches.",
+      "Enter the measurement in the active fields. In compound mode, use decimal inches and enter 0 for an unused part.",
+      "Read the meter result. Copy it, choose precision or swap units while retaining the unrounded length.",
     ],
     quickValues: [1, 3, 5.5, 6, 10],
     cases: [
@@ -226,6 +233,16 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of feet measurements to meters?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain decimal-foot numbers, one per line. Use 5.5 for 5 ft 6 in; the list does not parse compound strings or slash fractions. Copy CSV includes displayed values with unit headers. The main Feet + inches input is independent of the list, and neither workflow calculates floor area or a combined total.",
+      },
+      {
+        question: "Is 5.5 feet the same as 5 feet 5 inches in meters?",
+        answer:
+          "5.5 decimal feet means 5 ft 6 in, exactly 1.6764 m. A length of 5 ft 5 in is 1.651 m. Use the separate Feet + inches fields to keep whole feet and remaining inches clear, or divide inches by 12 and add them to the whole feet first.",
+      },
       {
         question: "Can I use this for old US survey-foot measurements?",
         answer:
@@ -645,20 +662,33 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "meters-to-feet": {
     primaryKeyword: "meters to feet",
+    interactiveTable: true,
+    feetMeterGuide: true,
+    listValues: [1, 1.75, 1.8, 2],
+    listNote:
+      "Each row is a meter length and converts to the selected single target unit. Choosing Feet + inches changes only the main result; the list and CSV still use decimal feet. Retain sufficient precision before later arithmetic, and keep separate dimensions as separate records.",
+    guidance: conversionGuidance.metersFeet,
     aliases: [
       "meter to feet",
       "metres to feet",
       "m to ft",
       "convert meters to feet",
+      "meters to feet and inches",
+      "meters to feet formula",
+      "1.75 m in feet",
+      "1.75m in feet",
+      "1.8 m in feet",
+      "1.80 m in feet",
+      "how many feet in a meter",
     ],
     introduction:
-      "Express a metric height, room dimension, or measured distance in international feet. The calculator returns decimal feet, with guidance below for reading a mixed feet-and-inches measurement.",
+      "Express a metric height, room dimension or measured distance in international feet. Choose decimal feet or a combination of whole feet and remaining inches; both formats retain the original length before display rounding.",
     inputHint:
       "Enter meters, such as 1.8 for a height. Results use decimal feet.",
     steps: [
       "Enter the length in meters. Decimal values such as 1.8 are supported.",
       "Keep Meters as the source and Feet as the destination.",
-      "Read the decimal-foot result. To express its fractional foot as inches, multiply that fraction by 12.",
+      "Read Decimal feet or choose Feet + inches under Result format. Adjust precision, copy the result or swap using the unrounded length.",
     ],
     quickValues: [1, 1.5, 1.8, 2, 3, 10],
     cases: [
@@ -680,6 +710,16 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert meter lengths to feet in a list?",
+        answer:
+          "Yes. Enter up to 50 plain meter values, one per line, in Convert a list. Rows convert independently using the selected units and precision. With Feet selected, list results and Copy CSV use decimal feet even if the main result shows Feet + inches. The list does not add dimensions or calculate room area.",
+      },
+      {
+        question: "Is one meter exactly three feet?",
+        answer:
+          "One meter is approximately 3.280839895 feet. Three international feet is exactly 0.9144 m, which is 0.0856 m shorter than one meter. Keep the full factor for calculations and round only the final display to the measurement's appropriate precision.",
+      },
       {
         question: "Does this converter use the historical US survey foot?",
         answer:

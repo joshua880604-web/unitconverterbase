@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  feetMeters: {
+    title: "Use decimal feet or the original feet-and-inches parts",
+    paragraphs: [
+      "One international foot is exactly 0.3048 m. Multiply a decimal-foot value by that factor once. For feet and inches, use whole feet plus inches divided by 12; 5 ft 10 in is 5 + 10/12 decimal feet, or exactly 1.778 m. The separate input fields retain the original parts without requiring a shortened decimal-foot entry.",
+      "A decimal digit after feet is a fraction of a foot, not an inch digit. A 5.5 ft length is 5 ft 6 in, whereas 5 ft 5 in is 1.651 m. The guide below loads both records into the appropriate fields. A recorded clearance, room side and height are all lengths; keep the original measured dimension and conditions when comparing them.",
+      "Convert lengths before any separate area or volume calculation. A feet value alone cannot determine square meters or cubic meters. Lists use decimal-foot values independently of the main compound input; keep the full result through any later arithmetic and choose final precision to match the source record. Historical survey-foot records require confirming the original unit definition.",
+    ],
+  },
+  metersFeet: {
+    title: "Distinguish decimal feet from remaining inches",
+    paragraphs: [
+      "Divide meters by exactly 0.3048 for international feet. A 1.75 m record is approximately 5.74147 decimal feet. In the compound format this is approximately 5 ft 8.897638 in: multiply only the fractional foot by 12. The original meter record stays separate from its rounded display.",
+      "At zero decimal places, the Decimal feet display rounds whole feet, while Feet + inches rounds only the remaining inches and carries 12 inches into the next foot. A rounded height label entered as a new measurement can therefore give a different meter value. Swap uses the unrounded length rather than the displayed label.",
+      "Use the actual measured dimension: a wall length, body height and travel distance remain different records even though their unit factor is identical. Converting one room side does not give floor area. The list and CSV use single-unit decimal feet, independently of the main result format; keep sufficient precision before using those exported values in another calculation.",
+    ],
+  },
   inchCentimeters: {
     title: "Record the inch length before choosing final centimeter precision",
     paragraphs: [
