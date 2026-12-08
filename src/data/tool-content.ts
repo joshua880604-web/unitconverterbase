@@ -31,6 +31,7 @@ export interface ToolContent {
   cases: {
     title: string;
     value: number;
+    poundsOunces?: { pounds: number; ounces: number };
     context: string;
     explanation: string;
   }[];
@@ -332,10 +333,11 @@ export const toolContent: Record<string, ToolContent> = {
       {
         title: "A 10 lb 8 oz parcel",
         value: 10.5,
+        poundsOunces: { pounds: 10, ounces: 8 },
         context:
-          "Divide 8 ounces by 16 to get 0.5 lb, then enter a total of 10.5 lb.",
+          "Use the button to select Pounds + ounces and load 10 in the Pounds field and 8 in the Ounces field. Eight ounces are 8 ÷ 16 = 0.5 lb, giving 10.5 lb in total.",
         explanation:
-          "Entering 10.8 lb would treat the ounces as tenths of a pound and give a different result.",
+          "The original 10 lb and 8 oz parts remain visible in the input and live equation. Entering 10.8 decimal pounds would describe a different mass. The button retains your decimal places and list text; lists still use decimal pounds, such as 10.5 for this parcel.",
       },
     ],
     extraFaq: [

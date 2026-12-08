@@ -1,8 +1,8 @@
 ---
 import { poundsOuncesToPounds } from "../lib/pounds-ounces";
 import { convert, formatResult } from "../lib/conversion";
-interface Props { target?: "kg" | "g"; }
-const { target = "kg" } = Astro.props;
+interface Props { target?: "kg" | "g"; compoundCase?: { pounds: number; ounces: number }; }
+const { target = "kg", compoundCase } = Astro.props;
 const targetName = target === "g" ? "grams" : "kilograms";
 const whole = target === "g" ? 1 : 10;
 const decimalPounds = poundsOuncesToPounds(whole, 8);
@@ -14,5 +14,5 @@ const result = convert(decimalPounds, "weight", "lb", target);
   <p>For a mixed-unit record, choose Pounds + ounces while Pounds is selected as the source. Enter a whole-pound amount and an ounce amount, using 0 for an unused part. Decimal ounces are supported; 16 oz or more are included in the total rather than discarded.</p>
   <div class="formula">{target} = (lb + oz ÷ 16) × {factor}</div>
   <p>For {whole} lb 8 oz: 8 ÷ 16 = 0.5 lb, giving {decimalPounds} lb in total. Then {decimalPounds} × {factor} = {formatResult(result, 9)} {target}. Writing {whole}.8 decimal pounds would describe a different mass.</p>
-  <p>The live equation shows your input parts and their decimal-pound total. Changing the source away from Pounds returns to decimal input; a valid mixed amount is carried across as a number. Swap uses the unrounded conversion result as the new input, preserving the same mass even when fewer decimal places are displayed. Quick values and case buttons restore this page’s Pounds → {targetName} pair in decimal input mode. The list below the result always uses plain numbers in its selected source unit.</p>
+  <p>The live equation shows your input parts and their decimal-pound total. Changing the source away from Pounds returns to decimal input; a valid mixed amount is carried across as a number. Swap uses the unrounded conversion result as the new input, preserving the same mass even when fewer decimal places are displayed. Quick values, table references and decimal case buttons restore this page’s Pounds → {targetName} pair in decimal input mode. {compoundCase && <>The “Use {compoundCase.pounds} lb + {compoundCase.ounces} oz” case button instead opens Pounds + ounces and loads both original parts, retaining your decimal places and list text. </>}The list below the result always uses plain numbers in its selected source unit.</p>
 </section>

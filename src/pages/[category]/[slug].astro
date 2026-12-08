@@ -149,7 +149,7 @@ const schema = {
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
         {content.areaUnitGuide && <AreaUnitGuide />}
         {content.areaUnitGuide && <AreaRecordGuide from={tool.from === "ft2" ? "ft2" : "m2"} />}
-        {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} />}
+        {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} compoundCase={content.cases.find(example => example.poundsOunces)?.poundsOunces} />}
         {content.allowPoundsOuncesResult && <PoundsOuncesResultGuide />}
         {content.poundFractionGuide && <PoundFractionGuide />}
         {content.raceDistanceGuide && <RaceDistanceGuide />}
@@ -181,10 +181,12 @@ const schema = {
               <h3>{example.title}</h3>
               <p>{example.context}</p>
               <p class="case-result">
-                {compoundSource
+                {example.poundsOunces
+                  ? `${example.poundsOunces.pounds} lb + ${example.poundsOunces.ounces} oz`
+                  : <>{compoundSource
                   ? formatToolNumber(example.value, tool, from.id, 6)
                   : example.value}{" "}
-                {sourceSymbol} ={" "}
+                {sourceSymbol}</>} ={" "}
                 {formatToolNumber(
                   convert(example.value, tool.category, tool.from, tool.to),
                   tool,
@@ -194,7 +196,7 @@ const schema = {
                 {targetSymbol}
               </p>
               <p>{example.explanation}</p>
-              {(content.listValues || tool.presentation === "height") && <button type="button" class="geometry-button" data-conversion-example data-case-value={example.value} disabled>Use this value</button>}
+              {(content.listValues || tool.presentation === "height") && <button type="button" class="geometry-button" data-conversion-example data-case-value={example.value} data-case-pounds={example.poundsOunces?.pounds} data-case-ounces={example.poundsOunces?.ounces} disabled>{example.poundsOunces ? `Use ${example.poundsOunces.pounds} lb + ${example.poundsOunces.ounces} oz` : "Use this value"}</button>}
             </article>
           ))}
         </section>

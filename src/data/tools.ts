@@ -143,7 +143,7 @@ export const tools: Tool[] = [
   {
     category: "weight",
     slug: "lbs-to-kg",
-    tableValues: [1, 3, 4, 5, 10, 12, 15, 25, 30, 40, 50, 100, 140, 150, 165, 185, 190, 200, 220, 250],
+    tableValues: [0.8, 1, 3, 4, 5, 6, 8, 10, 12, 15, 25, 30, 40, 50, 100, 140, 150, 165, 185, 190, 200, 220, 250],
     name: "lbs to kg",
     from: "lb",
     to: "kg",

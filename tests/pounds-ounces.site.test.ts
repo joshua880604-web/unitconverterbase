@@ -160,6 +160,12 @@ try {
   await examples.nth(1).click();
   assert.equal(await main.inputValue(), "10.5");
   assert.equal(await result.innerText(), "4.762719885");
+  assert.equal(await compoundMode.isChecked(), true);
+  assert.equal(await pounds.inputValue(), "10");
+  assert.equal(await ounces.inputValue(), "8");
+  assert.equal(await pounds.evaluate(element => element === document.activeElement), true);
+  assert.match(await examples.nth(1).innerText(), /Use 10 lb \+ 8 oz/);
+  assert.match(await page.locator("#examples .case-result").nth(1).innerText(), /10 lb \+ 8 oz = 4\.76272 kg/);
 
   await list.locator("summary").click();
   await precision.selectOption("8");
@@ -193,6 +199,42 @@ try {
   assert.equal(await compoundMode.isChecked(), true);
   await compoundMode.press("ArrowLeft");
   assert.equal(await decimalMode.isChecked(), true);
+  const preservedList = "8\n\n0.8";
+  await listInput.fill(preservedList);
+  await precision.selectOption("10");
+  for (const [value, answer] of [["0.8", "0.362873896"], ["6", "2.72155422"], ["8", "3.62873896"]]) {
+    await from.selectOption("kg"); await to.selectOption("g"); await main.fill("");
+    const button = page.locator(`#conversion-table [data-case-value="${value}"]`);
+    await button.focus(); await page.keyboard.press("Enter");
+    assert.equal(await from.inputValue(), "lb"); assert.equal(await to.inputValue(), "kg");
+    assert.equal(await decimalMode.isChecked(), true);
+    assert.equal(await main.inputValue(), value); assert.equal(await result.innerText(), answer);
+    assert.equal(await main.evaluate(element => element === document.activeElement), true);
+    assert.equal(await listInput.inputValue(), preservedList); assert.equal(await precision.inputValue(), "10");
+  }
+  await from.selectOption("kg"); await to.selectOption("g"); await main.fill("");
+  await examples.nth(1).focus(); await page.keyboard.press("Enter");
+  assert.equal(await compoundMode.isChecked(), true);
+  assert.equal(await from.inputValue(), "lb"); assert.equal(await to.inputValue(), "kg");
+  assert.equal(await pounds.inputValue(), "10"); assert.equal(await ounces.inputValue(), "8");
+  assert.equal(await pounds.evaluate(element => element === document.activeElement), true);
+  assert.equal(await listInput.inputValue(), preservedList); assert.equal(await precision.inputValue(), "10");
+  assert.equal(await result.innerText(), "4.762719885");
+  await ounces.fill("-1"); assert.equal(await copy.isDisabled(), true);
+  await listInput.fill("1\n8 lb"); assert.equal(await listCopy.isDisabled(), true);
+  await examples.nth(1).click();
+  assert.equal(await ounces.getAttribute("aria-invalid"), null);
+  assert.equal(await pounds.getAttribute("aria-invalid"), null);
+  assert.equal(await result.innerText(), "4.762719885");
+  assert.equal(await listInput.inputValue(), "1\n8 lb"); assert.equal(await listCopy.isDisabled(), true);
+  await precision.selectOption("0"); assert.equal(await result.innerText(), "5");
+  await page.locator("[data-swap]").click();
+  assert.equal(await main.inputValue(), "4.762719885");
+  await precision.selectOption("10"); assert.equal(await result.innerText(), "10.5");
+  await examples.nth(1).click();
+  await copy.click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "4.762719885 kg");
+  await examples.first().click(); assert.equal(await decimalMode.isChecked(), true);
+  assert.equal(await main.evaluate(element => element === document.activeElement), true);
   assert.equal(requests.length, 0, "All calculations stay local");
   page.off("request", record);
 
@@ -217,7 +259,9 @@ try {
   assert.equal(await fallback.locator("[data-list-input]").isDisabled(), true);
   assert.equal(await fallback.locator("[data-conversion-example]").first().isDisabled(), true);
   assert.match(await fallback.locator("#pounds-ounces").innerText(), /4.762719885 kg/);
-  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 20);
+  assert.equal(await fallback.locator("#conversion-table tbody tr").count(), 23);
+  assert.equal(await fallback.locator('[data-conversion-example][data-case-pounds="10"][data-case-ounces="8"]').isDisabled(), true);
+  assert.match(await fallback.locator("#examples .case-result").nth(1).innerText(), /10 lb \+ 8 oz/);
   await fallbackContext.close();
   await page.goto(base + "/weight/kg-to-lbs/");
   assert.equal(await compoundMode.count(), 0);

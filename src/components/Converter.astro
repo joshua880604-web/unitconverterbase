@@ -444,11 +444,15 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
         input.value = button.dataset.caseValue!;
         if (button.dataset.caseOutput === "compound" && compoundResultMode) compoundResultMode.checked = true;
         if (button.dataset.caseFootOutput === "compound" && footCompoundResult && defaultTo === "ft") footCompoundResult.checked = true;
+        if (button.dataset.casePounds !== undefined && button.dataset.caseOunces !== undefined && compoundMode && defaultFrom === "lb") {
+          compoundMode.checked = true;
+          wholePounds!.value = button.dataset.casePounds; extraOunces!.value = button.dataset.caseOunces;
+        }
         if (button.dataset.caseFeet !== undefined && button.dataset.caseInches !== undefined && footCompoundMode && defaultFrom === "ft") {
           footCompoundMode.checked = true;
           wholeFeet!.value = button.dataset.caseFeet; extraInches!.value = button.dataset.caseInches;
         }
-        update(); root.scrollIntoView({ block: "start" }); (footCompoundMode?.checked ? wholeFeet! : input).focus();
+        update(); root.scrollIntoView({ block: "start" }); (compoundMode?.checked ? wholePounds! : footCompoundMode?.checked ? wholeFeet! : input).focus();
       });
     });
     root

@@ -84,7 +84,7 @@ test("pound modes, numeric examples and method aliases stay on one directional U
   assert.deepEqual(Object.entries(toolContent).filter(([, content]) => content.allowPoundsOuncesResult).map(([slug]) => slug), ["grams-to-pounds"]);
   for (const [keyword, url] of [["grams to pounds and ounces", "/weight/grams-to-pounds/"], ["pounds and ounces to grams", "/weight/pounds-to-grams/"]])
     assert.deepEqual(pageIntents.filter(page => [page.primaryKeyword, ...page.supportingKeywords].includes(keyword)).map(page => page.url), [url]);
-  for (const keyword of ["lbs to kg", "lb to kg", "pounds to kilograms", "lbs to kgs", "pounds and ounces to kg", "lbs to kg formula", "10 lbs to kg", "12 lbs to kg", "165 lbs to kg", "185 lbs to kg"])
+  for (const keyword of ["lbs to kg", "lb to kg", "pounds to kilograms", "lbs to kgs", "pounds and ounces to kg", "lbs to kg formula", "0.8 lbs to kg", "6 lbs to kg", "8 lbs to kg", "10 lbs to kg", "12 lbs to kg", "165 lbs to kg", "185 lbs to kg"])
     assert.deepEqual(pageIntents.filter(page => [page.primaryKeyword, ...page.supportingKeywords].includes(keyword)).map(page => page.url), ["/weight/lbs-to-kg/"]);
   assert.deepEqual(pageIntents.filter(page => page.primaryKeyword === "kg to lbs").map(page => page.url), ["/weight/kg-to-lbs/"]);
 });
