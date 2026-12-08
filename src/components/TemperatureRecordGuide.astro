@@ -1,0 +1,57 @@
+---
+import { temperatureReference, kelvinReferenceRecords, celsiusOffsetRecords, type TemperatureWorkflow } from "../data/temperature-reference";
+import { formatResult } from "../lib/conversion";
+interface Props { workflow: TemperatureWorkflow; }
+const { workflow } = Astro.props;
+const reference = temperatureReference(workflow);
+const { from, to } = reference;
+const isFahrenheit = workflow === "fahrenheit-to-celsius";
+const fromKelvin = workflow === "kelvin-to-celsius";
+---
+<section id="temperature-records" class="section" aria-labelledby="temperature-records-title">
+  <h2 id="temperature-records-title">{reference.title}</h2>
+  <p>A temperature reading identifies a point on a scale. A temperature change compares two readings. Convert both endpoints before finding the change; the same offset cancels when the converted readings are subtracted.</p>
+  <table>
+    <caption>Fixed example: two {from.name} readings expressed in {to.name}. These are readings, not two changes.</caption>
+    <thead><tr><th scope="col">Record</th><th scope="col">{from.symbol} reading</th><th scope="col">{to.symbol} reading</th></tr></thead>
+    <tbody>{reference.endpoints.map((record, index) => <tr>
+      <th scope="row">{index === 0 ? "Start" : "End"}</th><td>{formatResult(record.value, 6)}</td><td>{formatResult(record.result, 6)}</td>
+    </tr>)}</tbody>
+  </table>
+  <p class="formula">Rise: {formatResult(reference.sourceChange, 6)} {from.symbol} = {formatResult(reference.targetChange, 6)} {to.symbol} of temperature change</p>
+  <p>Entering {formatResult(reference.sourceChange, 6)} as a new {from.symbol} <strong>reading</strong> gives {formatResult(reference.changeEnteredAsReading, 6)} {to.symbol}, not the change above. {isFahrenheit ? "For a Fahrenheit change, multiply the difference by 5/9 without subtracting 32." : "A change of 1 K has the same size as a change of 1 °C; do not add or subtract 273.15 from the difference."} The main calculator and Convert a list both handle absolute readings.</p>
+  <div class="endpoint-actions" aria-label="Load an endpoint reading">
+    {reference.endpoints.map((record, index) => <button type="button" class="geometry-button" data-reference-value data-temp-endpoint={index === 0 ? "start" : "end"} data-case-value={record.value} disabled>Use {index === 0 ? "start" : "end"}: {record.value} {from.symbol}</button>)}
+  </div>
+  {!isFahrenheit && <>
+    <h3>{fromKelvin ? "273 K and 273.15 K are different source readings" : "273 is an approximation of the 273.15 offset"}</h3>
+    <p>{fromKelvin ? "273 K is −0.15 °C, while 273.15 K is exactly 0 °C. Keep the original Kelvin reading and its decimals. Positive Kelvin readings can correspond to negative Celsius readings." : "For a 25 °C reading, the exact conversion adds 273.15 to give 298.15 K. Adding only 273 gives 298 K, which describes a different reading: 24.85 °C. The difference is 0.15 degree; selecting fewer decimal places does not change the offset used by this calculator."}</p>
+    <div class="offset-records">
+      {(fromKelvin ? kelvinReferenceRecords : celsiusOffsetRecords).map(record => <article data-temp-record={record.value}>
+        <h3>{record.value} {from.symbol} reading</h3>
+        <p><strong>{formatResult(record.result, 6)} {to.symbol}</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={record.value} disabled>Use {record.value} {from.symbol}</button>
+      </article>)}
+    </div>
+  </>}
+  <h3>Load the boundary without rounding it first</h3>
+  <p>The lowest absolute reading accepted in {from.name} is {reference.boundary.value} {from.symbol}, equal to {reference.boundary.result} {to.symbol}. Lower source readings are rejected before display rounding. In a list, one invalid reading withholds the entire set of results and reports its line number until corrected.</p>
+  <button type="button" class="geometry-button" data-reference-value data-temp-boundary data-case-value={reference.boundary.value} disabled>Use absolute zero: {reference.boundary.value} {from.symbol}</button>
+  <p class="reference-note">These references use up to six decimal places and stay fixed when calculator settings change. Buttons restore {from.name} → {to.name}, load the original source reading and retain your precision and list text. Swap uses the unrounded converted reading. CSV contains displayed results, so keep enough decimal places before later arithmetic.</p>
+  <p>{isFahrenheit ? <>For the reverse reading, use <a href="/temperature/celsius-to-fahrenheit/">Celsius to Fahrenheit</a>. Scientific records can use <a href="/temperature/celsius-to-kelvin/">Celsius to Kelvin</a>.</> : fromKelvin ? <>Use <a href="/temperature/celsius-to-kelvin/">Celsius to Kelvin</a> for the reverse reading, or <a href="/temperature/fahrenheit-to-celsius/">Fahrenheit to Celsius</a> for a Fahrenheit instrument.</> : <>Use <a href="/temperature/kelvin-to-celsius/">Kelvin to Celsius</a> to interpret an absolute reading on the Celsius scale, or <a href="/temperature/fahrenheit-to-celsius/">Fahrenheit to Celsius</a> for a Fahrenheit source.</>} Kelvin uses K without a degree sign. A unit conversion does not infer instrument calibration, an oven fan adjustment or a medical interpretation.</p>
+  <p class="definition-source">Scale definitions: <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>. Water's 100 °C / 212 °F boiling reference assumes standard atmospheric pressure.</p>
+</section>
+<style>
+ table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums;}
+ caption{text-align:left;color:var(--muted);font-size:13px;line-height:1.7;padding-bottom:12px;}
+ th,td{padding:12px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--row-border);overflow-wrap:anywhere;font-size:14px;}
+ thead th{color:var(--table-heading);background:var(--table-head-bg);font-size:13px;line-height:1.6;}
+ .endpoint-actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 28px;}
+ .offset-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:20px 0;}
+ article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+ h3{font-size:18px;line-height:1.5;}
+ strong{color:var(--accent-text);font-variant-numeric:tabular-nums;}
+ button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+ .reference-note{font-size:13px;line-height:1.7;}
+ @media(max-width:400px){th,td{padding:10px 5px;font-size:12px;}thead th{font-size:12px;}}
+</style>

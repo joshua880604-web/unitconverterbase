@@ -1,4 +1,28 @@
 export const conversionGuidance = {
+  fahrenheitReadings: {
+    title: "Read the Fahrenheit value before choosing Celsius precision",
+    paragraphs: [
+      "Subtract 32 first, then multiply by 5/9. For 80 °F, the intermediate difference is 48 and the result is approximately 26.666667 °C. A weather reading, an oven setting and a measured body temperature can use the same unit formula while describing different records.",
+      "Use the original reading rather than a previously rounded Celsius label. A 350 °F setting is approximately 176.666667 °C; rounding the display to 177 does not change the value used by Swap. Selecting an actual oven setting or adjusting for fan operation is separate from converting the stated temperature.",
+      "Enter decimal numbers in the main calculator or list. Unit labels, thermometer menu instructions and program code are different inputs. The list and CSV use the selected unit pair and display precision; lower-than-absolute-zero readings are rejected before rounding. Case and reference buttons restore Fahrenheit → Celsius while retaining your precision and list text.",
+    ],
+  },
+  celsiusKelvinReadings: {
+    title: "Keep absolute Kelvin readings for scientific calculations",
+    paragraphs: [
+      "Add exactly 273.15 to a Celsius reading. For 25 °C, this gives 298.15 K. The Kelvin symbol is K without a degree sign. A negative Celsius reading such as −40 °C still represents a positive Kelvin reading, 233.15 K.",
+      "The offset is 273.15 rather than 273. A classroom approximation differs by 0.15 degree. Display rounding is a separate step: a whole-Kelvin label of 298 is not the full 298.15 K record, and entering that rounded label as a new reading changes the implied Celsius value.",
+      "Use the full absolute readings when a scientific formula requires Kelvin. Convert each endpoint before finding a temperature difference; adding 273.15 to a difference would change the quantity. Lists contain separate readings and CSV uses displayed precision, so retain sufficient digits before later arithmetic. Reference buttons restore Celsius → Kelvin and retain list text.",
+    ],
+  },
+  kelvinCelsiusReadings: {
+    title: "Retain Kelvin decimals and the sign of the Celsius reading",
+    paragraphs: [
+      "Subtract exactly 273.15 from the Kelvin reading. For 300 K, the Celsius result is 26.85 °C. Zero kelvin is the absolute-zero boundary and converts to −273.15 °C; negative absolute Kelvin readings are rejected.",
+      "Kelvin readings below 273.15 K become negative Celsius readings. This does not make the Kelvin input invalid: 77 K is −196.15 °C. Keep the result's negative sign and retain the original instrument reading rather than replacing it with a rounded display.",
+      "The 273 K and 273.15 K references below are different inputs. Lists apply the same selected unit pair to all numeric rows, and a negative Kelvin source row withholds the full set until corrected. Case and reference buttons restore Kelvin → Celsius and preserve precision and list text; a temperature change is explained separately from an absolute reading.",
+    ],
+  },
   millilitersFluid: {
     title: "Choose the fluid-ounce system for the same measured volume",
     paragraphs: [

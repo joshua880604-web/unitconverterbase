@@ -155,7 +155,7 @@ test("only the selected landing pages own the list questions and seeded values",
       .filter(([, content]) => content.listValues)
       .map(([slug]) => slug)
       .sort(),
-    ["bar-to-psi", "celsius-to-fahrenheit", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "feet-to-meters", "grams-to-ounces", "grams-to-pounds", "inches-to-cm", "inches-to-mm", "kg-to-lbs", "km-to-miles", "kpa-to-psi", "lbs-to-kg", "liters-to-us-gallons", "meters-to-feet", "miles-to-km", "ml-to-us-fl-oz", "mm-to-inches", "ounces-to-grams", "pounds-to-grams", "psi-to-bar", "psi-to-kpa", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-fl-oz-to-ml", "us-gallons-to-liters"],
+    ["bar-to-psi", "celsius-to-fahrenheit", "celsius-to-kelvin", "cm-to-inches", "cubic-feet-to-cubic-yards", "cubic-yards-to-cubic-feet", "fahrenheit-to-celsius", "feet-to-meters", "grams-to-ounces", "grams-to-pounds", "inches-to-cm", "inches-to-mm", "kelvin-to-celsius", "kg-to-lbs", "km-to-miles", "kpa-to-psi", "lbs-to-kg", "liters-to-us-gallons", "meters-to-feet", "miles-to-km", "ml-to-us-fl-oz", "mm-to-inches", "ounces-to-grams", "pounds-to-grams", "psi-to-bar", "psi-to-kpa", "square-feet-to-square-meters", "square-meters-to-square-feet", "us-fl-oz-to-ml", "us-gallons-to-liters"],
   );
   for (const slug of [
     "cm-to-inches",
@@ -163,6 +163,9 @@ test("only the selected landing pages own the list questions and seeded values",
     "lbs-to-kg",
     "mm-to-inches",
     "celsius-to-fahrenheit",
+    "fahrenheit-to-celsius",
+    "celsius-to-kelvin",
+    "kelvin-to-celsius",
     "liters-to-us-gallons",
     "us-gallons-to-liters",
     "ml-to-us-fl-oz",

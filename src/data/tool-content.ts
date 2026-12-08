@@ -1,4 +1,5 @@
 import { conversionGuidance } from "./conversion-guidance";
+import type { TemperatureWorkflow } from "./temperature-reference";
 export interface ToolContent {
   primaryKeyword: string;
   interactiveTable?: boolean;
@@ -20,6 +21,7 @@ export interface ToolContent {
   gramOunceGuide?: boolean;
   feetMeterGuide?: boolean;
   fluidOunceGuide?: boolean;
+  temperatureGuide?: TemperatureWorkflow;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -467,7 +469,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "fahrenheit-to-celsius": {
     primaryKeyword: "fahrenheit to celsius",
-    aliases: ["f to c", "°f to °c", "convert fahrenheit to celsius"],
+    aliases: ["f to c", "°f to °c", "convert fahrenheit to celsius", "fahrenheit to centigrade"],
+    interactiveTable: true,
+    listValues: [32, 77, 98.6, 350],
+    listNote: "Use one absolute Fahrenheit reading per line with the default units. The list follows the selected units and precision; it does not convert temperature changes or parse unit labels. One reading below the source absolute-zero boundary withholds all rows. CSV includes displayed values and unit headers.",
+    guidance: conversionGuidance.fahrenheitReadings,
+    temperatureGuide: "fahrenheit-to-celsius",
     introduction:
       "Convert a Fahrenheit temperature reading into Celsius for forecasts, recipes, and recorded measurements. Subtract the Fahrenheit offset before applying the scale factor.",
     inputHint: "Enter a Fahrenheit reading, such as 80 or 98.6.",
@@ -495,6 +502,10 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a list of Fahrenheit readings to Celsius and copy CSV?",
+        answer: "Yes. Enter up to 50 plain numbers, one per line, with Fahrenheit as the source and Celsius as the destination. Each row is an absolute reading and uses the selected precision. Copy CSV includes unit headers and displayed values. A source reading below −459.67 °F reports its line number and withholds all list results until corrected. For temperature differences, use the scale factor without the reading offset.",
+      },
       {
         question: "What is the lowest Fahrenheit reading this tool accepts?",
         answer:
@@ -1675,6 +1686,11 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "celsius-to-kelvin": {
     primaryKeyword: "celsius to kelvin",
+    interactiveTable: true,
+    listValues: [0, 20, 25, 100],
+    listNote: "Enter absolute Celsius readings, not changes or gas-law ratios. Each line follows the selected source and destination units; Kelvin source values must be nonnegative. CSV exports the displayed precision with explicit units. Keep original readings for later calculations.",
+    guidance: conversionGuidance.celsiusKelvinReadings,
+    temperatureGuide: "celsius-to-kelvin",
     aliases: [
       "c to k",
       "°c to k",
@@ -1712,6 +1728,10 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert several Celsius readings to Kelvin together?",
+        answer: "Yes. Convert a list accepts up to 50 plain numeric readings with Celsius and Kelvin selected. It applies the exact 273.15 offset separately to each reading and can copy the displayed results as CSV. Below −273.15 °C, the list reports the source line and withholds all results. Changes such as a rise of 10 °C are a different quantity and do not need that offset.",
+      },
+      {
         question: "Why must gas-law calculations use Kelvin?",
         answer:
           "Gas-law temperature ratios and terms such as PV = nRT use temperature measured from absolute zero. A Celsius reading includes an offset, so substituting it directly changes the ratio. For example, 20 °C and 40 °C correspond to 293.15 K and 313.15 K. The second absolute temperature is not twice the first.",
@@ -1720,6 +1740,11 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "kelvin-to-celsius": {
     primaryKeyword: "kelvin to celsius",
+    interactiveTable: true,
+    listValues: [0, 77, 273, 273.15, 300],
+    listNote: "Use one nonnegative absolute Kelvin reading per line with the default units. The list follows the selected unit pair and precision. Zero kelvin is valid; negative Kelvin readings withhold all results. CSV contains displayed Celsius readings, not temperature changes or inferred instrument corrections.",
+    guidance: conversionGuidance.kelvinCelsiusReadings,
+    temperatureGuide: "kelvin-to-celsius",
     aliases: [
       "k to c",
       "k to °c",
@@ -1756,6 +1781,10 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert a Kelvin data list to Celsius and export CSV?",
+        answer: "Yes. Enter up to 50 plain Kelvin numbers with Kelvin and Celsius selected. Every row is an absolute reading; subtract 273.15 from each. Zero K becomes −273.15 °C. A negative Kelvin row reports its line number and withholds the full list until corrected. Copy CSV includes selected unit headers and the displayed precision, so retain enough digits for later work.",
+      },
       {
         question: "Does 273 K equal 0 °C?",
         answer:

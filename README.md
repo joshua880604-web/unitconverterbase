@@ -394,3 +394,7 @@ Both mL/US fluid-ounce pages add lists, explicit-unit CSV, loadable tables and o
 ## Pounds-to-kilograms reference follow-up
 
 Page-filtered GSC signals inform three additional loadable pound references and direct loading of the existing 10 lb 8 oz parcel case into separate fields. The original page retains its keyword ownership, while precision, list text and full-value swaps remain independent of the selected input format. See `docs/lbs-gsc-followup-workflow.md` for research limits, behavior and checks.
+
+## Temperature records and offset comparisons
+
+Fahrenheit to Celsius and both Celsius/Kelvin directions add lists, CSV and loadable references/cases. A shared guide distinguishes endpoint readings from changes and compares 273 K with 273.15 K or an original 298.15 K record with a rounded 298 K label. It uses the existing source-boundary validation and unrounded swaps. See `docs/temperature-record-workflow.md` for ownership, reference data, supported inputs and verification.

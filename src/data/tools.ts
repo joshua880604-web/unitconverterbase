@@ -217,12 +217,12 @@ export const tools: Tool[] = [
   {
     category: "temperature",
     slug: "fahrenheit-to-celsius",
-    tableValues: [-40, 32, 50, 68, 80, 98.6, 212],
+    tableValues: [-459.67, -40, 32, 50, 68, 77, 80, 98.6, 212, 350],
     name: "Fahrenheit to Celsius",
     from: "f",
     to: "c",
     description:
-      "Convert Fahrenheit to Celsius instantly. Use the correct subtract-32 formula with common weather and temperature reference values.",
+      "Convert Fahrenheit to Celsius with live results, lists and CSV. Load weather or oven readings, use the subtract-32 formula, and distinguish temperature changes.",
     formula: "°C = (°F − 32) × 5/9",
     example: "A reading of 77 °F equals (77 − 32) × 5/9 = 25 °C.",
     note: "Subtract 32 before multiplying by 5/9. This order is essential because Fahrenheit and Celsius have different zero points.",
@@ -785,7 +785,7 @@ export const tools: Tool[] = [
     to: "k",
     tableValues: [-273.15, -196.15, -40, 0, 20, 25, 37, 100],
     description:
-      "Convert Celsius to Kelvin by adding 273.15. Use a live calculator, laboratory examples, and a reference table with absolute-zero validation.",
+      "Convert Celsius to Kelvin with live results, lists and CSV. Add exactly 273.15, load laboratory readings, and compare absolute readings with temperature changes.",
     formula: "K = °C + 273.15",
     example: "A reading of 25 °C equals 25 + 273.15 = 298.15 K.",
     note: "The Celsius–Kelvin offset is exactly 273.15. Use this offset for a temperature reading. A temperature difference of 10 °C is already a difference of 10 K and does not need an offset. This calculator converts absolute readings.",
@@ -809,10 +809,10 @@ export const tools: Tool[] = [
     from: "k",
     to: "c",
     tableValues: [
-      0, 1, 77, 233.15, 273.15, 293.15, 298.15, 300, 310.15, 373.15,
+      0, 1, 77, 233.15, 273, 273.15, 293.15, 298.15, 300, 310.15, 373.15,
     ],
     description:
-      "Convert Kelvin to Celsius by subtracting 273.15. Find common scientific readings, worked examples, a conversion table, and input validation.",
+      "Convert Kelvin to Celsius with live results, lists and CSV. Compare 273 K with 273.15 K, load scientific readings, and retain negative Celsius results.",
     formula: "°C = K − 273.15",
     example: "A reading of 300 K equals 300 − 273.15 = 26.85 °C.",
     note: "Kelvin uses the symbol K without a degree sign. Subtract 273.15 once when converting a Kelvin reading into Celsius. Positive Kelvin readings below 273.15 K have negative Celsius values.",
