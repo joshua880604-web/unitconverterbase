@@ -19,6 +19,7 @@ export interface ToolContent {
   ounceDefinitionGuide?: boolean;
   gramOunceGuide?: boolean;
   feetMeterGuide?: boolean;
+  fluidOunceGuide?: boolean;
   pageTitle?: string;
   heading?: string;
   summary?: string;
@@ -1553,6 +1554,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "ml-to-us-fl-oz": {
     primaryKeyword: "ml to us fl oz",
+    interactiveTable: true,
+    listValues: [30, 100, 250, 500],
+    listNote:
+      "Enter one mL volume per line. All rows use the selected fluid-ounce definition; choose US or Imperial explicitly and keep different source systems separate. CSV includes displayed values and unit headers. These are volume conversions, not weight-ounce or density calculations.",
+    guidance: conversionGuidance.millilitersFluid,
+    fluidOunceGuide: true,
     aliases: [
       "ml to oz",
       "ml to ounces",
@@ -1593,6 +1600,11 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     extraFaq: [
       {
+        question: "Can I convert a list of mL volumes to US fluid ounces?",
+        answer:
+          "Yes. Convert a list accepts up to 50 plain mL numbers, one per line. Select Milliliters and US fluid ounces, then adjust precision or Copy CSV. Choose Imperial fluid ounces as the destination when that definition is needed. Each row is independent, and CSV includes the selected units and displayed precision without estimating mass or combining the rows.",
+      },
+      {
         question:
           "Why do some 500 mL labels say 16.9 fl oz and others 17.6 fl oz?",
         answer:
@@ -1602,6 +1614,12 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "us-fl-oz-to-ml": {
     primaryKeyword: "us fl oz to ml",
+    interactiveTable: true,
+    listValues: [1, 2, 8, 12, 16],
+    listNote:
+      "Use one numeric fluid-ounce volume per line and select the matching source definition. US and Imperial fluid ounces are different volumes. Keep them in separate lists; CSV records the selected unit names and displayed values, not a source system inferred from the numbers.",
+    guidance: conversionGuidance.fluidMilliliters,
+    fluidOunceGuide: true,
     aliases: [
       "oz to ml",
       "ounces to ml",
@@ -1616,7 +1634,7 @@ export const toolContent: Record<string, ToolContent> = {
     inputHint:
       "Enter US fluid ounces. For an Imperial label, change the source unit to Imperial fluid ounces.",
     steps: [
-      "Confirm that the quantity is in US fluid ounces. Select the separate Imperial option for a British fluid-ounce measurement.",
+      "Confirm the fluid-ounce definition on the label. Keep US fluid ounces selected for a US measurement, or choose Imperial fluid ounces when that definition is specified.",
       "Enter the volume as a number. For half a US fluid ounce, enter 0.5.",
       "Keep Milliliters as the destination, then read or copy the result. Round the final amount to the resolution of your measuring vessel.",
     ],
@@ -1640,6 +1658,11 @@ export const toolContent: Record<string, ToolContent> = {
       },
     ],
     extraFaq: [
+      {
+        question: "Can I convert several US fluid-ounce volumes to mL and copy CSV?",
+        answer:
+          "Yes. Enter up to 50 plain numbers in Convert a list with US fluid ounces and Milliliters selected. Copy CSV exports the displayed mL results with explicit unit headers. For Imperial labels, select Imperial fluid ounces as the source and use a separate list. The input does not infer the fluid-ounce system, density or actual container contents.",
+      },
       {
         question:
           "Why does a 16 fl oz container have different mL values in the US and UK?",

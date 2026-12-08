@@ -1,4 +1,20 @@
 export const conversionGuidance = {
+  millilitersFluid: {
+    title: "Choose the fluid-ounce system for the same measured volume",
+    paragraphs: [
+      "Divide mL by exactly 29.5735295625 for US fluid ounces, or by exactly 28.4130625 for Imperial fluid ounces. The Imperial unit is smaller, so the same mL volume has a larger Imperial fluid-ounce count. For 250 mL, the results are approximately 8.453506 US fl oz and 8.79877 Imp fl oz.",
+      "Use the definition printed on the label or specified in the record. The calculator starts with US fluid ounces and separately offers Imperial fluid ounces. A plain ounce of weight belongs to a mass calculation; volume-to-mass conversion also needs the substance's density. Do not assume every liquid has the density of water.",
+      "A measured fill volume and a container's nominal capacity are different records. Converting the label does not measure the current contents or infer free space. Retain the original mL value through later calculations, then choose final precision for the measuring vessel or record. Reference buttons restore mL → US fl oz and retain your precision and list text.",
+    ],
+  },
+  fluidMilliliters: {
+    title: "Keep the fluid-ounce definition with each source record",
+    paragraphs: [
+      "Multiply US fluid ounces by exactly 29.5735295625 for mL. For Imperial fluid ounces, use 28.4130625 instead. A number such as 16 therefore represents 473.176473 mL in US fluid ounces or 454.609 mL in Imperial fluid ounces. The number alone cannot identify its original system.",
+      "A decimal is part of one fluid ounce: 1.5 US fl oz equals 44.36029434375 mL. Enter plain numeric volumes, not a label string such as 1½ fl oz. A weight-ounce value describes mass and cannot be entered as fluid ounces merely because both labels include oz; density is needed to relate mass to volume.",
+      "A rounded metric label can differ from the exact conversion. Twelve US fl oz is 354.88235475 mL, while a new record of 355 mL represents a slightly different volume. Swap retains the unrounded value. Each list row is independent; CSV contains the selected display precision, so keep enough digits before later arithmetic or use the original measurement.",
+    ],
+  },
   feetMeters: {
     title: "Use decimal feet or the original feet-and-inches parts",
     paragraphs: [

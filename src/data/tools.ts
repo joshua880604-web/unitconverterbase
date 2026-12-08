@@ -735,7 +735,7 @@ export const tools: Tool[] = [
     to: "floz",
     tableValues: [1, 5, 15, 30, 50, 100, 150, 250, 500, 1000],
     description:
-      "Convert mL to US fluid ounces with an instant calculator, common bottle sizes, and a reference table. Learn which ounce definition your label uses.",
+      "Convert mL to US fluid ounces with live results, lists, CSV and loadable references. Compare US and Imperial definitions and retain original volume records.",
     formula: "US fluid ounces = milliliters ÷ 29.5735295625",
     example: "A 500 mL bottle holds 500 ÷ 29.5735295625 ≈ 16.907011 US fl oz.",
     note: "One US liquid gallon contains 128 US fluid ounces, so one US fluid ounce is exactly 29.5735295625 mL. An Imperial fluid ounce is 28.4130625 mL. Select Imperial fluid ounces in the calculator when your source uses the British definition.",
@@ -760,7 +760,7 @@ export const tools: Tool[] = [
     to: "ml",
     tableValues: [0.5, 1, 2, 4, 8, 12, 16, 20, 32, 128],
     description:
-      "Convert US fluid ounces to mL for drink sizes, recipes, and liquid containers. Use the exact factor, worked examples, and a common volume table.",
+      "Convert US fluid ounces to mL with live results, lists, CSV and label examples. Compare Imperial volumes and keep rounded labels separate from original values.",
     formula: "milliliters = US fluid ounces × 29.5735295625",
     example: "A 12 US fl oz can contains 12 × 29.5735295625 = 354.88235475 mL.",
     note: "Read the unit printed on the container. US fluid ounces and Imperial fluid ounces have different volumes. This calculator starts with US fluid ounces and also offers a separate Imperial option in the unit selector.",

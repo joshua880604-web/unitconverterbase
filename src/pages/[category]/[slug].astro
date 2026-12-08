@@ -17,6 +17,7 @@ import InchFractionGuide from "../../components/InchFractionGuide.astro";
 import OunceDefinitionGuide from "../../components/OunceDefinitionGuide.astro";
 import GramOunceGuide from "../../components/GramOunceGuide.astro";
 import FeetMeterGuide from "../../components/FeetMeterGuide.astro";
+import FluidOunceGuide from "../../components/FluidOunceGuide.astro";
 import { formatToolNumber } from "../../lib/tool-display";
 import { getCategory } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
@@ -121,6 +122,7 @@ const schema = {
       {content.ounceDefinitionGuide && <a href="#ounce-definitions">Ounce definitions</a>}
       {content.gramOunceGuide && <a href="#ounce-records">Ounce records and rounding</a>}
       {content.feetMeterGuide && <a href="#feet-meter-formats">Feet and inches formats</a>}
+      {content.fluidOunceGuide && <a href="#fluid-ounce-guide">Fluid-ounce definitions and labels</a>}
       <a href="#formula">Formula</a>
       <a href="#examples">Examples</a>
       <a href="#conversion-table">Conversion table</a>
@@ -157,6 +159,7 @@ const schema = {
         {content.ounceDefinitionGuide && <OunceDefinitionGuide />}
         {content.gramOunceGuide && <GramOunceGuide />}
         {content.feetMeterGuide && <FeetMeterGuide fromMeters={tool.from === "m"} />}
+        {content.fluidOunceGuide && <FluidOunceGuide fromMilliliters={tool.from === "ml"} />}
         <section id="formula" class="section">
           <h2>How to convert {content.primaryKeyword}</h2>
           <div class="formula">{tool.formula}</div>

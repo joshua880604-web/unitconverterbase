@@ -150,6 +150,9 @@ try {
   await fallbackContext.close();
   await page.goto(base + "/volume/ml-to-us-fl-oz/");
   assert.equal(await table.count(), 0);
+  assert.equal(await panel.count(), 1);
+  assert.equal(await page.locator("#fluid-ounce-guide").count(), 1);
+  await page.goto(base + "/volume/");
   assert.equal(await panel.count(), 0);
   assert.deepEqual(errors, []);
   console.log("PASS: directional US liquid/Imperial comparison tables, exact list factors, explicit CSV units, precision and swap, independent input, case restoration, invalid-row clearing, local calculations, no-JS and Day/Night at seven widths.");

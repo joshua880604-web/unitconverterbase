@@ -1,4 +1,5 @@
 import { getCategory } from "../data/units";
+import { decimal, multiply, divide, fractionNumber } from "./decimal-fraction";
 
 /** Convert through the category's base unit. Temperature offsets apply to absolute readings. */
 export function convert(
@@ -20,6 +21,10 @@ export function convert(
   const result =
     fromId === toId
       ? value
+      : categoryId === "volume"
+      // Preserve decimal volume definitions through the base-unit calculation;
+      // an intermediate binary product can move a decimal display tie down.
+      ? fractionNumber(divide(multiply(decimal(value), decimal(from.factor)), decimal(to.factor)))
       : (value * from.factor + (from.offset ?? 0) - (to.offset ?? 0)) /
         to.factor;
   if (!Number.isFinite(result))

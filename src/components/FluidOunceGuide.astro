@@ -1,0 +1,59 @@
+---
+import { fluidOunceDefinitions, fluidOunceSameVolumes, fluidOunceSameCounts, fluidOunceLabels } from "../data/fluid-ounce-reference";
+import { formatResult } from "../lib/conversion";
+interface Props { fromMilliliters: boolean; }
+const { fromMilliliters } = Astro.props;
+const definitions = fluidOunceDefinitions;
+const label = fluidOunceLabels;
+---
+<section id="fluid-ounce-guide" class="section" aria-labelledby="fluid-ounce-guide-title">
+  <h2 id="fluid-ounce-guide-title">{fromMilliliters ? "The same mL volume has different fluid-ounce counts" : "The same fluid-ounce count can represent different volumes"}</h2>
+  <p>A fluid ounce measures volume. Its US and Imperial definitions differ: 1 US fl oz is exactly {formatResult(definitions.usMilliliters, 10)} mL; 1 Imp fl oz is exactly {formatResult(definitions.imperialMilliliters, 10)} mL. Check the stated unit system on the original label or specification.</p>
+  <table>
+    <caption>{fromMilliliters ? "Fixed comparison of the same measured volume in two fluid-ounce systems" : "Fixed comparison of the same numeric count under two different fluid-ounce definitions"}</caption>
+    <thead><tr><th scope="col">{fromMilliliters ? "Volume (mL)" : "Fluid-ounce count"}</th><th scope="col">{fromMilliliters ? "US fl oz" : "mL if US fl oz"}</th><th scope="col">{fromMilliliters ? "Imp fl oz" : "mL if Imp fl oz"}</th></tr></thead>
+    <tbody>{(fromMilliliters ? fluidOunceSameVolumes : fluidOunceSameCounts).map(record => <tr>
+      <th scope="row">{"milliliters" in record ? record.milliliters : record.ounces}</th>
+      <td>{formatResult(record.us, 6)}</td><td>{formatResult(record.imperial, 6)}</td>
+    </tr>)}</tbody>
+  </table>
+  <p class="reference-note">The comparison is fixed at six decimal places where needed. The calculator defaults to US fluid ounces. {fromMilliliters ? "Choose Imperial fluid ounces as the destination for the second system." : "Choose Imperial fluid ounces as the source for an Imperial label."} Changing the calculator's selections does not change this table.</p>
+  {fromMilliliters ? (
+    <>
+      <h3>30 mL and one US fluid ounce are different inputs</h3>
+      <p>{label.thirtyMilliliters} mL is approximately {formatResult(label.thirtyUsOunces, 6)} US fl oz. Exactly one US fluid ounce is {definitions.usMilliliters} mL, which is {label.ounceDifferenceMilliliters} mL less. A rounded ounce display does not replace the original mL measurement.</p>
+      <div class="label-records">
+        <article data-fluid-label="original"><h3>Recorded metric volume</h3><p>{label.thirtyMilliliters} mL ≈ <strong>{formatResult(label.thirtyUsOunces, 6)} US fl oz</strong></p><button type="button" class="geometry-button" data-reference-value data-case-value={label.thirtyMilliliters} disabled>Use {label.thirtyMilliliters} mL</button></article>
+        <article data-fluid-label="exact"><h3>Exactly one US fluid ounce</h3><p>{definitions.usMilliliters} mL = <strong>1 US fl oz</strong></p><button type="button" class="geometry-button" data-reference-value data-case-value={definitions.usMilliliters} disabled>Use exact US fl oz volume</button></article>
+      </div>
+      <p>The buttons restore Milliliters → US fluid ounces and load the full original mL values. They retain your precision and list text. For example, a 500 mL bottle is approximately 16.907011 US fl oz or 17.59754 Imp fl oz; both describe the same volume under their stated systems.</p>
+    </>
+  ) : (
+    <>
+      <h3>A rounded 355 mL label is not exactly 12 US fl oz</h3>
+      <p>{label.originalUsOunces} US fl oz is exactly {label.originalMilliliters} mL. A new record entered as {label.roundedMilliliters} mL represents approximately {formatResult(label.ouncesFromRounded, 6)} US fl oz, a difference of {label.labelDifferenceMilliliters} mL from the original 12 US fl oz. This compares numeric labels; it does not measure the container's actual contents.</p>
+      <div class="label-records">
+        <article data-fluid-label="original"><h3>Original US volume record</h3><p>{label.originalUsOunces} US fl oz = <strong>{label.originalMilliliters} mL</strong></p><button type="button" class="geometry-button" data-reference-value data-case-value={label.originalUsOunces} disabled>Use {label.originalUsOunces} US fl oz</button></article>
+        <article data-fluid-label="rounded"><h3>New record from 355 mL</h3><p>Approximately {formatResult(label.ouncesFromRounded, 6)} US fl oz = <strong>{label.roundedMilliliters} mL</strong></p><button type="button" class="geometry-button" data-reference-value data-case-value={label.ouncesFromRounded} disabled>Use the volume of {label.roundedMilliliters} mL</button></article>
+      </div>
+      <p>The buttons restore US fluid ounces → Milliliters while retaining your precision and list text. The second button loads the full calculated US fluid-ounce count, before the six-place reference display is rounded. Swap likewise carries the unrounded conversion, so a whole-mL display of 355 does not replace the original 12 US fl oz record.</p>
+    </>
+  )}
+  <p>Convert a list applies one selected unit pair to every row. Keep US and Imperial source records separate; plain numbers cannot identify which system a label uses. CSV includes the selected unit names and displayed precision. Main reference buttons restore this page's US pair and leave list text in place.</p>
+  <p>Weight ounces are a mass unit. To relate a fluid-ounce volume to grams or weight ounces, also obtain the substance's density at the applicable conditions. For mass labels, use <a href="/weight/ounces-to-grams/#ounce-definitions">Ounces to Grams and its ounce-definition guide</a>. For larger liquid volumes, see <a href="/volume/liters-to-us-gallons/">Liters to US gallons</a>.</p>
+  <p class="definition-source">Unit definitions: <a href="https://www.nist.gov/pml/special-publication-811">NIST Guide for the Use of the International System of Units</a>. A measured volume, a nominal capacity and the amount currently inside a container can differ before conversion.</p>
+</section>
+<style>
+  table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:20px;}
+  caption{text-align:left;color:var(--muted);font-size:13px;line-height:1.7;padding-bottom:12px;}
+  th,td{padding:12px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--row-border);overflow-wrap:anywhere;font-size:14px;}
+  thead th{color:var(--table-heading);background:var(--table-head-bg);font-size:13px;line-height:1.6;}
+  .reference-note{font-size:13px;line-height:1.7;}
+  .label-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin:20px 0;}
+  article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:18px;line-height:1.4;}
+  article p{font-size:15px;line-height:1.8;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+  strong{color:var(--accent-text);}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  @media(max-width:400px){th,td{padding:10px 5px;font-size:12px;}thead th{font-size:12px;}}
+</style>
