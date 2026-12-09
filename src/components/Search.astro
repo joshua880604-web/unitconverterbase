@@ -26,13 +26,17 @@ const entries = pageIntents
     type="search"
     placeholder="Search a conversion, e.g. kg to lbs"
     autocomplete="off"
+    enterkeyhint="search"
     aria-controls="search-results"
+    aria-describedby="tool-search-help"
     aria-expanded="false"
   />
-  <div id="search-results" class="search-results" hidden>
+  <p id="tool-search-help" class="sr-only">Use the up and down arrow keys to browse matching tools, Enter to open a result, and Escape to close results. Tab moves through the links normally.</p>
+  <div id="search-results" class="search-results" role="region" aria-label="Matching tools" hidden>
     <ul></ul>
     <p role="status"></p>
   </div>
+  <noscript><p class="search-fallback">Live search needs JavaScript. <a href="#categories">Browse all tool categories</a>.</p></noscript>
 </div>
 <script>
   const root = document.querySelector<HTMLElement>("[data-search]");
@@ -47,8 +51,22 @@ const entries = pageIntents
     const results = root.querySelector<HTMLElement>(".search-results")!;
     const list = results.querySelector("ul")!;
     const status = results.querySelector("p")!;
+    let composing = false;
+    let compositionTimer: number | undefined;
+    const isComposing = (event: KeyboardEvent) => composing || event.isComposing;
+    function close() {
+      results.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+    }
+    function links() { return [...list.querySelectorAll<HTMLAnchorElement>("a")]; }
     function search() {
       const query = input.value.trim().toLowerCase();
+      if (!query) {
+        list.replaceChildren();
+        status.textContent = "";
+        close();
+        return;
+      }
       const words = query.split(/\s+/);
       const matches = entries
         .filter((entry) =>
@@ -70,30 +88,61 @@ const entries = pageIntents
           return item;
         }),
       );
-      results.hidden = !query;
-      input.setAttribute("aria-expanded", String(Boolean(query)));
+      results.hidden = false;
+      input.setAttribute("aria-expanded", "true");
       status.textContent = matches.length
-        ? `${matches.length} matching tools`
+        ? `${matches.length} matching ${matches.length === 1 ? "tool" : "tools"}`
         : "No matching tools. Try a unit name such as liters.";
     }
     input.addEventListener("input", search);
     input.addEventListener("focus", search);
+    input.addEventListener("click", search);
+    input.addEventListener("compositionstart", () => {
+      window.clearTimeout(compositionTimer);
+      composing = true;
+    });
+    input.addEventListener("compositionend", () => {
+      composing = true;
+      search();
+      // Some IMEs deliver their confirming Enter after compositionend in the same task.
+      window.clearTimeout(compositionTimer);
+      compositionTimer = window.setTimeout(() => { composing = false; }, 0);
+    });
     input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        results.hidden = true;
-        input.setAttribute("aria-expanded", "false");
-      }
-      if (event.key === "ArrowDown") {
+      if (isComposing(event)) return;
+      if ((event.key === "ArrowDown" || event.key === "ArrowUp") && input.value.trim()) {
         event.preventDefault();
-        list.querySelector("a")?.focus();
+        if (results.hidden) search();
+        const options = links();
+        (event.key === "ArrowDown" ? options[0] : options.at(-1))?.focus();
       }
-      if (event.key === "Enter") list.querySelector("a")?.click();
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (!results.hidden && input.value.trim()) links()[0]?.click();
+      }
+    });
+    list.addEventListener("keydown", (event) => {
+      if (isComposing(event) || results.hidden) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a");
+      const options = links();
+      const index = link ? options.indexOf(link) : -1;
+      if (index < 0) return;
+      if (event.key === "ArrowDown") { event.preventDefault(); options[(index + 1) % options.length].focus(); }
+      if (event.key === "ArrowUp") { event.preventDefault(); index === 0 ? input.focus() : options[index - 1].focus(); }
+      if (event.key === "Home") { event.preventDefault(); options[0].focus(); }
+      if (event.key === "End") { event.preventDefault(); options.at(-1)?.focus(); }
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !isComposing(event)) {
+        event.preventDefault();
+        input.focus({ preventScroll: true });
+        close();
+      }
     });
     document.addEventListener("click", (event) => {
-      if (!root.contains(event.target as Node)) {
-        results.hidden = true;
-        input.setAttribute("aria-expanded", "false");
-      }
+      if (!root.contains(event.target as Node)) close();
     });
+    document.addEventListener("focusin", (event) => { if (!root.contains(event.target as Node)) close(); });
+    window.addEventListener("blur", close);
   }
 </script>
