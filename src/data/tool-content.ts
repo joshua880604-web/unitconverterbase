@@ -211,7 +211,7 @@ export const toolContent: Record<string, ToolContent> = {
       },
       {
         question: "Do fractional results change Swap or the conversion list?",
-        answer: "No. Swap uses the unrounded conversion of the original input, not the ruler fraction shown on screen. A shared calculation link also retains the original input and selected fraction step. Lists and CSV continue to use separate decimal measurements and the selected decimal-place setting.",
+        answer: "No. Swap uses the unrounded conversion of the original input, not the ruler fraction shown on screen. A shared calculation link also retains the original input and selected fraction step. Lists and CSV keep decimal results with their own inputs; fractional inch list input has a separate opt-in option when Inches is the source.",
       },
     ],
   },
@@ -1135,7 +1135,7 @@ export const toolContent: Record<string, ToolContent> = {
     interactiveTable: true,
     listValues: [0.125, 0.25, 0.375, 1.25],
     listNote:
-      "Use one decimal inch value per line. Write 0.25 for 1/4 inch and 1.25 for 1¼ inches; slash expressions are not parsed. Rows convert independently, and CSV contains displayed lengths without tolerance metadata or a total.",
+      "Each row is a separate dimension. CSV includes the entered notation and displayed decimal lengths, without drawing tolerances or a total.",
     guidance: conversionGuidance.decimalInches,
     inchFractionGuide: true,
     aliases: [
@@ -1150,7 +1150,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
     introduction:
       "Read an inch-based dimension in millimeters. The main input accepts decimal inches, slash fractions such as 1/8, mixed numbers such as 1 1/4, and common fraction symbols such as ½. The output precision should reflect the original dimension and tolerance.",
-    inputHint: "Enter decimal inches, 1/8, 1 1/4, or a common fraction symbol such as ½. Do not include unit labels. Lists use decimal numbers only.",
+    inputHint: "Enter decimal inches, 1/8, 1 1/4, or a common fraction symbol such as ½. Do not include unit labels. Enable Inch fractions separately in Convert a list for fractional rows.",
     steps: [
       "Enter decimal inches or type a fraction such as 1/8. For a mixed number, separate the whole part with a space, such as 1 1/4.",
       "Keep Inches as the source and Millimeters as the destination. Fractions are parsed as measurements, not arithmetic expressions.",
@@ -1179,11 +1179,11 @@ export const toolContent: Record<string, ToolContent> = {
       {
         question: "Can I paste fractional inch measurements into a millimeter conversion list?",
         answer:
-          "Convert fractions to decimal inches first: 1/8 becomes 0.125 and 1¼ becomes 1.25. Enter up to 50 plain decimal numbers, one per line, with Inches and Millimeters selected. Slash expressions and unit labels are rejected. The list converts separate dimensions and exports displayed results through Copy CSV without interpreting drawing tolerances.",
+          "Yes. Open Convert a list with Inches and Millimeters selected, then enable Inch fractions. Paste up to 50 dimensions, one per line: 1/8, 1 1/4, ½ and decimal values can be mixed. A malformed row blocks the whole list and reports its original line number. Copy CSV retains input notation and displayed decimal results; import its source column as text in a spreadsheet to preserve fraction strings. Unit labels and drawing-tolerance expressions are rejected.",
       },
       {
         question: "Can I enter 1/8 or 1 1/4 inches directly?",
-        answer: "Yes, in the main input with Inches selected. Enter 1/8 for 3.175 mm or 1 1/4 for 31.75 mm. Common symbols such as ½ also work. A mixed number uses a space, not a plus sign or a hyphen. Do not append unit labels; the list still requires decimal numbers.",
+        answer: "Yes, in the main input with Inches selected. Enter 1/8 for 3.175 mm or 1 1/4 for 31.75 mm. Common symbols such as ½ also work. A mixed number uses a space, not a plus sign or a hyphen. Do not append unit labels. For several dimensions, enable the separate Inch fractions option in Convert a list.",
       },
       {
         question:

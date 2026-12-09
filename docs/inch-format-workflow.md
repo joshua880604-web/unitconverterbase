@@ -1,5 +1,7 @@
 # Fractional inch input and ruler output
 
+Follow-up: `inch-fraction-list-workflow.md` adds explicit fractional-inch list input. The decimal-only list contract described below was the initial release; decimal mode remains the default.
+
 The existing `/length/mm-to-inches/` and `/length/inches-to-mm/` pages gain `inchFormats`. Other converters, the home/category quick converters and the three embed pilots keep their existing input/result formats. No numeric or synonym routes are added: there are still 49 tools, 60 canonical content URLs and 64 built HTML documents including the custom 404 and three noindex embeds.
 
 `inch-fractions.ts` parses measurements without evaluating expressions. Inches accept decimal/scientific numbers, integer slash fractions, mixed numbers separated by whitespace and the common symbols ¼, ½, ¾, ⅛, ⅜, ⅝ and ⅞. The Unicode fraction slash and minus sign normalize to their ASCII forms. A sign applies to the entire mixed number. Unit labels, addition, hyphenated mixed notation, incomplete or zero-denominator fractions, invalid/erased numbers, and text longer than 96 characters are rejected. Other source units still require plain numbers.

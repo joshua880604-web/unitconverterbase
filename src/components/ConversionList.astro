@@ -1,10 +1,15 @@
 ---
-interface Props {values:number[];note?:string;}
-const {values,note}=Astro.props;
+interface Props {values:number[];note?:string;allowInchFractions?:boolean;from?:string;}
+const {values,note,allowInchFractions=false,from}=Astro.props;
 ---
 <details class="conversion-list" data-conversion-list data-example={JSON.stringify(values)}>
  <summary>Convert a list</summary>
- <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. Enter one plain number per line, without unit labels or grouping commas. Up to 50 values; blank lines are ignored. Swap units converts valid rows to the new source unit using full values. Selecting a unit directly keeps the entered numbers.</p>
+ <p class="list-help">Uses the units and decimal places selected above. The main input and this list are separate. {allowInchFractions ? "Use one dimension per line. Decimal input is the default; with Inches selected, enable Inch fractions for fractional entries." : "Enter one plain number per line."} Do not include unit labels or grouping commas. Up to 50 values; blank lines are ignored. Swap units converts valid rows to the new source unit using full values. Selecting a unit directly keeps the entered numbers.</p>
+ {allowInchFractions && <fieldset class="list-inch-options" data-list-inch-options hidden={from!=="inch"} disabled>
+  <legend>Inch list input</legend>
+  <label><input type="checkbox" data-list-inch-fractions /> Inch fractions</label>
+  <p class="list-help">Enable to mix decimals, 1/8, 1 1/4 and ½, one dimension per line. No unit labels, plus signs between parts or hyphenated mixed numbers. Results stay decimal. CSV retains your input notation; import its source column as text to preserve fractions in a spreadsheet.</p>
+ </fieldset>}
  {note && <p class="list-help" data-list-note>{note}</p>}
  <label class="list-label">Values to convert, one per line
   <textarea data-list-input rows="5" maxlength="5000" spellcheck="false" autocomplete="off" placeholder={values.join('\n')} disabled></textarea>
@@ -29,6 +34,12 @@ const {values,note}=Astro.props;
  textarea::placeholder{color:var(--subtle-text);opacity:1;}
  .list-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
  .list-direction{font-weight:650;}
+ .list-inch-options{padding:10px 12px;border:1px solid var(--border);border-radius:6px;margin:12px 0;}
+ .list-inch-options[hidden]{display:none;}
+ .list-inch-options legend{font-size:12px;color:var(--label-text);padding:0 4px;}
+ .list-inch-options label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--label-text);}
+ .list-inch-options input{accent-color:var(--blue);width:18px;height:18px;}
+ .list-actions button{min-height:44px;}
  .list-rows{margin:0;padding:0;list-style:none;}
  .list-rows :global(li){display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--row-border);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
  .list-rows :global(strong){color:var(--blue);font-weight:650;}
@@ -37,6 +48,7 @@ const {values,note}=Astro.props;
  import {convertList,conversionListCSV,type ConversionListSettings} from '../lib/conversion-list';
  import {getCategory} from '../data/units';
  import {swapConversionList,type ListSwapMemory} from '../lib/conversion-swap';
+ import {inchListSamples} from '../data/inch-list';
  document.querySelectorAll<HTMLElement>('[data-conversion-list]').forEach(panel=>{
   const root=panel.closest<HTMLElement>('[data-converter]')!;
   const input=panel.querySelector<HTMLTextAreaElement>('[data-list-input]')!;
@@ -44,13 +56,19 @@ const {values,note}=Astro.props;
   const copy=panel.querySelector<HTMLButtonElement>('[data-list-copy]')!;
   const status=panel.querySelector<HTMLElement>('[data-list-status]')!;
   const direction=panel.querySelector<HTMLElement>('[data-list-direction]')!;
+  const inchOptions=panel.querySelector<HTMLFieldSetElement>('[data-list-inch-options]');
+  const inchFractions=panel.querySelector<HTMLInputElement>('[data-list-inch-fractions]');
   const select=(key:string)=>root.querySelector<HTMLSelectElement>(`[data-${key}]`)!.value;
   let settings:ConversionListSettings={category:root.dataset.category!,from:select('from'),to:select('to'),precision:Number(select('precision'))};
   let csv='';
   let swapMemory:ListSwapMemory|null=null;
   let swapError:string|null=null;
   let swapping=false;
+  let revision=0;let copyRequest=0;
   function update(){
+   revision++;
+   settings.inchFormats=Boolean(inchFractions?.checked);
+   if(inchOptions){inchOptions.hidden=settings.from!=='inch';inchOptions.disabled=settings.from!=='inch';}
    const category=getCategory(settings.category);
    const from=category.units.find(unit=>unit.id===settings.from)!;
    const to=category.units.find(unit=>unit.id===settings.to)!;
@@ -69,18 +87,19 @@ const {values,note}=Astro.props;
    }catch(error){status.textContent=error instanceof Error?error.message:'Check the list.';input.setAttribute('aria-invalid','true');}
   }
   input.disabled=false;input.addEventListener('input',()=>{swapMemory=null;swapError=null;update();});
+  inchFractions?.addEventListener('change',()=>{swapMemory=null;swapError=null;update();});
   panel.querySelector<HTMLButtonElement>('[data-list-example]')!.disabled=false;
   panel.querySelector<HTMLButtonElement>('[data-list-clear]')!.disabled=false;
-  panel.querySelector('[data-list-example]')!.addEventListener('click',()=>{swapMemory=null;swapError=null;input.value=(JSON.parse(panel.dataset.example!) as number[]).join('\n');update();input.focus();});
+  panel.querySelector('[data-list-example]')!.addEventListener('click',()=>{swapMemory=null;swapError=null;input.value=(inchFractions?.checked&&settings.from==='inch'?inchListSamples:JSON.parse(panel.dataset.example!) as number[]).join('\n');update();input.focus();});
   panel.querySelector('[data-list-clear]')!.addEventListener('click',()=>{swapMemory=null;swapError=null;input.value='';update();input.focus();});
   root.addEventListener('conversionswap',event=>{
    swapping=true;
    if(swapError)return;
-   try{const next=swapConversionList(input.value,(event as CustomEvent<ConversionListSettings>).detail,swapMemory);input.value=next.text;swapMemory=next.memory;}
+   try{const next=swapConversionList(input.value,{...(event as CustomEvent<ConversionListSettings>).detail,inchFormats:settings.inchFormats},swapMemory);input.value=next.text;swapMemory=next.memory;}
    catch(error){swapMemory=null;swapError=`List was not swapped: ${error instanceof Error?error.message:'Check the values.'} Edit the values in the displayed source unit or clear the list.`;}
   });
-  root.addEventListener('conversionchange',event=>{const next=(event as CustomEvent<ConversionListSettings>).detail;if(!swapping&&(next.category!==settings.category||next.from!==settings.from||next.to!==settings.to)){swapMemory=null;swapError=null;}settings=next;swapping=false;update();});
-  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv);status.textContent='List copied as CSV.';}catch{status.textContent='Copy unavailable. Select and copy the displayed values.';}});
+  root.addEventListener('conversionchange',event=>{const next=(event as CustomEvent<ConversionListSettings>).detail;if(!swapping&&(next.category!==settings.category||next.from!==settings.from||next.to!==settings.to)){swapMemory=null;swapError=null;}settings={...next};swapping=false;update();});
+  copy.addEventListener('click',async()=>{if(!csv)return;const snapshot=csv;const current=revision;const request=++copyRequest;try{await navigator.clipboard.writeText(snapshot);if(current===revision&&request===copyRequest)status.textContent='List copied as CSV.';}catch{if(current===revision&&request===copyRequest)status.textContent='Copy unavailable. Select and copy the displayed values.';}});
   update();
  });
 </script>

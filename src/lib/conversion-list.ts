@@ -1,9 +1,11 @@
 import { convert, formatResult } from "./conversion";
+import { convertInchMeasurement } from "./inch-fractions";
 export interface ConversionListSettings {
   category: string;
   from: string;
   to: string;
   precision: number;
+  inchFormats?: boolean;
 }
 export interface ConversionListRow {
   input: string;
@@ -14,11 +16,13 @@ export interface ConversionListRow {
 export const maximumListRows = 50;
 export const maximumListCharacters = 5000;
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-/** One plain number per nonempty line; validate the entire list before returning results. */
+/** Validate the entire list before returning results; fractional inches require explicit opt-in. */
 export function convertList(
   text: string,
   settings: ConversionListSettings,
 ): ConversionListRow[] {
+  if (settings.inchFormats && settings.category !== "length")
+    throw new Error("Fractional inch lists require length units.");
   if (text.length > maximumListCharacters)
     throw new Error(
       `Use no more than ${maximumListCharacters.toLocaleString("en-US")} characters.`,
@@ -30,6 +34,14 @@ export function convertList(
   if (lines.length > maximumListRows)
     throw new Error(`Use no more than ${maximumListRows} values.`);
   return lines.map(({ input, line }) => {
+    if (settings.inchFormats) {
+      try {
+        const { value, result } = convertInchMeasurement(input, settings.from, settings.to);
+        return { input, value, result, formatted: formatResult(result, settings.precision) };
+      } catch (error) {
+        throw new Error(`Line ${line}: ${error instanceof Error ? error.message : "Check this measurement."}`);
+      }
+    }
     if (!numeric.test(input))
       throw new Error(
         `Line ${line}: use a plain number without unit labels or grouping commas.`,

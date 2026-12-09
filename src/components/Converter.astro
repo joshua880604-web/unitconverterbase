@@ -234,7 +234,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     </a>
   )}
   {sharing && !embedded && <CalculationShare config={sharing} />}
-  {listValues.length > 0 && <ConversionList values={listValues} note={listNote} />}
+  {listValues.length > 0 && <ConversionList values={listValues} note={listNote} allowInchFractions={inchFormats} from={fromId} />}
   <noscript>
     <p class="notice">
       Enable JavaScript for live conversion. The formulas and reference tables
@@ -455,7 +455,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         hint.textContent =
           feetCompound ? "Enter nonnegative whole feet and decimal inches. Inches of 12 or more are included in the total. Use 0 for an unused part." : compound ? "Enter nonnegative whole pounds and ounces. Decimal ounces and amounts of 16 oz or more are supported; extra ounces are included in the total. Use 0 for either empty part." : from.value === defaultFrom && to.value === defaultTo
             ? defaultHint
-            : inchFormats && from.value === "inch" ? "Enter decimal inches, a fraction such as 1/8, or a mixed number such as 1 1/4. Lists still use decimal numbers." : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
+            : inchFormats && from.value === "inch" ? "Enter decimal inches, a fraction such as 1/8, or a mixed number such as 1 1/4. Enable Inch fractions separately in the list to paste fractional rows." : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
       try {
         if (transitionError) throw transitionError;
         if (!compound && !feetCompound && (input.value.trim() === "" || input.validity.badInput))

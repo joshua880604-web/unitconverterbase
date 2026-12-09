@@ -22,11 +22,12 @@ export function swapConversion(value: number, category: string, from: string, to
 
 export interface ListSwapMemory {
   category: string; from: string; to: string; original: string; swapped: string;
+  inchFormats?: boolean;
 }
 export function swapConversionList(text: string, settings: ConversionListSettings, previous?: ListSwapMemory | null) {
   const rows = convertList(text, settings);
   let swapped: string;
-  if (previous && previous.category === settings.category && previous.from === settings.to && previous.to === settings.from && previous.swapped === text) {
+  if (previous && previous.category === settings.category && previous.from === settings.to && previous.to === settings.from && previous.swapped === text && Boolean(previous.inchFormats) === Boolean(settings.inchFormats)) {
     swapped = previous.original;
   } else {
     let index = 0;
@@ -34,8 +35,8 @@ export function swapConversionList(text: string, settings: ConversionListSetting
       const trimmed = line.trim();
       if (!trimmed) return line;
       const row = rows[index++];
-      return line.replace(trimmed, String(swapConversion(row.value, settings.category, settings.from, settings.to).value));
+      return line.replace(trimmed, String(settings.inchFormats ? row.result : swapConversion(row.value, settings.category, settings.from, settings.to).value));
     }).join("\n");
   }
-  return { text: swapped, memory: { category: settings.category, from: settings.from, to: settings.to, original: text, swapped } satisfies ListSwapMemory };
+  return { text: swapped, memory: { category: settings.category, from: settings.from, to: settings.to, original: text, swapped, ...(settings.inchFormats ? { inchFormats: true } : {}) } satisfies ListSwapMemory };
 }

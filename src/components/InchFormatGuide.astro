@@ -22,7 +22,7 @@ const inputs = ["1/8", "1 1/4", "½"].map(value => ({ value, result: convertInch
     <div class="format-actions">{inputs.map(sample => <button type="button" class="geometry-button" data-inch-format-example data-case-value={sample.result / 25.4} data-inch-entry={sample.value} disabled>Use {sample.value} in → {formatResult(sample.result, 6)} mm</button>)}</div>
     <p>A zero denominator, an incomplete fraction, unit labels, and expressions such as <code>1+1/4</code> are rejected. Use a space in a mixed number, not a hyphen. The calculator never evaluates program code.</p>
     <p>The exact factor is 25.4 mm per inch. Fractions are kept through this calculation before the numeric result is displayed: 1/8 inch equals 3.175 mm and 1 1/4 inches equals 31.75 mm. A repeating result, such as 1/3 inch, still needs final display rounding.</p>
-    <p>Only the main input parses fractions. Convert a list still expects plain decimal numbers, so use 0.125 for 1/8 and 1.25 for 1 1/4. For a ruler-style result in the other direction, use <a href="/length/mm-to-inches/#inch-formats">Millimeters to fractional inches</a>.</p>
+    <p>To paste several fractional measurements, open Convert a list and enable Inch fractions with Inches selected as the source. Enter one dimension per line, such as 1/8, 1 1/4 or ½. Decimal values can be mixed in. CSV keeps the entered notation and decimal results; it does not apply ruler rounding. For a ruler-style result in the other direction, use <a href="/length/mm-to-inches/#inch-formats">Millimeters to fractional inches</a>.</p>
   </>}
 </section>
 <style>
