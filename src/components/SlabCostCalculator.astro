@@ -270,6 +270,8 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     const product = root.querySelector<HTMLSelectElement>("[data-slab-product]")!;
     const status = root.querySelector<HTMLElement>("[data-status]")!;
     let copyText = "";
+    let revision = 0;
+    let copyRequest = 0;
     const importNotice = root.querySelector<HTMLElement>("[data-slab-import]")!;
     function input(key: string) {
       return root!.querySelector<HTMLInputElement>(`[data-${key}]`)!;
@@ -343,6 +345,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     const money = (value: number) =>
       value.toLocaleString("en-US", { style: "currency", currency: "USD" });
     function update() {
+      revision++;
       configure();
       root!
         .querySelectorAll("[aria-invalid]")
@@ -571,10 +574,16 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
       input(key).addEventListener("input", update);
     precision.addEventListener("change", update);
     copy.addEventListener("click", async () => {
+      if (copy.disabled || !copyText) return;
+      const text = copyText;
+      const current = revision;
+      const request = ++copyRequest;
       try {
-        await navigator.clipboard.writeText(copyText);
+        await navigator.clipboard.writeText(text);
+        if (current !== revision || request !== copyRequest) return;
         message.textContent = "Estimate copied.";
       } catch {
+        if (current !== revision || request !== copyRequest) return;
         message.textContent =
           "Copy is unavailable. Select and copy the displayed estimate.";
       }

@@ -141,7 +141,7 @@ import { dimensionUnits } from "../data/geometry-units";
       <output data-result></output>
       <span data-result-unit>blocks</span>
       <button type="button" class="copy-button" data-copy>
-        Copy total <span aria-hidden="true">⧉</span>
+        <span data-copy-label>Copy total</span> <span aria-hidden="true">⧉</span>
       </button>
     </div>
     <p data-secondary></p>
@@ -173,6 +173,7 @@ import { dimensionUnits } from "../data/geometry-units";
   </noscript>
 </section>
 <style>
+  .copy-button [data-copy-label] { margin-left: 0; }
   .block-hint {
     margin: 12px 0;
     font-size: 12px;
@@ -209,6 +210,7 @@ import { dimensionUnits } from "../data/geometry-units";
     const original = sections.innerHTML;
     const add = root.querySelector<HTMLButtonElement>("[data-add]")!;
     const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const copyLabel = copy.querySelector<HTMLElement>("[data-copy-label]")!;
     const result = root.querySelector<HTMLElement>("[data-result]")!;
     const resultUnit = root.querySelector<HTMLElement>("[data-result-unit]")!;
     const secondary = root.querySelector<HTMLElement>("[data-secondary]")!;
@@ -220,6 +222,8 @@ import { dimensionUnits } from "../data/geometry-units";
     const basis = root.querySelector<HTMLSelectElement>("[data-block-basis]")!;
     const status = root.querySelector<HTMLElement>("[data-status]")!;
     let copyText = "";
+    let revision = 0;
+    let copyRequest = 0;
     function field(key: string) {
       return root!.querySelector<HTMLInputElement>(`[data-block-${key}]`)!;
     }
@@ -276,6 +280,8 @@ import { dimensionUnits } from "../data/geometry-units";
         : "Nominal module dimensions already include joints. Do not add a joint again. The starting example is a 16 in × 8 in face module.";
     }
     function update() {
+      revision++;
+      copyLabel.textContent = "Copy total";
       root!
         .querySelectorAll("[aria-invalid]")
         .forEach((input) => input.removeAttribute("aria-invalid"));
@@ -463,13 +469,20 @@ import { dimensionUnits } from "../data/geometry-units";
     root.querySelector("[data-block-unit]")!.addEventListener("change", update);
     precision.addEventListener("change", update);
     copy.addEventListener("click", async () => {
+      if (copy.disabled || !copyText) return;
+      const text = copyText;
+      const current = revision;
+      const request = ++copyRequest;
+      copyLabel.textContent = "Copy total";
       try {
-        await navigator.clipboard.writeText(copyText);
-        copy.textContent = "Copied";
+        await navigator.clipboard.writeText(text);
+        if (current !== revision || request !== copyRequest) return;
+        copyLabel.textContent = "Copied";
         setTimeout(() => {
-          copy.textContent = "Copy total";
+          if (current === revision && request === copyRequest) copyLabel.textContent = "Copy total";
         }, 1400);
       } catch {
+        if (current !== revision || request !== copyRequest) return;
         message.textContent =
           "Copy is unavailable in this browser. Select and copy the displayed result.";
       }

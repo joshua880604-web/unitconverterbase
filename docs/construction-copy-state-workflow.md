@@ -1,0 +1,11 @@
+# Construction clipboard feedback follows current inputs
+
+Browser reproductions showed that Board Foot and Concrete Slab Cost could replace a current required-input error with a success message from an older clipboard request. Square Footage could show Total copied to clipboard after its current inputs became invalid. The shared GeometryCalculator, BoardFootCalculator, SlabCostCalculator and BlockWallCalculator now guard clipboard completion by calculation revision and request sequence, covering 12 existing construction tool pages.
+
+Each calculation update invalidates pending success/failure feedback before reading active inputs, including GeometryCalculator's early return for gravel stock modes. A copy starts only while the current result is valid, snapshots its text and updates feedback only if the calculation and request are still current. Clearing inputs, recovering values, switching units/precision, resetting or starting a newer copy prevents an older request from overwriting current feedback. Existing arithmetic, payload text, validation and current-request manual-copy fallbacks remain.
+
+The block-wall button changes only a labelled span, preserving its aria-hidden icon. Calculation updates and new requests restore its default label; the delayed reset belongs to the same revision/request as the success that scheduled it. An older timer cannot erase a newer Copied label. The label span retains the previous spacing.
+
+No tools, routes, dependencies, analytics events or backend services are added. The site remains at 49 tools, 60 canonical content URLs and 64 generated HTML documents. Asphalt, Millings and Sand already have equivalent request/revision protection and are unchanged.
+
+The new browser suite controls deferred clipboard promises on every affected page. It checks stale success/failure after required-input errors, blocked invalid programmatic copies, recovery, precision and unit changes, latest-request ordering, current failure handling and resets. Controlled clock checks cover overlapping block-wall reset timers, immediate label restoration on invalid inputs and icon preservation. Mobile result cards are checked in Day/Night. Existing core and full browser suites verify unchanged calculation accuracy, layouts, payload contents, SEO, other tools and gravel stock modes.

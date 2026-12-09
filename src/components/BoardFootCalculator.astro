@@ -56,6 +56,8 @@ import BoardFootRow from './BoardFootRow.astro';
     const status = root.querySelector<HTMLElement>("[data-status]")!;
     const precision = root.querySelector<HTMLSelectElement>("[data-precision]")!;
     let copyText = "";
+    let revision = 0;
+    let copyRequest = 0;
     const rows = () => [
       ...boards.querySelectorAll<HTMLElement>("[data-board-row]"),
     ];
@@ -102,6 +104,7 @@ import BoardFootRow from './BoardFootRow.astro';
       };
     }
     function update() {
+      revision++;
       const list = rows();
       add.disabled = list.length >= 20;
       list.forEach((row, i) => {
@@ -219,10 +222,16 @@ import BoardFootRow from './BoardFootRow.astro';
         });
       });
     copy.addEventListener("click", async () => {
+      if (copy.disabled || !copyText) return;
+      const text = copyText;
+      const current = revision;
+      const request = ++copyRequest;
       try {
-        await navigator.clipboard.writeText(copyText);
+        await navigator.clipboard.writeText(text);
+        if (current !== revision || request !== copyRequest) return;
         message.textContent = "Lumber list copied.";
       } catch {
+        if (current !== revision || request !== copyRequest) return;
         message.textContent =
           "Copy is unavailable. Select and copy the displayed results.";
       }

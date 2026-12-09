@@ -363,6 +363,8 @@ const concrete = material?.startsWith("concrete-") ?? false;
                   ? "Area"
                   : "Section";
     let copyText = "";
+    let revision = 0;
+    let copyRequest = 0;
     const stockController = gravel ? installGravelStock(root, update) : undefined;
     const costNext = root.querySelector<HTMLButtonElement>(
       "[data-slab-cost-next]",
@@ -590,6 +592,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
           };
     }
     function update() {
+      revision++;
       stockController?.sync();
       if (stockController?.active) { copyText = stockController.update(); return; }
       nextUrl = "";
@@ -1128,10 +1131,16 @@ const concrete = material?.startsWith("concrete-") ?? false;
       sections.querySelector<HTMLElement>("input")?.focus();
     });
     copy.addEventListener("click", async () => {
+      if (copy.disabled || !copyText) return;
+      const text = copyText;
+      const current = revision;
+      const request = ++copyRequest;
       try {
-        await navigator.clipboard.writeText(copyText);
+        await navigator.clipboard.writeText(text);
+        if (current !== revision || request !== copyRequest) return;
         status.textContent = "Total copied to clipboard";
       } catch {
+        if (current !== revision || request !== copyRequest) return;
         status.textContent =
           "Copy unavailable. Select the total to copy it manually.";
       }
