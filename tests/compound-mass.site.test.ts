@@ -211,7 +211,9 @@ try {
   assert.match(await fallback.locator("#pounds-ounces").innerText(), /680\.388555 g/);
   await fallbackContext.close();
   await page.goto(base + "/weight/kg-to-lbs/");
-  assert.equal(await resultModes.count(), 0);
+  assert.equal(await resultModes.count(), 1);
+  assert.equal(await decimalResult.isChecked(), true);
+  assert.match(await page.locator("#pounds-ounces-result h2").innerText(), /kilograms/);
   assert.deepEqual(errors, []);
   console.log("PASS: compound gram/pound input and output, normalized ounce carry, zero/range/precision handling, full-value swaps and mode resets, guide/card loads, independent decimal CSV, clipboard success/failure/stale guards, local calculations, static guides/FAQ/no-JS and Day/Night at seven widths.");
 } finally { await browser.close(); }

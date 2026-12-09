@@ -123,7 +123,7 @@ export const tools: Tool[] = [
     from: "kg",
     to: "lb",
     description:
-      "Convert kilograms to pounds for body weight, luggage, and shipping. Includes an accurate calculator, formula, and reference table.",
+      "Convert kg to lbs as decimal pounds or pounds and ounces. Adjust precision, copy results, and use conversion tables, loadable examples and decimal lists.",
     formula: "pounds = kilograms ÷ 0.45359237",
     example: "A 23 kg bag weighs approximately 50.7063 lb.",
     note: "The pound used here is the international avoirdupois pound, defined as exactly 0.45359237 kilograms. Shipping weight limits may use their own rounding rules.",

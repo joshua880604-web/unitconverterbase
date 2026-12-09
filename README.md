@@ -406,3 +406,7 @@ All 34 unit-conversion pages can copy a link to their original main input, units
 ## Fractional inch workflows
 
 The existing mm to inches and inches to mm pages support ruler fractions and direct fractional measurements. See [the inch format workflow](docs/inch-format-workflow.md) for grammar, rounding/error definitions, list isolation, swap/share behavior and verification.
+
+## Kilograms to pounds and ounces
+
+The existing kg to lbs page offers Decimal pounds and Pounds + ounces results. A source-aware guide provides loadable kilogram examples and a two-decimal carry comparison; swaps and sharing retain the original mass, while lists/CSV remain decimal records. See [the kilogram compound workflow](docs/kg-compound-workflow.md).

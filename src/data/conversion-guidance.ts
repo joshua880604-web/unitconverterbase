@@ -171,7 +171,7 @@ export const conversionGuidance = {
     title: "Read decimal pounds and compare limits carefully",
     paragraphs: [
       "This tool uses avoirdupois pounds of mass: one pound is exactly 0.45359237 kg. The shortcut kg × 2.2 is approximate. Use the full conversion when checking a limit or comparing records, then choose an appropriate final display precision.",
-      "Decimal pounds are not pounds followed by ounces. For example, 10.5 lb means 10 lb 8 oz because the fractional 0.5 pound is multiplied by 16. It does not mean 10 lb 5 oz. This converter’s result remains in decimal pounds.",
+      "Decimal pounds are not pounds followed by ounces. For example, 10.5 lb means 10 lb 8 oz because the fractional 0.5 pound is multiplied by 16. It does not mean 10 lb 5 oz. Choose Pounds + ounces to see both parts. Decimal places rounds the remaining ounces and carries a rounded 16 oz into the next whole pound, without changing the original kilogram value.",
       "A converted reading and a carrier’s permitted limit are separate facts. A 23 kg reading is about 50.7063 lb and is above 50 lb; rounding it for display does not change that comparison. Use the stated limit and weighing procedure for your actual booking. For several readings, the list converts each entry independently and does not add their weights.",
     ],
   },

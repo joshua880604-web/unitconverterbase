@@ -1,23 +1,42 @@
 ---
-import { compoundMassExamples } from "../data/compound-mass";
+import { compoundMassExamples, kilogramCompoundExamples, kilogramCarryExample } from "../data/compound-mass";
 import { convert, formatResult } from "../lib/conversion";
 import { formatPoundsOunces } from "../lib/pounds-ounces";
+import { decimal, subtract, multiply, fractionNumber } from "../lib/decimal-fraction";
+interface Props { source?: "g" | "kg"; }
+const { source = "g" } = Astro.props;
+const kilograms = source === "kg";
+const sourceName = kilograms ? "Kilograms" : "Grams";
+const examples = kilograms ? kilogramCompoundExamples.map(example => ({ value: example.kilograms, label: example.label })) : compoundMassExamples.map(example => ({ value: example.grams, label: example.label }));
+const sample = kilograms ? 1 : 500;
+const samplePounds = convert(sample, "weight", source, "lb");
+const carry = kilogramCarryExample;
+const carryPounds = convert(carry.kilograms, "weight", "kg", "lb");
+const roundedKilograms = convert(carry.roundedPounds, "weight", "lb", "kg");
+const differenceGrams = fractionNumber(multiply(subtract(decimal(roundedKilograms), decimal(carry.kilograms)), decimal(1000)));
 ---
 <section id="pounds-ounces-result" class="section" aria-labelledby="pounds-ounces-result-title">
-  <h2 id="pounds-ounces-result-title">Read grams as pounds and ounces</h2>
+  <h2 id="pounds-ounces-result-title">Read {kilograms ? "kilograms" : "grams"} as pounds and ounces</h2>
   <p>Choose Pounds + ounces under Result format while Pounds is the destination. The whole-pound part stays separate and the fractional pound is multiplied by 16 to find the remaining ounces. These are avoirdupois weight ounces, not fluid ounces.</p>
-  <div class="formula">decimal lb = g ÷ 453.59237<br />remaining oz = (decimal lb − whole lb) × 16</div>
-  <p>A 500 g package is approximately {formatResult(convert(500, "weight", "g", "lb"), 10)} decimal pounds, or {formatPoundsOunces(convert(500, "weight", "g", "lb"), 6)}. Read the full lb and oz labels; the digits after the decimal point in pounds are not an ounce amount.</p>
+  <div class="formula">decimal lb = {source} ÷ {kilograms ? "0.45359237" : "453.59237"}<br />remaining oz = (decimal lb − whole lb) × 16</div>
+  <p>{kilograms ? "A 1 kg measurement" : "A 500 g package"} is approximately {formatResult(samplePounds, 10)} decimal pounds, or {formatPoundsOunces(samplePounds, 6)}. Read the full lb and oz labels; the digits after the decimal point in pounds are not an ounce amount.</p>
   <div class="mixed-examples">
-    {compoundMassExamples.map(example => (
-      <article data-mixed-example={example.grams}>
+    {examples.map(example => (
+      <article data-mixed-example={example.value}>
         <h3>{example.label}</h3>
-        <p>{example.grams} g ≈ <strong>{formatPoundsOunces(convert(example.grams, "weight", "g", "lb"), 6)}</strong></p>
-        <button type="button" class="geometry-button" data-reference-value data-case-value={example.grams} data-case-output="compound" disabled>Use pounds + ounces result</button>
+        <p>{example.value} {source} ≈ <strong>{formatPoundsOunces(convert(example.value, "weight", source, "lb"), 6)}</strong></p>
+        <button type="button" class="geometry-button" data-reference-value data-case-value={example.value} data-case-output="compound" disabled>Use pounds + ounces result</button>
       </article>
     ))}
   </div>
-  <p>These fixed examples use six decimal places for ounces. Loading an example restores Grams → Pounds and the compound result format while retaining your current precision and list text. Decimal places rounds the ounce field; a rounded 16 oz carries into the next whole pound. Swap still uses the unrounded converted mass.</p>
+  <p>These fixed examples use six decimal places for ounces. Loading an example restores {sourceName} → Pounds and the compound result format while retaining your current precision and list text. Decimal places rounds the ounce field; a rounded 16 oz carries into the next whole pound. Swap still uses the unrounded converted mass.</p>
+  {kilograms && <>
+    <h3>When ounce rounding carries into the next pound</h3>
+    <p>A {carry.kilograms} kg record is approximately {formatResult(carryPounds, 10)} lb. At {carry.precision} ounce decimal places, its display is <strong>{formatPoundsOunces(carryPounds, carry.precision)}</strong>. The ounces round up to 16 and carry into the next pound; the original mass remains {carry.kilograms} kg.</p>
+    <button type="button" class="geometry-button" data-reference-value data-kg-carry data-case-value={carry.kilograms} data-case-output="compound" data-case-precision={carry.precision} disabled>Load carry example ({carry.precision} decimal places)</button>
+    <p>Typing the rounded label as a new {carry.roundedPounds} lb measurement gives {formatResult(roundedKilograms, 8)} kg, which is {formatResult(differenceGrams, 6)} g more than the original. Swap and the calculation-sharing link retain the original value. This example button explicitly selects {carry.precision} decimal places, also updating the list's display precision; your list text stays in place.</p>
+    <p>For the opposite direction with separate pound and ounce inputs, use <a href="/weight/lbs-to-kg/#pounds-ounces">Pounds and ounces to kg</a>. For a gram reading, use <a href="/weight/grams-to-pounds/#pounds-ounces-result">Grams to pounds and ounces</a>.</p>
+  </>}
   <p>Compound display supports nonnegative masses within the safe whole-pound range. Use Decimal pounds for signed differences or larger values. The list and CSV always use the selected single unit, independently of the main result format. Choose adequate precision before copying a measurement for later use.</p>
 </section>
 <style>

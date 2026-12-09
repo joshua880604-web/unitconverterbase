@@ -269,18 +269,20 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "kg-to-lbs": {
     primaryKeyword: "kg to lbs",
+    allowPoundsOuncesResult: true,
     interactiveTable: true,
-    aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs"],
+    aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs", "kg to pounds and ounces", "kg to lbs and oz", "kg to lbs oz", "kilograms to pounds and ounces", "kg to lb and oz"],
     listValues: [23, 32, 60, 80],
+    listNote: "Enter kilogram measurements as plain numbers, one per line. The list and CSV use the selected single-unit decimal result, independently of the main Pounds + ounces format. Each record remains separate; the list does not total weights or apply carrier billing increments.",
     guidance: conversionGuidance.kg,
     introduction:
-      "Express a kilogram mass in avoirdupois pounds for luggage, equipment specifications, or personal weight records. The calculator applies the full pound definition before rounding the displayed result.",
+      "Express a kilogram mass as decimal avoirdupois pounds or as whole pounds plus remaining weight ounces. Use the format requested by your record while keeping the original kilogram reading separate from its rounded display.",
     inputHint:
-      "Enter kilograms, such as 23 for a bag or 80 for a weight record.",
+      "Enter kilograms, such as 23 for a bag or 80 for a weight record. With Pounds as the destination, choose Decimal pounds or Pounds + ounces.",
     steps: [
       "Enter the kilogram value with Kilograms selected as the source.",
-      "Keep Pounds as the destination and read the result.",
-      "Adjust decimal places for display. For a stated limit, compare values before rounding.",
+      "Keep Pounds as the destination. Choose Decimal pounds or Pounds + ounces under Result format.",
+      "Decimal places rounds the pound value or the remaining ounces respectively. Copy includes units. For a stated limit, compare values before rounding.",
     ],
     quickValues: [10, 23, 32, 60, 80, 100],
     cases: [
@@ -305,7 +307,15 @@ export const toolContent: Record<string, ToolContent> = {
       {
         question: "Can I convert a list of kilogram measurements?",
         answer:
-          "Yes. Convert a list accepts up to 50 plain numbers, one per line, and converts each separately using the selected unit pair. It does not total their weights. Changing display precision updates the list, and Copy CSV includes the displayed rounded results.",
+          "Yes. Convert a list accepts up to 50 plain numbers, one per line, and converts each separately using the selected unit pair. Choosing Pounds + ounces for the main result does not change the list's decimal pound values or CSV unit headers. The list does not total weights; changing decimal places updates its displayed results.",
+      },
+      {
+        question: "How do I convert kg to pounds and ounces?",
+        answer: "Keep Kilograms as the source and Pounds as the destination, then choose Pounds + ounces under Result format. The calculator divides kg by 0.45359237, keeps the whole pounds and multiplies the remaining fractional pound by 16. For example, 1 kg is about 2 lb 3.273962 oz. These are weight ounces, not fluid ounces.",
+      },
+      {
+        question: "Why can rounded ounces add a pound to the result?",
+        answer: "Sixteen ounces equal one pound. If the remaining ounce field rounds to 16, the display carries one pound and shows 0 oz. For example, 0.9071 kg displays as 2 lb 0 oz at two ounce decimal places, while the original mass is slightly below 2 lb. Swap and a shared calculation retain the original value; do not use a rounded label to decide a close weight-limit comparison.",
       },
       {
         question: "Should I round a luggage weight before comparing a limit?",
