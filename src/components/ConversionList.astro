@@ -18,7 +18,9 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
   <button type="button" class="geometry-button" data-list-example disabled>Try a sample list</button>
   <button type="button" class="geometry-button" data-list-clear disabled>Clear list</button>
   <button type="button" class="geometry-button" data-list-copy disabled>Copy CSV</button>
+  <button type="button" class="geometry-button" data-list-download disabled>Download CSV</button>
  </div>
+ <p class="list-help">Copy or download the displayed results with unit headers. Downloads are created on your device using UTF-8 so symbols such as ½ and °C are preserved.</p>
  <p class="list-direction" data-list-direction></p>
  <ol class="list-rows" data-list-rows aria-label="Converted values"></ol>
  <p class="list-status" data-list-status role="status" aria-live="polite">Enter values to convert a list.</p>
@@ -54,6 +56,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
   const input=panel.querySelector<HTMLTextAreaElement>('[data-list-input]')!;
   const rows=panel.querySelector<HTMLOListElement>('[data-list-rows]')!;
   const copy=panel.querySelector<HTMLButtonElement>('[data-list-copy]')!;
+  const download=panel.querySelector<HTMLButtonElement>('[data-list-download]')!;
   const status=panel.querySelector<HTMLElement>('[data-list-status]')!;
   const direction=panel.querySelector<HTMLElement>('[data-list-direction]')!;
   const inchOptions=panel.querySelector<HTMLFieldSetElement>('[data-list-inch-options]');
@@ -64,7 +67,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
   let swapMemory:ListSwapMemory|null=null;
   let swapError:string|null=null;
   let swapping=false;
-  let revision=0;let copyRequest=0;
+  let revision=0;let exportRequest=0;
   function update(){
    revision++;
    settings.inchFormats=Boolean(inchFractions?.checked);
@@ -73,7 +76,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
    const from=category.units.find(unit=>unit.id===settings.from)!;
    const to=category.units.find(unit=>unit.id===settings.to)!;
    direction.textContent=`${from.name} (${from.symbol}) → ${to.name} (${to.symbol}) · ${settings.precision} decimal places`;
-   rows.replaceChildren();copy.disabled=true;csv='';input.removeAttribute('aria-invalid');
+   rows.replaceChildren();copy.disabled=true;download.disabled=true;csv='';input.removeAttribute('aria-invalid');
    try{
     if(swapError)throw new Error(swapError);
     const converted=convertList(input.value,settings);
@@ -82,7 +85,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
      source.textContent=`${row.input} ${from.symbol}`;arrow.textContent='→';arrow.setAttribute('aria-hidden','true');target.textContent=`${row.formatted} ${to.symbol}`;
      item.append(source,arrow,target);rows.append(item);
     }
-    if(converted.length){csv=conversionListCSV(converted,`${from.name} (${from.symbol})`,`${to.name} (${to.symbol})`);copy.disabled=false;status.textContent=`${converted.length} ${converted.length===1?'value':'values'} converted. Copy CSV includes these displayed results.`;}
+    if(converted.length){csv=conversionListCSV(converted,`${from.name} (${from.symbol})`,`${to.name} (${to.symbol})`);copy.disabled=false;download.disabled=false;status.textContent=`${converted.length} ${converted.length===1?'value':'values'} converted. CSV exports include these displayed results.`;}
     else status.textContent='Enter values to convert a list.';
    }catch(error){status.textContent=error instanceof Error?error.message:'Check the list.';input.setAttribute('aria-invalid','true');}
   }
@@ -99,7 +102,21 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
    catch(error){swapMemory=null;swapError=`List was not swapped: ${error instanceof Error?error.message:'Check the values.'} Edit the values in the displayed source unit or clear the list.`;}
   });
   root.addEventListener('conversionchange',event=>{const next=(event as CustomEvent<ConversionListSettings>).detail;if(!swapping&&(next.category!==settings.category||next.from!==settings.from||next.to!==settings.to)){swapMemory=null;swapError=null;}settings={...next};swapping=false;update();});
-  copy.addEventListener('click',async()=>{if(!csv)return;const snapshot=csv;const current=revision;const request=++copyRequest;try{await navigator.clipboard.writeText(snapshot);if(current===revision&&request===copyRequest)status.textContent='List copied as CSV.';}catch{if(current===revision&&request===copyRequest)status.textContent='Copy unavailable. Select and copy the displayed values.';}});
+  copy.addEventListener('click',async()=>{if(!csv)return;const snapshot=csv;const current=revision;const request=++exportRequest;try{await navigator.clipboard.writeText(snapshot);if(current===revision&&request===exportRequest)status.textContent='List copied as CSV.';}catch{if(current===revision&&request===exportRequest)status.textContent='Copy unavailable. Use Download CSV or select and copy the displayed values.';}});
+  download.addEventListener('click',()=>{
+   if(!csv)return;
+   exportRequest++;
+   let url:string|undefined;let link:HTMLAnchorElement|undefined;
+   try{
+    const category=getCategory(settings.category);
+    const from=category.units.find(unit=>unit.id===settings.from)!;
+    const to=category.units.find(unit=>unit.id===settings.to)!;
+    url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'}));
+    link=document.createElement('a');link.href=url;link.download=`${category.id}-${from.id}-to-${to.id}.csv`;link.hidden=true;
+    panel.append(link);link.click();status.textContent='CSV download started.';
+   }catch{status.textContent='Download unavailable. Use Copy CSV or select and copy the displayed values.';}
+   finally{link?.remove();if(url){const completedURL=url;setTimeout(()=>URL.revokeObjectURL(completedURL),1000);}}
+  });
   update();
  });
 </script>
