@@ -1,8 +1,8 @@
 ---
 import { inchFractionReferences, inchToleranceReference } from "../data/inch-ounce-reference";
 import { formatResult } from "../lib/conversion";
-interface Props { target?: "cm" | "mm"; }
-const { target = "mm" } = Astro.props;
+interface Props { target?: "cm" | "mm"; directInput?: boolean; }
+const { target = "mm", directInput = false } = Astro.props;
 const centimeters = target === "cm";
 const targetName = centimeters ? "Centimeters" : "Millimeters";
 const factor = centimeters ? 2.54 : 25.4;
@@ -14,7 +14,7 @@ const convertedMaximum = centimeters ? tolerance.maximumCentimeters : tolerance.
 ---
 <section id="inch-fractions" class="section" aria-labelledby="inch-fractions-title">
   <h2 id="inch-fractions-title">Read fractional and mixed inch measurements</h2>
-  <p>For a fraction, divide its numerator by its denominator. For a mixed number, add that fraction to the whole inches: 1¼ inches = 1 + ¼ = 1.25 inches. Enter a decimal in the calculator or choose a reference below; the number field and list do not parse slash expressions such as 1/4.</p>
+  <p>For a fraction, divide its numerator by its denominator. For a mixed number, add that fraction to the whole inches: 1¼ inches = 1 + ¼ = 1.25 inches. {directInput ? "The main input also accepts 1/4 and 1 1/4 directly. The list still uses decimal numbers. The references below load decimal equivalents." : "Enter a decimal in the calculator or choose a reference below; the number field and list do not parse slash expressions such as 1/4."}</p>
   <div class="inch-fractions">
     {inchFractionReferences.map(reference => (
       <article data-inch-fraction={reference.value}>

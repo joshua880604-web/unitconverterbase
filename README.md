@@ -402,3 +402,7 @@ Fahrenheit to Celsius and both Celsius/Kelvin directions add lists, CSV and load
 ## Calculation links, social sharing and embedded tools
 
 All 34 unit-conversion pages can copy a link to their original main input, units, precision and compound format, with optional system sharing and WhatsApp/Facebook/X links. Normal pages include a brand image for Open Graph and X Cards. The cm-to-inches, lbs-to-kg and Fahrenheit-to-Celsius tools also offer responsive iframe code. Their three dedicated embed views are excluded from the sitemap, use noindex and the full-tool canonical, and omit GA4. There are still 60 canonical content pages and 49 tools; static output adds three embed documents beside the custom 404. See `docs/calculation-sharing-workflow.md` for the payload contract, privacy, controls and checks.
+
+## Fractional inch workflows
+
+The existing mm to inches and inches to mm pages support ruler fractions and direct fractional measurements. See [the inch format workflow](docs/inch-format-workflow.md) for grammar, rounding/error definitions, list isolation, swap/share behavior and verification.

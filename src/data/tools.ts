@@ -74,7 +74,7 @@ export const tools: Tool[] = [
     from: "mm",
     to: "inch",
     description:
-      "Convert millimeters to decimal inches for parts, tools, and technical dimensions. Includes the formula, examples, and a common conversion table.",
+      "Convert mm to decimal or fractional inches. Choose a 1/16, 1/32 or 1/64 inch step, check the rounding error, and use examples, lists and a conversion table.",
     formula: "inches = millimeters ÷ 25.4",
     example: "A 10 mm dimension equals 10 ÷ 25.4 = 0.393701 inches.",
     note: "Decimal inches help compare metric dimensions, but a nearby fractional tool size may have a different fit. Check the original tolerance before selecting hardware.",
@@ -87,7 +87,7 @@ export const tools: Tool[] = [
       {
         question: "Does this give fractional inches?",
         answer:
-          "The calculator returns decimal inches. For a fractional specification, round to the required denominator and check that the rounding fits your tolerance.",
+          "Yes. Choose Fractional inches, then select the nearest 1/16, 1/32 or 1/64 inch. The reduced fraction includes a millimeter difference so you can check the rounding against your tolerance. Decimal inches remains available, and lists export decimal results.",
       },
     ],
   },
@@ -505,10 +505,10 @@ export const tools: Tool[] = [
     to: "mm",
     tableValues: [0.125, 0.25, 0.5, 1, 2, 6, 12],
     description:
-      "Convert inches to mm with live results, lists, CSV and loadable fractional-inch examples. Follow mixed inch measurements and a worked drawing-tolerance interval.",
+      "Convert inches to mm with decimal, fraction or mixed-number input. Type 1/8 or 1 1/4 directly, check the formula and tolerance examples, or export decimal lists.",
     formula: "millimeters = inches × 25.4",
     example: "A 0.5 inch thickness equals 0.5 × 25.4 = 12.7 mm.",
-    note: "One international inch is exactly 25.4 millimeters. Convert a fractional-inch dimension to a decimal before entering it, and retain sufficient precision for the specified tolerance.",
+    note: "One international inch is exactly 25.4 millimeters. The main input parses fractions directly; lists use decimal numbers. Retain sufficient precision for the specified tolerance.",
     faq: [
       {
         question: "How many millimeters are in one inch?",

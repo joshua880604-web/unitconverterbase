@@ -8,5 +8,6 @@ export function shareConfig(tool: Tool, content: ToolContent): ShareConfig {
     category: tool.category, height: tool.presentation === "height",
     poundInput: !!content.allowPoundsOunces, poundOutput: !!content.allowPoundsOuncesResult,
     feet: !!content.feetMeterGuide,
+    inchFormats: !!content.inchFormats,
     ...(embedSlugs.some(slug => slug === tool.slug) ? { embedPath: `/embed/${tool.category}/${tool.slug}/`, embedHeight: tool.slug === "lbs-to-kg" ? 820 : 650 } : {}) };
 }

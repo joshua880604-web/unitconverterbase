@@ -1,0 +1,37 @@
+---
+import { fractionalInches, convertInchMeasurement } from "../lib/inch-fractions";
+import { formatResult } from "../lib/conversion";
+interface Props { fromMillimeters: boolean; }
+const { fromMillimeters } = Astro.props;
+const samples = [6, 8, 12, 25.4].map(value => ({ value, ...fractionalInches(String(value), "mm", 64) }));
+const inputs = ["1/8", "1 1/4", "½"].map(value => ({ value, result: convertInchMeasurement(value, "inch", "mm").result }));
+---
+<section id="inch-formats" class="section" aria-labelledby="inch-formats-title">
+  <h2 id="inch-formats-title">{fromMillimeters ? "Convert millimeters to fractional inches" : "Type a fractional inch measurement directly"}</h2>
+  {fromMillimeters ? <>
+    <p>Choose Fractional inches in the calculator, then select the nearest 1/16, 1/32 or 1/64 inch. The result is reduced to its simplest fraction; a fraction reaching the next whole inch carries into that inch. An approximation is marked ≈. Decimal places affects decimal displays and lists; the fraction step controls ruler rounding.</p>
+    <p>For a step of 1/d inch, divide the millimeters by 25.4, multiply by d, round to the nearest whole tick, and divide the ticks by d. Exact half-step ties round away from zero. This is a ruler rounding rule, not a tolerance or a recommended substitute part.</p>
+    <div class="format-table"><table><caption>Examples at the nearest 1/64 inch</caption><thead><tr><th>Input</th><th>Fraction result</th><th>Difference in mm</th></tr></thead><tbody>
+      {samples.map(sample => <tr><td><button class="geometry-button" type="button" data-inch-format-example data-case-value={sample.value} data-inch-grid="64" disabled>Use {sample.value} mm</button></td><td>{sample.exact ? "" : "≈ "}{sample.label} in</td><td>{sample.differenceMillimeters > 0 ? "+" : ""}{formatResult(sample.differenceMillimeters, 6)}</td></tr>)}
+    </tbody></table></div>
+    <p>Difference means the fraction converted back to millimeters minus the original measurement. For 6 mm, 1/4 inch at the 1/16 step is 0.35 mm larger; 15/64 inch at the 1/64 step is 0.046875 mm smaller. Compare that difference with the allowed tolerance before selecting a size.</p>
+    <p>Swap and calculation sharing use your original measurement, not the displayed fraction. The list and its CSV keep decimal inch results. To enter a fraction in the opposite direction, use <a href="/length/inches-to-mm/#inch-formats">Inches to mm</a>.</p>
+  </> : <>
+    <p>The main input accepts decimal inches (<code>0.125</code>), slash fractions (<code>1/8</code>), improper fractions (<code>5/4</code>) and mixed numbers separated by a space (<code>1 1/4</code>). Common symbols such as <code>½</code>, <code>¼</code> and <code>⅛</code> also work. A minus sign applies to the entire measurement: <code>-1 1/4</code> means −1.25 inches.</p>
+    <div class="format-actions">{inputs.map(sample => <button type="button" class="geometry-button" data-inch-format-example data-case-value={sample.result / 25.4} data-inch-entry={sample.value} disabled>Use {sample.value} in → {formatResult(sample.result, 6)} mm</button>)}</div>
+    <p>A zero denominator, an incomplete fraction, unit labels, and expressions such as <code>1+1/4</code> are rejected. Use a space in a mixed number, not a hyphen. The calculator never evaluates program code.</p>
+    <p>The exact factor is 25.4 mm per inch. Fractions are kept through this calculation before the numeric result is displayed: 1/8 inch equals 3.175 mm and 1 1/4 inches equals 31.75 mm. A repeating result, such as 1/3 inch, still needs final display rounding.</p>
+    <p>Only the main input parses fractions. Convert a list still expects plain decimal numbers, so use 0.125 for 1/8 and 1.25 for 1 1/4. For a ruler-style result in the other direction, use <a href="/length/mm-to-inches/#inch-formats">Millimeters to fractional inches</a>.</p>
+  </>}
+</section>
+<style>
+  p{line-height:1.8;}code{overflow-wrap:anywhere;}
+  .format-table{max-width:100%;overflow-x:auto;margin:20px 0;}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
+  caption{text-align:left;margin-bottom:10px;font-weight:600;color:var(--label-text);}
+  th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--row-border);}
+  th{font-size:12px;color:var(--label-text);}td{overflow-wrap:anywhere;}
+  button{min-height:44px;white-space:normal;text-align:left;max-width:100%;}
+  .format-actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;}
+  @media(max-width:400px){table{font-size:12px;}th,td{padding:10px 4px;}.format-table button{font-size:12px;padding:8px;}}
+</style>

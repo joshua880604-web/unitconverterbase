@@ -14,6 +14,7 @@ import RaceLabelGuide from "../../components/RaceLabelGuide.astro";
 import HeightConverter from "../../components/HeightConverter.astro";
 import HeightFormatGuide from "../../components/HeightFormatGuide.astro";
 import InchFractionGuide from "../../components/InchFractionGuide.astro";
+import InchFormatGuide from "../../components/InchFormatGuide.astro";
 import OunceDefinitionGuide from "../../components/OunceDefinitionGuide.astro";
 import GramOunceGuide from "../../components/GramOunceGuide.astro";
 import FeetMeterGuide from "../../components/FeetMeterGuide.astro";
@@ -69,7 +70,7 @@ const schema = {
   title={content.pageTitle ?? `${tool.seoName ?? tool.name} Converter | Unit Converter Base`}
   description={tool.description}
 >
-  <div class:list={["container", "page-content", { "pound-page": content.allowPoundsOunces || content.allowPoundsOuncesResult || content.feetMeterGuide }]}>
+  <div class:list={["container", "page-content", { "pound-page": content.allowPoundsOunces || content.allowPoundsOuncesResult || content.feetMeterGuide || content.inchFormats }]}>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span>/</span>
@@ -104,6 +105,7 @@ const schema = {
         allowPoundsOunces={content.allowPoundsOunces}
         allowPoundsOuncesResult={content.allowPoundsOuncesResult}
         feetInches={content.feetMeterGuide}
+        inchFormats={content.inchFormats}
         reverseTool={
           reverse ? { href: toolUrl(reverse), label: reverse.name } : undefined
         }
@@ -124,6 +126,7 @@ const schema = {
       {content.raceLabelGuide && <a href="#race-labels">Race mile labels</a>}
       {content.heightFormatGuide && <a href="#height-formats">Height formats</a>}
       {content.inchFractionGuide && <a href="#inch-fractions">Inch fractions and tolerance</a>}
+      {content.inchFormats && <a href="#inch-formats">{tool.from === "mm" ? "Fractional inches" : "Fraction input"}</a>}
       {content.ounceDefinitionGuide && <a href="#ounce-definitions">Ounce definitions</a>}
       {content.gramOunceGuide && <a href="#ounce-records">Ounce records and rounding</a>}
       {content.feetMeterGuide && <a href="#feet-meter-formats">Feet and inches formats</a>}
@@ -161,7 +164,8 @@ const schema = {
         {content.raceDistanceGuide && <RaceDistanceGuide />}
         {content.raceLabelGuide && <RaceLabelGuide />}
         {content.heightFormatGuide && <HeightFormatGuide fromCentimeters={tool.from === "cm"} />}
-        {content.inchFractionGuide && <InchFractionGuide target={tool.to === "cm" ? "cm" : "mm"} />}
+        {content.inchFormats && <InchFormatGuide fromMillimeters={tool.from === "mm"} />}
+        {content.inchFractionGuide && <InchFractionGuide target={tool.to === "cm" ? "cm" : "mm"} directInput={content.inchFormats} />}
         {content.ounceDefinitionGuide && <OunceDefinitionGuide />}
         {content.gramOunceGuide && <GramOunceGuide />}
         {content.feetMeterGuide && <FeetMeterGuide fromMeters={tool.from === "m"} />}

@@ -3,21 +3,24 @@ import { convert, formatResult } from "./conversion";
 import { poundsOuncesToPounds, formatPoundsOunces } from "./pounds-ounces";
 import { feetInchesToFeet, formatFeetInches } from "./feet-inches";
 import { feetAndInchesToCm, cmToFeetAndInches, formatHeight } from "./height";
+import { parseInchInput, convertInchMeasurement, fractionalInches, inchDenominators } from "./inch-fractions";
 
 export interface ShareConfig {
   slug: string; path: string; title: string; category: string;
   height?: boolean; poundInput?: boolean; poundOutput?: boolean; feet?: boolean;
+  inchFormats?: boolean;
   embedPath?: string; embedHeight?: number;
 }
 export interface CalculationState {
   v: 1; tool: string; from: string; to: string; p: number;
-  mode: "decimal" | "pounds" | "feet" | "cm" | "height-feet";
+  mode: "decimal" | "pounds" | "feet" | "cm" | "height-feet" | "inch-fraction";
   value?: string; whole?: string; part?: string;
-  out: "decimal" | "pounds" | "feet";
+  out: "decimal" | "pounds" | "feet" | "inch-fraction";
+  d?: number;
 }
 export const shareFragmentPrefix = "#ucb=";
 export const maximumShareLength = 4096;
-const keys = new Set(["v", "tool", "from", "to", "p", "mode", "value", "whole", "part", "out"]);
+const keys = new Set(["v", "tool", "from", "to", "p", "mode", "value", "whole", "part", "out", "d"]);
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 function number(value: unknown): number {
   if (typeof value !== "string" || value.length > 96 || !numeric.test(value)) throw new Error("Enter a valid number to share.");
@@ -39,14 +42,20 @@ export function validateCalculation(value: unknown, config: ShareConfig): Calcul
   if (typeof row.from !== "string" || typeof row.to !== "string" || typeof row.mode !== "string" || typeof row.out !== "string") throw new Error("Incomplete shared calculation.");
   const units = getCategory(config.category).units;
   if (!units.some(unit => unit.id === row.from) || !units.some(unit => unit.id === row.to)) throw new Error("Choose units in the same category.");
-  if (!["decimal", "pounds", "feet"].includes(row.out)) throw new Error("Unsupported result format.");
+  if (!["decimal", "pounds", "feet", "inch-fraction"].includes(row.out)) throw new Error("Unsupported result format.");
   if (config.height) {
     if (!((row.from === "cm" && row.to === "ft" && row.mode === "cm") || (row.from === "ft" && row.to === "cm" && row.mode === "height-feet")) || row.out !== "decimal") throw new Error("Invalid height direction.");
-  } else if (row.mode !== "decimal" && !(row.mode === "pounds" && config.poundInput && row.from === "lb") && !(row.mode === "feet" && config.feet && row.from === "ft")) throw new Error("Unsupported input format.");
+  } else if (row.mode !== "decimal" && !(row.mode === "pounds" && config.poundInput && row.from === "lb") && !(row.mode === "feet" && config.feet && row.from === "ft") && !(row.mode === "inch-fraction" && config.inchFormats && row.from === "inch")) throw new Error("Unsupported input format.");
   if (row.out === "pounds" && !(config.poundOutput && row.to === "lb")) throw new Error("Unsupported pound result.");
   if (row.out === "feet" && !(config.feet && row.to === "ft")) throw new Error("Unsupported foot result.");
-  if (row.mode === "decimal" || row.mode === "cm") {
-    number(row.value);
+  if (row.out === "inch-fraction") {
+    if (!config.inchFormats || row.to !== "inch" || !(inchDenominators as readonly unknown[]).includes(row.d)) throw new Error("Unsupported inch fraction result.");
+  } else if (row.d !== undefined) throw new Error("A fraction step requires a fractional inch result.");
+  if (row.mode === "decimal" || row.mode === "cm" || row.mode === "inch-fraction") {
+    if (row.mode === "inch-fraction") {
+      if (typeof row.value !== "string") throw new Error("Enter a valid inch measurement.");
+      parseInchInput(row.value);
+    } else number(row.value);
     if (row.whole !== undefined || row.part !== undefined) throw new Error("Conflicting input fields.");
   } else {
     number(row.whole); number(row.part);
@@ -55,7 +64,8 @@ export function validateCalculation(value: unknown, config: ShareConfig): Calcul
   const state = row as unknown as CalculationState;
   describeCalculation(state, config);
   return { v: 1, tool: state.tool, from: state.from, to: state.to, p: state.p, mode: state.mode,
-    ...(state.value === undefined ? { whole: state.whole, part: state.part } : { value: state.value }), out: state.out };
+    ...(state.value === undefined ? { whole: state.whole, part: state.part } : { value: state.value }), out: state.out,
+    ...(state.out === "inch-fraction" ? { d: state.d } : {}) };
 }
 
 export function describeCalculation(state: CalculationState, config: ShareConfig) {
@@ -70,8 +80,8 @@ export function describeCalculation(state: CalculationState, config: ShareConfig
   } else if (state.mode === "feet" || state.mode === "height-feet") {
     sourceValue = feetInchesToFeet(number(state.whole), number(state.part));
     sourceLabel = `${state.whole} ft + ${state.part} in`;
-  } else { sourceValue = number(state.value); sourceLabel = `${state.value} ${from.symbol}`; }
-  const result = convert(sourceValue, config.category, state.from, state.to);
+  } else { sourceValue = state.mode === "inch-fraction" ? convertInchMeasurement(state.value!, state.from, state.from).value : number(state.value); sourceLabel = `${state.value} ${from.symbol}`; }
+  const result = config.inchFormats ? convertInchMeasurement(state.value!, state.from, state.to).result : convert(sourceValue, config.category, state.from, state.to);
   if (config.category !== "temperature" && sourceValue !== 0 && result === 0) throw new Error("The converted value is outside the supported range.");
   let resultLabel = `${formatResult(result, state.p)} ${to.symbol}`;
   if (config.height) {
@@ -80,6 +90,10 @@ export function describeCalculation(state: CalculationState, config: ShareConfig
     resultLabel = state.from === "cm" ? formatHeight(centimeters, state.p) : `${formatResult(centimeters, state.p)} cm`;
   } else if (state.out === "pounds") resultLabel = formatPoundsOunces(result, state.p);
   else if (state.out === "feet") resultLabel = formatFeetInches(result, state.p);
+  else if (state.out === "inch-fraction") {
+    const rounded = fractionalInches(state.value!, state.from, state.d!);
+    resultLabel = `${rounded.label} in (nearest 1/${state.d} in)`;
+  }
   return { sourceValue, result, sourceLabel, resultLabel };
 }
 

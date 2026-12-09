@@ -74,7 +74,7 @@ export const conversionGuidance = {
   decimalInches: {
     title: "Preserve the original dimension and its tolerance",
     paragraphs: [
-      "Multiply an inch length by exactly 25.4 to obtain millimeters. A fractional mark must first become a decimal number: ⅜ inch is 3 ÷ 8 = 0.375 inch, or exactly 9.525 mm. A mixed number such as 1¼ inches is 1.25 inches, not 0.25 inches or 1.4 inches.",
+      "Multiply an inch length by exactly 25.4 to obtain millimeters. The main input parses fractions directly: ⅜ inch is 3 ÷ 8 = 0.375 inch, or exactly 9.525 mm. A mixed number such as 1¼ inches is 1.25 inches, not 0.25 inches or 1.4 inches. Lists still use decimal numbers.",
       "A drawing's nominal dimension, its stated tolerance and a measured part size are different records. Convert a tolerance using the same length factor as the nominal dimension. The worked interval below shows both permitted endpoints; the numeric converter and list do not interpret a ± expression or decide whether a part meets a specification.",
       "Keep the full converted value until final rounding. A nearby whole-millimeter or nominal hardware size is not automatically interchangeable with an inch specification. Reference and case buttons restore Inches → Millimeters and retain current precision and list text; list rows stay separate instead of becoming a combined dimension.",
     ],
@@ -180,7 +180,7 @@ export const conversionGuidance = {
     paragraphs: [
       "One international inch is exactly 25.4 mm, so millimeters are divided by 25.4. Use the full factor when checking a drawing. A shortened multiplier is an approximation, even when its rounded result looks close.",
       "Decimal places controls the displayed inch value, not the original measurement. A 0.01 mm difference is approximately 0.000394 in; a short display can hide that difference. Retain enough digits for the comparison, then follow the specified tolerance. Extra decimal places do not make the measured part more accurate.",
-      "A nearby fractional-inch size is not automatically an interchangeable part. For example, ¼ inch is 6.35 mm, which differs from 6 mm by 0.35 mm. This converter returns decimal inches; rounding to a ruler fraction and deciding whether a part fits are separate steps. Use the list for several recorded dimensions, converting each independently.",
+      "A nearby fractional-inch size is not automatically an interchangeable part. For example, ¼ inch is 6.35 mm, which differs from 6 mm by 0.35 mm. Choose Fractional inches to round on a selected ruler grid and see the signed millimeter difference. Deciding whether a part fits still requires the allowed tolerance. Lists and CSV keep decimal results for separate recorded dimensions.",
     ],
   },
   temperature: {

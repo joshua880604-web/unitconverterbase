@@ -12,6 +12,7 @@ export interface ToolContent {
   areaUnitGuide?: boolean;
   allowPoundsOunces?: boolean;
   allowPoundsOuncesResult?: boolean;
+  inchFormats?: boolean;
   poundFractionGuide?: boolean;
   raceDistanceGuide?: boolean;
   raceLabelGuide?: boolean;
@@ -151,23 +152,27 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "mm-to-inches": {
+    inchFormats: true,
     primaryKeyword: "mm to inches",
     aliases: [
       "mm to inch",
       "millimeters to inches",
       "millimetres to inches",
       "convert mm to inches",
+      "mm to inches fraction",
+      "mm to fractional inches",
+      "mm to inches fraction calculator",
     ],
     listValues: [1, 6, 12, 25.4],
     guidance: conversionGuidance.mm,
     introduction:
-      "Read small metric dimensions in decimal inches when comparing drawings, sheet thicknesses, or component sizes. Keep enough decimal places to preserve the resolution of the original measurement.",
+      "Read metric dimensions as decimal inches or as a reduced fraction on a selected ruler grid. Fractional results show the represented millimeters and the difference from your original dimension, so you can check whether rounding fits the stated tolerance.",
     inputHint:
-      "Enter millimeters, such as 6 or 25.4. The result is in decimal inches.",
+      "Enter millimeters, such as 6 or 25.4. Choose decimal inches or a fractional inch result with a ruler step.",
     steps: [
       "Enter the millimeter dimension from your drawing or measurement.",
-      "Select Millimeters to Inches and read the result.",
-      "For small dimensions, choose 6 or more decimal places. Check the specified tolerance before rounding.",
+      "Read Decimal inches, or choose Fractional inches and select the nearest 1/16, 1/32 or 1/64 inch.",
+      "For a fraction, compare the signed millimeter difference with your allowed tolerance. Decimal places controls decimal displays and lists; the selected fraction step controls ruler rounding.",
     ],
     quickValues: [1, 3, 6, 10, 12, 25.4],
     cases: [
@@ -197,6 +202,14 @@ export const toolContent: Record<string, ToolContent> = {
         question: "Can I replace a 6 mm part with a ¼-inch part?",
         answer:
           "A ¼-inch dimension is 6.35 mm, so it differs from 6 mm by 0.35 mm. Whether it fits depends on the part specification and allowable tolerance.",
+      },
+      {
+        question: "How close is the nearest fractional inch result?",
+        answer: "At the nearest 1/64 inch, the largest rounding distance is half that step: 1/128 inch, or 0.1984375 mm. A particular value can be closer: 6 mm rounds to 15/64 inch, which is 0.046875 mm smaller. The calculator displays the signed difference for your chosen step. The allowed tolerance determines whether that approximation is usable.",
+      },
+      {
+        question: "Do fractional results change Swap or the conversion list?",
+        answer: "No. Swap uses the unrounded conversion of the original input, not the ruler fraction shown on screen. A shared calculation link also retains the original input and selected fraction step. Lists and CSV continue to use separate decimal measurements and the selected decimal-place setting.",
       },
     ],
   },
@@ -1084,6 +1097,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "inches-to-mm": {
+    inchFormats: true,
     primaryKeyword: "inches to mm",
     interactiveTable: true,
     listValues: [0.125, 0.25, 0.375, 1.25],
@@ -1097,13 +1111,16 @@ export const toolContent: Record<string, ToolContent> = {
       "inches to millimetres",
       "in to mm",
       "convert inches to mm",
+      "fractional inches to mm",
+      "inch fractions to mm",
+      "fraction inches to mm converter",
     ],
     introduction:
-      "Read an inch-based drawing or material dimension in millimeters. Fractional inch inputs need to be expressed as decimals, and the output precision should reflect the tolerance of the original dimension.",
-    inputHint: "Enter decimal inches. For example, enter 0.125 for ⅛ inch.",
+      "Read an inch-based dimension in millimeters. The main input accepts decimal inches, slash fractions such as 1/8, mixed numbers such as 1 1/4, and common fraction symbols such as ½. The output precision should reflect the original dimension and tolerance.",
+    inputHint: "Enter decimal inches, 1/8, 1 1/4, or a common fraction symbol such as ½. Do not include unit labels. Lists use decimal numbers only.",
     steps: [
-      "For a fraction, divide the numerator by the denominator to obtain decimal inches.",
-      "Enter the decimal value and keep Millimeters as the destination.",
+      "Enter decimal inches or type a fraction such as 1/8. For a mixed number, separate the whole part with a space, such as 1 1/4.",
+      "Keep Inches as the source and Millimeters as the destination. Fractions are parsed as measurements, not arithmetic expressions.",
       "Read the millimeter result. Check the original tolerance before rounding a technical dimension.",
     ],
     quickValues: [0.125, 0.25, 0.5, 1, 2, 12],
@@ -1130,6 +1147,10 @@ export const toolContent: Record<string, ToolContent> = {
         question: "Can I paste fractional inch measurements into a millimeter conversion list?",
         answer:
           "Convert fractions to decimal inches first: 1/8 becomes 0.125 and 1¼ becomes 1.25. Enter up to 50 plain decimal numbers, one per line, with Inches and Millimeters selected. Slash expressions and unit labels are rejected. The list converts separate dimensions and exports displayed results through Copy CSV without interpreting drawing tolerances.",
+      },
+      {
+        question: "Can I enter 1/8 or 1 1/4 inches directly?",
+        answer: "Yes, in the main input with Inches selected. Enter 1/8 for 3.175 mm or 1 1/4 for 31.75 mm. Common symbols such as ½ also work. A mixed number uses a space, not a plus sign or a hyphen. Do not append unit labels; the list still requires decimal numbers.",
       },
       {
         question:

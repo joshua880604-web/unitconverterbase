@@ -16,6 +16,7 @@ interface Props {
   allowPoundsOunces?: boolean;
   allowPoundsOuncesResult?: boolean;
   feetInches?: boolean;
+  inchFormats?: boolean;
   reverseTool?: { href: string; label: string };
   sharing?: ShareConfig;
   embedded?: boolean;
@@ -32,6 +33,7 @@ const {
   allowPoundsOunces = false,
   allowPoundsOuncesResult = false,
   feetInches = false,
+  inchFormats = false,
   reverseTool,
   sharing,
   embedded = false,
@@ -41,13 +43,14 @@ const fromId = from ?? selected.defaults[0];
 const toId = to ?? selected.defaults[1];
 const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
 const hasPoundFormats = allowPoundsOunces || allowPoundsOuncesResult;
-const hasCompoundFormats = hasPoundFormats || feetInches;
+const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
 ---
 
 <section
-  class:list={["converter", { "pound-converter": hasCompoundFormats, "feet-converter": feetInches }]}
+  class:list={["converter", { "pound-converter": hasCompoundFormats, "feet-converter": feetInches, "inch-converter": inchFormats }]}
   data-converter
   data-category={category}
+  data-inch-formats={inchFormats ? "true" : undefined}
   data-share-config={sharing ? JSON.stringify(sharing) : undefined}
   aria-label="Unit conversion calculator"
 >
@@ -96,10 +99,10 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       <input
         id="value"
         data-value
-        type="number"
+        type={inchFormats ? "text" : "number"}
         step="any"
         value="1"
-        inputmode="decimal"
+        inputmode={inchFormats && fromId === "inch" ? "text" : "decimal"}
         autocomplete="off"
         aria-describedby={inputHint ? "value-hint" : undefined}
       />
@@ -173,6 +176,14 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       <label><input type="radio" name="foot-result-mode" value="compound" data-foot-result-mode /> Feet + inches</label>
     </fieldset>
   )}
+  {inchFormats && <fieldset class="pound-modes pound-result-modes inch-result-modes" data-inch-result-modes disabled hidden={toId !== "inch"}>
+    <legend>Inch result format</legend>
+    <label><input type="radio" name="inch-result-mode" value="decimal" data-inch-result-mode checked /> Decimal inches</label>
+    <label><input type="radio" name="inch-result-mode" value="fraction" data-inch-result-mode /> Fractional inches</label>
+    <label class="inch-step" hidden data-inch-step>Round to nearest <select data-inch-denominator aria-label="Fraction step">
+      {[16, 32, 64].map(value => <option value={value} selected={value === 64}>1/{value} in</option>)}
+    </select></label>
+  </fieldset>}
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">RESULT</span>
     <div class="result-line">
@@ -185,6 +196,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       </button>
     </div>
     <p data-equation></p>
+    {inchFormats && <p class="inch-rounding" data-inch-rounding hidden></p>}
   </div>
   {allowPoundsOuncesResult && <p class="input-hint" data-pound-result-note hidden>Decimal places applies to ounces. A rounded 16 oz carries into the next pound. Very small amounts may use scientific notation. List results and CSV stay in the selected single unit.</p>}
   {feetInches && <p class="input-hint" data-foot-result-note hidden>Decimal places applies to the remaining inches. A rounded 12 in carries into the next foot. Swap retains the unrounded length. List results and CSV stay in the selected single unit.</p>}
@@ -229,6 +241,14 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
   .pound-modes legend,.compound-weight legend{font-size:12px;font-weight:650;padding:0 4px;color:var(--label-text);}
   .pound-modes label{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-right:16px;font-size:13px;}
   .pound-modes input{accent-color:var(--blue);width:16px;height:16px;}
+  .inch-result-modes label{min-height:44px;}
+  .inch-result-modes .inch-step{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;}
+  .inch-result-modes .inch-step[hidden]{display:none;}
+  .inch-step select{min-height:44px;max-width:100%;background:var(--input-bg);color:var(--ink);border:1px solid var(--input-border);border-radius:6px;padding:6px;}
+  .inch-rounding{line-height:1.7;overflow-wrap:anywhere;}
+  .inch-converter .swap{width:44px;height:44px;}
+  .inch-converter select{min-height:44px;}
+  .inch-converter .result-line output.compound-result{min-width:0;overflow-wrap:anywhere;}
   .feet-modes label{min-height:44px;}
   .feet-converter .swap{width:44px;height:44px;}
   .feet-converter select{min-height:44px;}
@@ -259,6 +279,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
     .pound-converter .pound-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:0;border:0;}
     .pound-converter .pound-modes legend{padding:0;margin-bottom:6px;}
     .pound-converter .pound-modes label{flex:1;justify-content:center;min-width:0;min-height:44px;margin:0;padding:6px;border:1px solid var(--input-border);border-radius:6px;font-size:12px;}
+    .pound-converter .inch-result-modes .inch-step{flex-basis:100%;justify-content:flex-start;border:0;padding:0;}
     .pound-converter .pound-modes label:has(input:checked){border-color:var(--blue);background:var(--tint-bg);}
     .pound-converter .pound-modes p{flex-basis:100%;}
     .pound-converter .input-grid{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px 8px;}
@@ -281,6 +302,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
   }
 </style>
 <script>
+  import { convertInchMeasurement, fractionalInches, plainMeasurement } from "../lib/inch-fractions";
   import { attachCalculationSharing } from "../lib/calculation-sharing-client";
   import type { CalculationState, ShareConfig } from "../lib/calculation-share";
   import { categories, getCategory } from "../data/units";
@@ -330,6 +352,14 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
     const footDecimalResult = root.querySelector<HTMLInputElement>('[data-foot-result-mode][value="decimal"]');
     const footCompoundResult = root.querySelector<HTMLInputElement>('[data-foot-result-mode][value="compound"]');
     const footResultNote = root.querySelector<HTMLElement>("[data-foot-result-note]");
+    const inchFormats = root.dataset.inchFormats === "true";
+    const inchModes = root.querySelector<HTMLFieldSetElement>("[data-inch-result-modes]");
+    const inchDecimalMode = root.querySelector<HTMLInputElement>('[data-inch-result-mode][value="decimal"]');
+    const inchFractionMode = root.querySelector<HTMLInputElement>('[data-inch-result-mode][value="fraction"]');
+    const inchStep = root.querySelector<HTMLElement>("[data-inch-step]");
+    const inchDenominator = root.querySelector<HTMLSelectElement>("[data-inch-denominator]");
+    const inchRounding = root.querySelector<HTMLElement>("[data-inch-rounding]");
+    let inchSwapMemory: { from: string; to: string; original: string; swapped: string } | null = null;
     let transitionError: Error | null = null;
     let swapMemory: SwapMemory | null = null;
     if (modes) modes.disabled = false;
@@ -395,35 +425,48 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       if (!footTarget && footDecimalResult) footDecimalResult.checked = true;
       const feetResult = Boolean(footCompoundResult?.checked && footTarget);
       if (footResultNote) footResultNote.hidden = !feetResult;
-      const anyCompoundResult = compoundResult || feetResult;
+      const inchTarget = inchFormats && to.value === "inch";
+      if (inchModes) { inchModes.hidden = !inchTarget; inchModes.disabled = !inchTarget; }
+      const inchFractionResult = Boolean(inchTarget && inchFractionMode?.checked);
+      if (inchStep) inchStep.hidden = !inchFractionResult;
+      if (inchRounding) { inchRounding.hidden = true; inchRounding.textContent = ""; }
+      if (inchFormats) input.inputMode = from.value === "inch" ? "text" : "decimal";
+      const anyCompoundResult = compoundResult || feetResult || inchFractionResult;
       output.classList.toggle("compound-result", anyCompoundResult);
       if (hint)
         hint.textContent =
           feetCompound ? "Enter nonnegative whole feet and decimal inches. Inches of 12 or more are included in the total. Use 0 for an unused part." : compound ? "Enter nonnegative whole pounds and ounces. Decimal ounces and amounts of 16 oz or more are supported; extra ounces are included in the total. Use 0 for either empty part." : from.value === defaultFrom && to.value === defaultTo
             ? defaultHint
-            : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
+            : inchFormats && from.value === "inch" ? "Enter decimal inches, a fraction such as 1/8, or a mixed number such as 1 1/4. Lists still use decimal numbers." : `Enter a value in ${category.units.find((unit) => unit.id === from.value)!.name.toLowerCase()} to convert to ${category.units.find((unit) => unit.id === to.value)!.name.toLowerCase()}.`;
       try {
         if (transitionError) throw transitionError;
         if (!compound && !feetCompound && (input.value.trim() === "" || input.validity.badInput))
           throw new Error("Enter a number to convert.");
-        const value = compound ? readCompound() : feetCompound ? readFeetCompound() : Number(input.value);
-        const result = convert(value, category.id, from.value, to.value);
+        const inchReading = inchFormats ? convertInchMeasurement(input.value, from.value, to.value) : null;
+        const value = compound ? readCompound() : feetCompound ? readFeetCompound() : inchReading ? inchReading.value : Number(input.value);
+        const result = inchReading ? inchReading.result : convert(value, category.id, from.value, to.value);
         if (category.id !== "temperature" && value !== 0 && result === 0)
           throw new Error("The converted value is outside the supported numeric range.");
         const formatted = formatResult(result, Number(precision.value));
         const fromUnit = category.units.find((unit) => unit.id === from.value)!;
         const toUnit = category.units.find((unit) => unit.id === to.value)!;
-        const mixedText = compoundResult ? formatPoundsOunces(result, Number(precision.value)) : feetResult ? formatFeetInches(result, Number(precision.value)) : "";
+        const ruler = inchFractionResult ? fractionalInches(input.value, from.value, Number(inchDenominator!.value)) : null;
+        const mixedText = compoundResult ? formatPoundsOunces(result, Number(precision.value)) : feetResult ? formatFeetInches(result, Number(precision.value)) : ruler ? `${ruler.exact ? "" : "≈ "}${ruler.label} in` : "";
         output.textContent = anyCompoundResult ? mixedText : formatted;
         symbol.textContent = anyCompoundResult ? "" : toUnit.symbol;
-        equation.textContent = anyCompoundResult
+        equation.textContent = ruler ? `${input.value.trim()} ${fromUnit.symbol} ${ruler.exact ? "=" : "≈"} ${ruler.label} in (nearest 1/${ruler.denominator} in)` : inchFormats && from.value === "inch" && !plainMeasurement.test(input.value.trim()) ? `${input.value.trim()} in ${Number(formatted.replaceAll(",", "")) === result ? "=" : "≈"} ${formatted} ${toUnit.symbol}` : anyCompoundResult
           ? `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} ≈ ${mixedText}`
           : feetCompound
           ? `${wholeFeet!.value} ft + ${extraInches!.value} in = ${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ft = ${formatted} ${toUnit.symbol}`
           : compound
           ? `${wholePounds!.value} lb + ${extraOunces!.value} oz = ${value} lb = ${formatted} ${toUnit.symbol}`
           : `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
-        copyText = anyCompoundResult ? mixedText : `${formatted} ${toUnit.symbol}`;
+        if (ruler && inchRounding) {
+          const places = Math.max(6, Number(precision.value));
+          inchRounding.textContent = `Fraction represents ${formatResult(ruler.representedMillimeters, places)} mm. Difference (fraction − input): ${ruler.differenceMillimeters > 0 ? "+" : ""}${formatResult(ruler.differenceMillimeters, places)} mm. ${ruler.exact ? "Exact on this fraction grid." : "Approximation; check your allowed tolerance."}`;
+          inchRounding.hidden = false;
+        }
+        copyText = ruler ? `${mixedText} (nearest 1/${ruler.denominator} in)` : anyCompoundResult ? mixedText : `${formatted} ${toUnit.symbol}`;
         copy.disabled = false;
         input.removeAttribute("aria-invalid");
       } catch (error) {
@@ -443,15 +486,17 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       }
       root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
     }
-    document.querySelectorAll<HTMLButtonElement>("[data-conversion-example], [data-reference-value]").forEach(button => {
+    document.querySelectorAll<HTMLButtonElement>("[data-conversion-example], [data-reference-value], [data-inch-format-example]").forEach(button => {
       button.disabled = false;
       button.addEventListener("click", () => {
-        swapMemory = null;
+        swapMemory = null; inchSwapMemory = null;
         if (decimalMode) decimalMode.checked = true;
         if (footDecimalMode) footDecimalMode.checked = true;
         transitionError = null;
         from.value = defaultFrom; to.value = defaultTo;
         input.value = button.dataset.caseValue!;
+        if (button.dataset.inchEntry !== undefined) input.value = button.dataset.inchEntry;
+        if (button.dataset.inchGrid !== undefined && inchFractionMode && inchDenominator) { inchFractionMode.checked = true; inchDenominator.value = button.dataset.inchGrid; }
         if (button.dataset.caseOutput === "compound" && compoundResultMode) compoundResultMode.checked = true;
         if (button.dataset.caseFootOutput === "compound" && footCompoundResult && defaultTo === "ft") footCompoundResult.checked = true;
         if (button.dataset.casePounds !== undefined && button.dataset.caseOunces !== undefined && compoundMode && defaultFrom === "lb") {
@@ -469,7 +514,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       .querySelectorAll<HTMLButtonElement>("[data-quick-value]")
       .forEach((button) => {
         button.addEventListener("click", () => {
-          swapMemory = null;
+          swapMemory = null; inchSwapMemory = null;
           if (decimalMode) decimalMode.checked = true;
           if (footDecimalMode) footDecimalMode.checked = true;
           transitionError = null;
@@ -480,8 +525,10 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
         });
       });
     [input, from, to, precision].forEach((element) =>
-      element.addEventListener("input", () => { if (element !== precision) swapMemory = null; update(); }),
+      element.addEventListener("input", () => { if (element !== precision) { swapMemory = null; inchSwapMemory = null; } update(); }),
     );
+    root.querySelectorAll<HTMLInputElement>("[data-inch-result-mode]").forEach(radio => radio.addEventListener("change", update));
+    inchDenominator?.addEventListener("change", update);
     [wholePounds, extraOunces].forEach(field => field?.addEventListener("input", () => { transitionError = null; swapMemory = null; update(); }));
     [wholeFeet, extraInches].forEach(field => field?.addEventListener("input", () => { transitionError = null; swapMemory = null; update(); }));
     root.querySelectorAll<HTMLInputElement>("[data-foot-result-mode]").forEach(radio => radio.addEventListener("change", () => update()));
@@ -525,10 +572,16 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       try {
         if (transitionError) throw transitionError;
         if (!compoundMode?.checked && !footCompoundMode?.checked && (!input.value.trim() || input.validity.badInput)) throw new Error("Enter a number.");
-        const value = compoundMode?.checked ? readCompound() : footCompoundMode?.checked ? readFeetCompound() : Number(input.value);
-        const next = swapConversion(value, category.id, from.value, to.value, swapMemory);
-        nextValue = String(next.value); swapMemory = next.memory;
-      } catch { swapMemory = null; }
+        if (inchFormats) {
+          const value = convertInchMeasurement(input.value, from.value, to.value).result;
+          nextValue = inchSwapMemory && inchSwapMemory.from === to.value && inchSwapMemory.to === from.value && inchSwapMemory.swapped === input.value ? inchSwapMemory.original : String(value);
+          inchSwapMemory = { from: from.value, to: to.value, original: input.value, swapped: nextValue };
+        } else {
+          const value = compoundMode?.checked ? readCompound() : footCompoundMode?.checked ? readFeetCompound() : Number(input.value);
+          const next = swapConversion(value, category.id, from.value, to.value, swapMemory);
+          nextValue = String(next.value); swapMemory = next.memory;
+        }
+      } catch { swapMemory = null; inchSwapMemory = null; }
       root.dispatchEvent(new CustomEvent("conversionswap", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
       if (decimalMode) decimalMode.checked = true;
       if (footDecimalMode) footDecimalMode.checked = true;
@@ -572,12 +625,12 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
         await navigator.clipboard.writeText(textToCopy);
         if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent = "Result copied to clipboard";
-        if (modes || resultModes || footModes || footResultModes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
+        if (modes || resultModes || footModes || footResultModes || inchModes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
       } catch {
         if (revision !== resultRevision || request !== copyRequest) return;
         status.textContent =
           "Copy unavailable. Select the result to copy it manually.";
-        if (modes || resultModes || footModes || footResultModes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
+        if (modes || resultModes || footModes || footResultModes || inchModes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
       }
     });
     update();
@@ -585,22 +638,25 @@ const hasCompoundFormats = hasPoundFormats || feetInches;
       const config = JSON.parse(root.dataset.shareConfig) as ShareConfig;
       attachCalculationSharing(root, () => {
         if (transitionError) throw transitionError;
-        const mode = compoundMode?.checked ? "pounds" : footCompoundMode?.checked ? "feet" : "decimal";
+        const mode = compoundMode?.checked ? "pounds" : footCompoundMode?.checked ? "feet" : inchFormats && from.value === "inch" && !plainMeasurement.test(input.value.trim()) ? "inch-fraction" : "decimal";
         return { v: 1, tool: config.slug, from: from.value, to: to.value, p: Number(precision.value), mode,
-          ...(mode === "pounds" ? { whole: wholePounds!.value, part: extraOunces!.value } : mode === "feet" ? { whole: wholeFeet!.value, part: extraInches!.value } : { value: input.value }),
-          out: compoundResultMode?.checked ? "pounds" : footCompoundResult?.checked ? "feet" : "decimal" };
+          ...(mode === "pounds" ? { whole: wholePounds!.value, part: extraOunces!.value } : mode === "feet" ? { whole: wholeFeet!.value, part: extraInches!.value } : { value: inchFormats ? input.value.trim() : input.value }),
+          out: compoundResultMode?.checked ? "pounds" : footCompoundResult?.checked ? "feet" : inchFractionMode?.checked && to.value === "inch" ? "inch-fraction" : "decimal",
+          ...(inchFractionMode?.checked && to.value === "inch" ? { d: Number(inchDenominator!.value) } : {}) };
       }, (state: CalculationState) => {
-        swapMemory = null; transitionError = null;
+        swapMemory = null; inchSwapMemory = null; transitionError = null;
         if (decimalMode) decimalMode.checked = true;
         if (footDecimalMode) footDecimalMode.checked = true;
         if (decimalResultMode) decimalResultMode.checked = true;
         if (footDecimalResult) footDecimalResult.checked = true;
+        if (inchDecimalMode) inchDecimalMode.checked = true;
         from.value = state.from; to.value = state.to; precision.value = String(state.p);
         if (state.mode === "pounds") { compoundMode!.checked = true; wholePounds!.value = state.whole!; extraOunces!.value = state.part!; }
         else if (state.mode === "feet") { footCompoundMode!.checked = true; wholeFeet!.value = state.whole!; extraInches!.value = state.part!; }
         else input.value = state.value!;
         if (state.out === "pounds") compoundResultMode!.checked = true;
         if (state.out === "feet") footCompoundResult!.checked = true;
+        if (state.out === "inch-fraction") { inchFractionMode!.checked = true; inchDenominator!.value = String(state.d); }
         update();
       });
     }
