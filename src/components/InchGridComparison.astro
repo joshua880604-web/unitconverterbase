@@ -1,0 +1,37 @@
+---
+import { inchDenominators } from "../lib/inch-fractions";
+interface Props { visible: boolean; }
+const { visible } = Astro.props;
+---
+<details class="grid-comparison" data-inch-grid-comparison hidden={!visible}>
+  <summary>Compare ruler steps</summary>
+  <p class="grid-help">Compare the same original measurement at three ruler steps. Difference means the rounded fraction in millimeters minus your input in millimeters. Choose a step to show its result above; the input, decimal-place setting and list text stay in place.</p>
+  <p class="grid-input" data-inch-grid-input></p>
+  <div class="grid-options">
+    {inchDenominators.map(step => <article data-inch-grid-row={step}>
+      <h3>Nearest 1/{step} in</h3>
+      <p class="grid-result" data-inch-grid-result>—</p>
+      <p class="grid-difference">Difference: <span data-inch-grid-difference>—</span></p>
+      <button type="button" class="geometry-button" data-inch-grid-choice={step} aria-pressed="false" disabled>Use 1/{step} in</button>
+    </article>)}
+  </div>
+  <p class="grid-help" data-inch-grid-status role="status">Enable JavaScript to compare your current measurement.</p>
+  <p class="grid-help">≈ marks an approximation. An exact grid match has zero difference. Differences use up to six decimal places, with scientific notation for tiny nonzero values. Check the allowed tolerance before using a rounded size; the comparison does not select a substitute part. Copy result and sharing use the selected result format; the share link retains the original measurement and chosen step.</p>
+</details>
+<style>
+  .grid-comparison{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);}
+  .grid-comparison[hidden]{display:none;}
+  summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--accent-text);font-size:14px;font-weight:650;}
+  summary::before{content:"▸";margin-right:7px;}.grid-comparison[open] summary::before{content:"▾";}
+  .grid-help{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0;}
+  .grid-input{font-size:13px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+  .grid-input:empty{display:none;}
+  .grid-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+  article{min-width:0;border:1px solid var(--border);border-radius:7px;padding:14px;background:var(--surface);}
+  h3{font-size:13px;margin:0;color:var(--label-text);}
+  .grid-result{font-size:17px;font-weight:650;line-height:1.6;color:var(--accent-text);overflow-wrap:anywhere;margin:10px 0;}
+  .grid-difference{font-size:12px;line-height:1.7;overflow-wrap:anywhere;color:var(--muted);font-variant-numeric:tabular-nums;margin:10px 0;}
+  button{min-height:44px;max-width:100%;white-space:normal;font-size:12px;}
+  button[aria-pressed="true"]{border-color:var(--blue);background:var(--tint-bg);}
+  @media(max-width:600px){.grid-options{grid-template-columns:1fr;}article{padding:14px;}}
+</style>

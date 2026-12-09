@@ -207,7 +207,7 @@ export const toolContent: Record<string, ToolContent> = {
       },
       {
         question: "How close is the nearest fractional inch result?",
-        answer: "At the nearest 1/64 inch, the largest rounding distance is half that step: 1/128 inch, or 0.1984375 mm. A particular value can be closer: 6 mm rounds to 15/64 inch, which is 0.046875 mm smaller. The calculator displays the signed difference for your chosen step. The allowed tolerance determines whether that approximation is usable.",
+        answer: "At the nearest 1/64 inch, the largest rounding distance is half that step: 1/128 inch, or 0.1984375 mm. A particular value can be closer: 6 mm rounds to 15/64 inch, which is 0.046875 mm smaller. Open Compare ruler steps to see 1/16, 1/32 and 1/64 results and their signed millimeter differences together. The allowed tolerance determines whether an approximation is usable.",
       },
       {
         question: "Do fractional results change Swap or the conversion list?",
@@ -1162,7 +1162,7 @@ export const toolContent: Record<string, ToolContent> = {
         title: "A ½-inch material thickness",
         value: 0.5,
         context:
-          "A material specification gives a thickness of ½ inch. Divide 1 by 2 and enter 0.5.",
+          "A material specification gives a thickness of ½ inch. Enter ½, 1/2 or its decimal equivalent 0.5 in the main input.",
         explanation:
           "The exact equivalent dimension is 12.7 mm. Actual material thickness can vary according to its stated tolerance and manufacturing process.",
       },
@@ -1170,7 +1170,7 @@ export const toolContent: Record<string, ToolContent> = {
         title: "A ⅛-inch drawing dimension",
         value: 0.125,
         context:
-          "A drawing calls for a ⅛-inch dimension. Divide 1 by 8 to obtain an input of 0.125.",
+          "A drawing calls for a ⅛-inch dimension. Enter ⅛ or 1/8 in the main input; use the decimal equivalent 0.125 in a conversion list.",
         explanation:
           "The exact converted dimension is 3.175 mm. Rounding that to 3 mm changes the stated dimension by 0.175 mm.",
       },

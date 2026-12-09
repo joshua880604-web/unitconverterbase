@@ -3,6 +3,7 @@ import ConversionList from "./ConversionList.astro";
 import QuickValues from "./QuickValues.astro";
 import CalculationShare from "./CalculationShare.astro";
 import PoundRecordInput from "./PoundRecordInput.astro";
+import InchGridComparison from "./InchGridComparison.astro";
 import type { ShareConfig } from "../lib/calculation-share";
 import { categories, getCategory } from "../data/units";
 interface Props {
@@ -226,6 +227,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     </details>
   )}
   {poundRecordInput && allowPoundsOunces && !embedded && <PoundRecordInput />}
+  {inchFormats && !embedded && <InchGridComparison visible={toId === "inch"} />}
   {reverseTool && (
     <a class="reverse-link" href={reverseTool.href}>
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
@@ -306,6 +308,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   }
 </style>
 <script>
+  import { attachInchGridComparison } from "../lib/inch-grid-comparison";
   import { parsePoundRecord } from "../lib/pound-record";
   import { convertInchMeasurement, fractionalInches, plainMeasurement } from "../lib/inch-fractions";
   import { attachCalculationSharing } from "../lib/calculation-sharing-client";
@@ -367,6 +370,12 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     const inchStep = root.querySelector<HTMLElement>("[data-inch-step]");
     const inchDenominator = root.querySelector<HTMLSelectElement>("[data-inch-denominator]");
     const inchRounding = root.querySelector<HTMLElement>("[data-inch-rounding]");
+    const refreshInchGridComparison = attachInchGridComparison(root, step => {
+      if (!inchFractionMode || !inchDenominator) return;
+      inchFractionMode.checked = true;
+      inchDenominator.value = String(step);
+      update();
+    });
     let inchSwapMemory: { from: string; to: string; original: string; swapped: string } | null = null;
     let transitionError: Error | null = null;
     let swapMemory: SwapMemory | null = null;
@@ -493,6 +502,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
           if (!(error instanceof FeetInchesError) || error.field !== "feet") extraInches!.setAttribute("aria-invalid", "true");
         } else if (input.value) input.setAttribute("aria-invalid", "true");
       }
+      refreshInchGridComparison(input.value, from.value, to.value, inchFractionResult ? Number(inchDenominator!.value) : null);
       root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
     }
     if (recordInput && recordLoad && recordStatus && compoundMode && wholePounds && extraOunces) {
