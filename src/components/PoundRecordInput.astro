@@ -1,0 +1,19 @@
+<details class="pound-record" data-pound-record>
+  <summary>Paste a pounds + ounces record</summary>
+  <label for="pound-record-text">Pounds and ounces record</label>
+  <input id="pound-record-text" data-pound-record-input type="text" maxlength="120" placeholder="7 lb 13 oz" autocomplete="off" spellcheck="false" aria-describedby="pound-record-help" />
+  <p id="pound-record-help">Use explicit lb/lbs or pound/pounds and oz or ounce/ounces labels. Whole pounds and decimal ounces are supported. A single part, such as 8.5 oz, uses 0 for the missing part. Load restores Pounds → Kilograms and keeps your decimal places and list text.</p>
+  <button class="geometry-button" type="button" data-pound-record-load disabled>Load record</button>
+  <p class="record-status" data-pound-record-status role="status"></p>
+  <noscript><p>Enable JavaScript to load a record. The formula and worked records below remain available.</p></noscript>
+</details>
+<style>
+ .pound-record{margin-top:16px;border-top:1px solid var(--border);padding-top:12px;}
+ summary{display:flex;align-items:center;min-height:44px;color:var(--accent-text);font-size:14px;cursor:pointer;}
+ summary::before{content:"▸";margin-right:7px;}.pound-record[open] summary::before{content:"▾";}
+ label{display:block;margin:8px 0;font-size:12px;font-weight:600;color:var(--label-text);}
+ input{display:block;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--input-border);border-radius:6px;background:var(--input-bg);color:var(--ink);font-size:16px;}
+ input[aria-invalid="true"]{border-color:var(--invalid);}
+ p{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0;overflow-wrap:anywhere;}
+ button{min-height:44px;max-width:100%;}.record-status:empty{display:none;}
+</style>

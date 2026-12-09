@@ -410,3 +410,7 @@ The existing mm to inches and inches to mm pages support ruler fractions and dir
 ## Kilograms to pounds and ounces
 
 The existing kg to lbs page offers Decimal pounds and Pounds + ounces results. A source-aware guide provides loadable kilogram examples and a two-decimal carry comparison; swaps and sharing retain the original mass, while lists/CSV remain decimal records. See [the kilogram compound workflow](docs/kg-compound-workflow.md).
+
+## Labelled pound records
+
+The full lbs to kg page can load a labelled record such as `7 lb 13 oz` into its existing two input fields. Validation completes before changing the calculation, precision/list text stay in place, and sharing uses the original numeric parts. Compact embeds keep their existing controls. See [the pound record workflow](docs/pound-record-workflow.md).

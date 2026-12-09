@@ -103,6 +103,7 @@ const schema = {
         listValues={content.listValues}
         listNote={content.listNote}
         allowPoundsOunces={content.allowPoundsOunces}
+        poundRecordInput={content.poundRecordInput}
         allowPoundsOuncesResult={content.allowPoundsOuncesResult}
         feetInches={content.feetMeterGuide}
         inchFormats={content.inchFormats}
@@ -158,7 +159,7 @@ const schema = {
         {content.cubicVolumeGuide && <CubicVolumeGuide />}
         {content.areaUnitGuide && <AreaUnitGuide />}
         {content.areaUnitGuide && <AreaRecordGuide from={tool.from === "ft2" ? "ft2" : "m2"} />}
-        {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} compoundCase={content.cases.find(example => example.poundsOunces)?.poundsOunces} />}
+        {content.allowPoundsOunces && <PoundsOuncesGuide target={tool.to === "g" ? "g" : "kg"} compoundCase={content.cases.find(example => example.poundsOunces)?.poundsOunces} recordInput={content.poundRecordInput} />}
         {content.allowPoundsOuncesResult && <PoundsOuncesResultGuide source={tool.from === "kg" ? "kg" : "g"} />}
         {content.poundFractionGuide && <PoundFractionGuide />}
         {content.raceDistanceGuide && <RaceDistanceGuide />}

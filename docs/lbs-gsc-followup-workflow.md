@@ -1,5 +1,7 @@
 # GSC-led pounds-to-kilograms references
 
+The later December 9 extension adds an explicit labelled-record loader and additional mixed-reference buttons using the same part metadata. See [pound records](pound-record-workflow.md). The original reference table and two practical cases described here remain intact.
+
 The December 8 GSC follow-up exports filter the apex `/weight/lbs-to-kg/` page. They establish a page/query association, with global rather than US-only scope. The seven-day-label chart only contains December 1–5 records. Queries include 6 and 8 lb, and the rolling 24-hour file contains a small 0.8 lb signal. Small samples, unequal windows and differences between chart/page and detailed-table totals prevent causal ranking claims. Research evidence is outside the repository in `/workspace/reports/unitconverterbase-gsc-2026-12-08/`.
 
 This change adds 0.8, 6 and 8 lb to the existing loadable reference table, keeping all existing values. There are now 23 rows; the table remains fixed at six-place reference precision. Full-value buttons restore Pounds → Kilograms in decimal input mode and retain list text and the calculator's precision. No new URL or tool is introduced. Title, description, H1, primary keyword and existing aliases remain unchanged. Numeric queries share the existing directional page through its reference values.

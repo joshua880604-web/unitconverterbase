@@ -11,6 +11,7 @@ export interface ToolContent {
   cubicVolumeGuide?: boolean;
   areaUnitGuide?: boolean;
   allowPoundsOunces?: boolean;
+  poundRecordInput?: boolean;
   allowPoundsOuncesResult?: boolean;
   inchFormats?: boolean;
   poundFractionGuide?: boolean;
@@ -326,8 +327,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "lbs-to-kg": {
     primaryKeyword: "lbs to kg",
+    poundRecordInput: true,
     interactiveTable: true,
-    aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms"],
+    aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms", "7 lbs 13 oz to kg", "7 lb 13 oz to kg"],
     pageTitle: "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base",
     heading: "Lbs to Kg Converter",
     summary: "Convert decimal pounds or pounds + ounces to kilograms.",
@@ -377,6 +379,10 @@ export const toolContent: Record<string, ToolContent> = {
       {
         question: "Why is 10 lb 8 oz different from 10.8 lb?",
         answer: "There are 16 avoirdupois ounces in a pound. Eight ounces are 8 ÷ 16 = 0.5 lb, so 10 lb 8 oz is 10.5 lb and equals 4.762719885 kg. The decimal portion of 10.8 lb is 0.8 lb, equivalent to 12.8 oz. Use the separate pounds-and-ounces fields when your record has both units.",
+      },
+      {
+        question: "Can I paste a record such as 7 lb 13 oz?",
+        answer: "Yes. Open Paste a pounds + ounces record, enter 7 lb 13 oz and choose Load record or press Enter. It fills 7 and 13 in the separate fields, giving 7.8125 lb and 3.543690390625 kg before display rounding. The helper requires explicit lb/oz labels and leaves the current calculation intact if the record is invalid. Lists continue to use decimal pounds, such as 7.8125.",
       },
       {
         question: "Can I divide pounds by 2.2?",

@@ -2,6 +2,7 @@
 import ConversionList from "./ConversionList.astro";
 import QuickValues from "./QuickValues.astro";
 import CalculationShare from "./CalculationShare.astro";
+import PoundRecordInput from "./PoundRecordInput.astro";
 import type { ShareConfig } from "../lib/calculation-share";
 import { categories, getCategory } from "../data/units";
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
   listValues?: number[];
   listNote?: string;
   allowPoundsOunces?: boolean;
+  poundRecordInput?: boolean;
   allowPoundsOuncesResult?: boolean;
   feetInches?: boolean;
   inchFormats?: boolean;
@@ -31,6 +33,7 @@ const {
   listValues = [],
   listNote,
   allowPoundsOunces = false,
+  poundRecordInput = false,
   allowPoundsOuncesResult = false,
   feetInches = false,
   inchFormats = false,
@@ -222,6 +225,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
       <p id="value-hint" class="input-hint">{inputHint}</p>
     </details>
   )}
+  {poundRecordInput && allowPoundsOunces && !embedded && <PoundRecordInput />}
   {reverseTool && (
     <a class="reverse-link" href={reverseTool.href}>
       Open {reverseTool.label} converter <span aria-hidden="true">→</span>
@@ -302,6 +306,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   }
 </style>
 <script>
+  import { parsePoundRecord } from "../lib/pound-record";
   import { convertInchMeasurement, fractionalInches, plainMeasurement } from "../lib/inch-fractions";
   import { attachCalculationSharing } from "../lib/calculation-sharing-client";
   import type { CalculationState, ShareConfig } from "../lib/calculation-share";
@@ -337,6 +342,9 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     const compoundField = root.querySelector<HTMLFieldSetElement>("[data-pounds-ounces]");
     const wholePounds = root.querySelector<HTMLInputElement>("[data-whole-pounds]");
     const extraOunces = root.querySelector<HTMLInputElement>("[data-extra-ounces]");
+    const recordInput = root.querySelector<HTMLInputElement>("[data-pound-record-input]");
+    const recordLoad = root.querySelector<HTMLButtonElement>("[data-pound-record-load]");
+    const recordStatus = root.querySelector<HTMLElement>("[data-pound-record-status]");
     const modeNote = root.querySelector<HTMLElement>("[data-pound-mode-note]");
     const resultModes = root.querySelector<HTMLFieldSetElement>("[data-pound-result-modes]");
     const decimalResultMode = root.querySelector<HTMLInputElement>('[data-pound-result-mode][value="decimal"]');
@@ -399,6 +407,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     }
     function update() {
       resultRevision++;
+      if (recordStatus && recordInput?.getAttribute("aria-invalid") !== "true") recordStatus.textContent = "";
       copyLabel.textContent = "Copy result";
       delete copy.dataset.copyState;
       if (compoundMode?.checked && from.value !== "lb") useDecimal();
@@ -485,6 +494,29 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         } else if (input.value) input.setAttribute("aria-invalid", "true");
       }
       root.dispatchEvent(new CustomEvent("conversionchange", { detail: { category: category.id, from: from.value, to: to.value, precision: Number(precision.value) } }));
+    }
+    if (recordInput && recordLoad && recordStatus && compoundMode && wholePounds && extraOunces) {
+      recordLoad.disabled = false;
+      const loadRecord = () => {
+        try {
+          const record = parsePoundRecord(recordInput.value);
+          swapMemory = null; inchSwapMemory = null; transitionError = null;
+          from.value = defaultFrom; to.value = defaultTo;
+          input.value = String(record.value);
+          wholePounds.value = record.pounds; extraOunces.value = record.ounces;
+          compoundMode.checked = true;
+          recordInput.removeAttribute("aria-invalid");
+          update();
+          recordStatus.textContent = `Loaded ${record.pounds} lb + ${record.ounces} oz into the input fields.`;
+          wholePounds.focus();
+        } catch (error) {
+          recordInput.setAttribute("aria-invalid", "true");
+          recordStatus.textContent = `Record not loaded; current calculation kept. ${error instanceof Error ? error.message : "Check the record."}`;
+        }
+      };
+      recordLoad.addEventListener("click", loadRecord);
+      recordInput.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); loadRecord(); } });
+      recordInput.addEventListener("input", () => { recordInput.removeAttribute("aria-invalid"); recordStatus.textContent = ""; });
     }
     document.querySelectorAll<HTMLButtonElement>("[data-conversion-example], [data-reference-value], [data-inch-format-example]").forEach(button => {
       button.disabled = false;

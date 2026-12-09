@@ -1,8 +1,9 @@
 ---
 import { poundsOuncesToPounds } from "../lib/pounds-ounces";
 import { convert, formatResult } from "../lib/conversion";
-interface Props { target?: "kg" | "g"; compoundCase?: { pounds: number; ounces: number }; }
-const { target = "kg", compoundCase } = Astro.props;
+import { poundRecordExamples } from "../data/pound-records";
+interface Props { target?: "kg" | "g"; compoundCase?: { pounds: number; ounces: number }; recordInput?: boolean; }
+const { target = "kg", compoundCase, recordInput = false } = Astro.props;
 const targetName = target === "g" ? "grams" : "kilograms";
 const whole = target === "g" ? 1 : 10;
 const decimalPounds = poundsOuncesToPounds(whole, 8);
@@ -15,4 +16,21 @@ const result = convert(decimalPounds, "weight", "lb", target);
   <div class="formula">{target} = (lb + oz ÷ 16) × {factor}</div>
   <p>For {whole} lb 8 oz: 8 ÷ 16 = 0.5 lb, giving {decimalPounds} lb in total. Then {decimalPounds} × {factor} = {formatResult(result, 9)} {target}. Writing {whole}.8 decimal pounds would describe a different mass.</p>
   <p>The live equation shows your input parts and their decimal-pound total. Changing the source away from Pounds returns to decimal input; a valid mixed amount is carried across as a number. Swap uses the unrounded conversion result as the new input, preserving the same mass even when fewer decimal places are displayed. Quick values, table references and decimal case buttons restore this page’s Pounds → {targetName} pair in decimal input mode. {compoundCase && <>The “Use {compoundCase.pounds} lb + {compoundCase.ounces} oz” case button instead opens Pounds + ounces and loads both original parts, retaining your decimal places and list text. </>}The list below the result always uses plain numbers in its selected source unit.</p>
+  {recordInput && <>
+    <h3>Load an original pounds-and-ounces record</h3>
+    <p>Open “Paste a pounds + ounces record” in the calculator and enter a labelled measurement such as <code>7 lb 13 oz</code>, then choose Load record or press Enter. The two original parts remain visible. Bare numbers such as <code>7.13</code> are not interpreted as mixed units; use Decimal pounds for a decimal-pound reading.</p>
+    <div class="record-table"><table><caption>Mixed records using the exact mass factor; results shown to nine decimal places</caption><thead><tr><th>Original parts</th><th>Decimal lb</th><th>Result ({target})</th></tr></thead><tbody>
+      {poundRecordExamples.map(example => {
+        const total = poundsOuncesToPounds(example.pounds, example.ounces);
+        return <tr><td><button type="button" class="geometry-button" data-reference-value data-pound-record-example data-case-value={total} data-case-pounds={example.pounds} data-case-ounces={example.ounces} disabled>Use {example.pounds} lb + {example.ounces} oz</button></td><td>{total}</td><td>{formatResult(convert(total, "weight", "lb", target), 9)}</td></tr>;
+      })}
+    </tbody></table></div>
+    <p>The buttons select Pounds + ounces and retain your decimal places and list text. For 7 lb 13 oz, 13 ÷ 16 is 0.8125, so the total is 7.8125 lb. Decimal ounces and extra ounces use the same rule: 1 lb 24 oz totals 2.5 lb. These values convert a recorded mass; they do not assess it or change its measurement basis.</p>
+    <p>Only a single explicitly labelled record is accepted. Invalid text leaves the current calculation in place and shows an error. Lists still require decimal numbers, such as 7.8125. A calculation-sharing link stores the original pounds and ounces fields after loading, not the pasted text. For the reverse result format, use <a href="/weight/kg-to-lbs/#pounds-ounces-result">Kilograms to pounds and ounces</a>.</p>
+  </>}
 </section>
+<style>
+ .record-table{max-width:100%;overflow-x:auto;margin:18px 0;}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}caption{text-align:left;font-size:13px;line-height:1.6;margin-bottom:10px;color:var(--muted);}
+ th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--row-border);overflow-wrap:anywhere;}th{font-size:12px;color:var(--label-text);}button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+ @media(max-width:400px){table{font-size:12px;}th,td{padding:10px 4px;}button{font-size:12px;padding:8px;}}
+</style>
