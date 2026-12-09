@@ -1549,3 +1549,22 @@ p {
   color: var(--subtle-text);
   opacity: 1;
 }
+
+/* Give calculator actions and unit/precision menus room for a finger on phones. */
+@media (max-width: 600px) {
+  .converter button,
+  .converter select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .converter .calculator-footer label {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .converter .copy-button {
+    font-size: 12px;
+    white-space: normal;
+    max-width: 100%;
+  }
+}
