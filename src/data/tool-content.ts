@@ -8,6 +8,7 @@ export interface ToolContent {
   guidance?: { title: string; paragraphs: string[] };
   gallonComparison?: { source: "liters" | "gallons"; values: number[] };
   pressureReference?: { gaugeValue: number };
+  tirePressureGuide?: boolean;
   cubicVolumeGuide?: boolean;
   areaUnitGuide?: boolean;
   allowPoundsOunces?: boolean;
@@ -772,6 +773,8 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "psi-to-bar": {
     primaryKeyword: "psi to bar",
+    interactiveTable: true,
+    tirePressureGuide: true,
     aliases: ["pounds per square inch to bar", "convert psi to bar"],
     listValues: [30, 32, 35, 100],
     listNote:
@@ -815,6 +818,11 @@ export const toolContent: Record<string, ToolContent> = {
         question: "Why do tire pressure charts show rounded bar values?",
         answer:
           "Charts often round to the resolution used by common gauges. For example, 30 psi is approximately 2.068427 bar, which rounds to 2.1 bar at one decimal place. Keep sufficient precision when comparing a measured value with a specified limit.",
+      },
+      {
+        question: "Can I compare a warm psi reading with a cold bar specification?",
+        answer:
+          "Converting psi to bar changes the unit only. It does not correct a warm tire reading to cold conditions. Keep the reading's axle and measurement conditions, and follow the vehicle manufacturer's cold-pressure instructions when making the comparison. The tire-pressure walkthrough on this page shows separate front and rear records.",
       },
     ],
   },
@@ -1005,10 +1013,14 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "bar-to-psi": {
     primaryKeyword: "bar to psi",
+    interactiveTable: true,
+    tirePressureGuide: true,
     aliases: [
       "bars to psi",
       "bar to pounds per square inch",
       "convert bar to psi",
+      "bar to psi tire pressure",
+      "bar to psi chart",
     ],
     listValues: [1, 2.2, 2.5, 6],
     listNote:
@@ -1054,6 +1066,11 @@ export const toolContent: Record<string, ToolContent> = {
           "How do I convert an absolute bar value to an absolute psi value?",
         answer:
           "Select Bar to Pounds per square inch and enter the absolute pressure value. The converted value remains absolute. A separate gauge-to-absolute calculation requires the applicable atmospheric pressure.",
+      },
+      {
+        question: "Where do I find the bar value for my tires?",
+        answer:
+          "Use the vehicle's tire-information label or owner's manual and select the entry for the correct tire size, axle and load condition. Convert that bar value to psi while keeping the specified cold conditions. The maximum pressure on the tire sidewall does not replace the vehicle's recommended inflation pressure.",
       },
     ],
   },

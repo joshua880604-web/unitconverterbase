@@ -1,0 +1,50 @@
+---
+import { tirePressureExamples, type TirePressureUnit } from "../data/tire-pressure";
+import { convert, formatResult } from "../lib/conversion";
+interface Props { source: TirePressureUnit; }
+const { source } = Astro.props;
+const example = tirePressureExamples[source];
+const target = example.target;
+const rounding = example.rounding;
+const converted = convert(rounding.value, "pressure", source, target);
+const rounded = Number(formatResult(converted, rounding.precision).replaceAll(",", ""));
+const reentered = convert(rounded, "pressure", target, source);
+---
+<section id="tire-pressure" class="section" aria-labelledby="tire-pressure-title">
+  <h2 id="tire-pressure-title">{example.title}</h2>
+  <p>{example.context}</p>
+  <p class="example-note">Example pressures only. Use your vehicle’s specified cold pressures for the correct tire size, axle and load condition.</p>
+  <div class="tire-records">
+    {example.records.map(record => <article data-tire-axle={record.axle.toLowerCase()}>
+      <h3>{record.axle} tires</h3>
+      <p><strong>{record.value} {source}</strong> ≈ <strong>{formatResult(convert(record.value, "pressure", source, target), 6)} {target}</strong></p>
+      <span class="record-reference">Cold gauge pressure</span>
+      <button type="button" class="geometry-button" data-reference-value data-case-value={record.value} disabled>Load {record.axle.toLowerCase()} value ({record.value} {source})</button>
+    </article>)}
+  </div>
+  <p class="record-help">Loading a record restores {source} → {target}, keeps your current decimal-place setting and list text, and focuses the calculator. The examples above remain fixed at six decimal places where needed. The list and CSV store numbers and units; keep axle, load and measurement conditions with your own records.</p>
+  <h3>Read the vehicle label before converting</h3>
+  <ol>
+    <li>Find the vehicle’s tire-information label or owner’s manual. Match the front and rear entries to the stated tire size and load condition; do not average different entries.</li>
+    <li>Use the vehicle’s recommended cold inflation pressure. The maximum pressure printed on a tire’s sidewall serves a different purpose and does not replace the vehicle recommendation.</li>
+    <li>Compare readings under the specified conditions. NHTSA describes cold tires as tires on a vehicle that has not been driven for at least three hours. Changing bar to psi does not compensate for a warm tire or calculate a temperature correction.</li>
+  </ol>
+  <p>These examples treat both units as gauge pressure. Unit conversion preserves that reference and does not add atmospheric pressure. For an absolute-pressure equipment record, keep its absolute reference separately.</p>
+  <h3>Keep the original value when a gauge display rounds</h3>
+  <p data-tire-rounding>{rounding.value} {source} ≈ {formatResult(converted, 6)} {target}. At {rounding.precision} decimal places, the display shows {formatResult(converted, rounding.precision)} {target}. Typing that rounded number back as a new measurement gives approximately {formatResult(reentered, 6)} {source}. Swap uses the unrounded conversion, so it can return the original {rounding.value} {source}.</p>
+  <p>Choose display precision appropriate to the gauge and the source specification. Extra decimal places do not improve the measurement or select the correct inflation pressure.</p>
+  <p class="source-note">Vehicle-label and cold-tire guidance: <a href="https://www.nhtsa.gov/equipment/tires">NHTSA tire safety</a>. For the opposite conversion, use <a href={`/pressure/${target}-to-${source}/`}>{target} to {source}</a>.</p>
+</section>
+<style>
+  .tire-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0;}
+  article{min-width:0;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  h3{font-size:16px;line-height:1.5;}
+  article p{margin:12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  strong{color:var(--accent-text);}
+  .record-reference{display:block;font-size:12px;color:var(--muted);margin-bottom:12px;}
+  button{min-height:44px;max-width:100%;white-space:normal;text-align:left;}
+  .example-note{border-left:3px solid var(--blue);padding:10px 14px;background:var(--tint-bg);font-size:14px;}
+  .record-help,.source-note{font-size:13px;line-height:1.7;color:var(--muted);}
+  ol{padding-left:22px;}li+li{margin-top:12px;}
+  @media(max-width:600px){.tire-records{grid-template-columns:1fr;}}
+</style>

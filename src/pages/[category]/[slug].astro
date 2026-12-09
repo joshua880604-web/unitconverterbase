@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import Converter from "../../components/Converter.astro";
 import GallonComparison from "../../components/GallonComparison.astro";
 import PressureReference from "../../components/PressureReference.astro";
+import TirePressureGuide from "../../components/TirePressureGuide.astro";
 import CubicVolumeGuide from "../../components/CubicVolumeGuide.astro";
 import AreaUnitGuide from "../../components/AreaUnitGuide.astro";
 import AreaRecordGuide from "../../components/AreaRecordGuide.astro";
@@ -117,6 +118,7 @@ const schema = {
       {content.guidance && <a href="#measurement-guide">Measurement guide</a>}
       {content.gallonComparison && <a href="#gallon-comparison">Gallon comparison</a>}
       {content.pressureReference && <a href="#pressure-reference">Pressure reference</a>}
+      {content.tirePressureGuide && <a href="#tire-pressure">Tire pressure records</a>}
       {content.cubicVolumeGuide && <a href="#cubic-volume-guide">Cubic units</a>}
       {content.areaUnitGuide && <a href="#area-unit-guide">Area units</a>}
       {content.areaUnitGuide && <a href="#area-records">Area records</a>}
@@ -154,6 +156,7 @@ const schema = {
           </p>
         </section>
         {content.guidance && <section id="measurement-guide" class="section"><h2>{content.guidance.title}</h2>{content.guidance.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>}
+        {content.tirePressureGuide && <TirePressureGuide source={tool.from === "bar" ? "bar" : "psi"} />}
         {content.gallonComparison && <GallonComparison {...content.gallonComparison} />}
         {content.pressureReference && <PressureReference {...content.pressureReference} from={tool.from} to={tool.to} />}
         {content.cubicVolumeGuide && <CubicVolumeGuide />}

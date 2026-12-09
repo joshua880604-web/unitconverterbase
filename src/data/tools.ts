@@ -349,7 +349,7 @@ export const tools: Tool[] = [
     to: "bar",
     tableValues: [1, 10, 30, 32, 35, 40, 100],
     description:
-      "Convert psi to bar for tire gauges and pressure specifications. Get instant results, practical examples, a common pressure table, and gauge-versus-absolute guidance.",
+      "Convert psi to bar with live results, lists and CSV. Load front/rear tire-pressure examples or common table values, with gauge-reference and rounding guidance.",
     formula: "bar ≈ psi × 0.0689475729317",
     example:
       "A reading of 35 psi is approximately 35 × 0.0689475729317 = 2.413165 bar.",
@@ -454,7 +454,7 @@ export const tools: Tool[] = [
     to: "psi",
     tableValues: [1, 1.5, 2, 2.2, 2.5, 3, 6, 10],
     description:
-      "Convert bar to psi for pressure gauges, tire labels, and compressed-air specifications. Includes a clear formula, useful reference values, and practical pressure examples.",
+      "Convert bar to psi with live results, lists and CSV. Load tire-label examples or common table values and keep cold-pressure conditions and gauge reference clear.",
     formula: "psi ≈ bar × 14.5037737730",
     example:
       "A pressure of 2.5 bar is approximately 2.5 × 14.5037737730 = 36.259434 psi.",
