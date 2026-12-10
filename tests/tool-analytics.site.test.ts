@@ -59,6 +59,10 @@ try {
   for (const [path, tool] of routes) {
     await c.page.goto("https://unitconverterbase.com" + path);
     assert.equal(await c.page.locator("script[data-ga4]").getAttribute("data-tool-id"), tool);
+    const views = await c.page.evaluate("(window.dataLayer || []).filter(args => args[0] === 'event' && args[1] === 'page_view').map(args => args[2])") as Record<string, string>[];
+    assert.equal(views.length, 1, `${path}: one page view`);
+    assert.deepEqual(Object.keys(views[0]).sort(), ["page_location", "page_referrer", "page_title", "tool_id"]);
+    assert.equal(views[0].tool_id, tool, `${path}: page view and actions use the same tool ID`);
     assert.deepEqual(await actions(c.page), [], `${path}: default result counted`);
     const field = tool === "concrete-slab-cost-calculator" ? c.page.locator("[data-installed-rate]") : c.page.locator('.converter [data-value]:visible, .converter input[type="number"]:visible').first();
     const original = Number(await field.inputValue()); const value = Number.isFinite(original) && original > 0 ? original + 1 : 8;

@@ -18,6 +18,15 @@ input, search text, query strings, fragments, copied text or selected units.
 There are 56 calculator entry pages (49 tools, homepage and six categories).
 Non-calculator pages have page views only.
 
+Calculator `page_view` events also carry the same fixed `tool_id`, so an
+event-scoped Tool dimension can place page-view and action counts on the same
+tool row. Non-calculator page views omit it. It is an event parameter rather
+than a global default or user property, preventing an ID from leaking into
+other pages. This starts with the December 10 reporting update; earlier page
+views did not have the identifier and must not be treated as zero traffic.
+An action-count/page-view ratio is not a user conversion rate or a required
+funnel: repeated copy/download actions can exceed page views.
+
 Calculation clients mark a local revision on each update. Capture/bubble event
 observation checks that a trusted interaction actually caused a valid update,
 so an invalid list or rejected record cannot count its unchanged valid default
@@ -57,8 +66,9 @@ Run the full existing browser suite because shared calculation clients changed.
 Real production user actions are needed before these events appear. Use the
 Events report for the four names. If per-tool reporting is needed, create an
 event-scoped custom dimension with event parameter `tool_id` (for example,
-name it Tool). Custom dimensions are configured in GA4, not in this repository;
-this release does not claim that this account-side setting is already created.
+name it Tool). Custom dimensions are configured in GA4, not by this repository.
+The owner confirmed the Tool / event / tool_id definition with a GA4 settings
+screenshot on December 10, 2026; that confirms the definition, not event ingestion.
 Availability and processing delays depend on GA4 and browser privacy controls.
 Do not mark every edit or page load as a key event. Search impressions and CTR
 continue to come from Search Console; these actions describe on-site use.

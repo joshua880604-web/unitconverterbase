@@ -65,7 +65,8 @@ import { contactEmail } from "../data/site";
     <p>
       Our analytics integration sends page-view information with the page URL’s
       path, omitting its query string and fragment. It limits the referrer sent
-      by our code to the referring website’s origin. On full calculator pages,
+      by our code to the referring website’s origin. Calculator page views
+      also include a fixed tool identifier. On full calculator pages,
       it also records a limited set of actions: the first user operation that
       produces a valid result on that page, successful result copying, starting
       a CSV download, and successfully copying a calculation-sharing link.

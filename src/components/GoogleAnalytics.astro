@@ -10,7 +10,7 @@ const toolId = path === '/' ? 'unit-converter' :
   constructionTools.find(tool => constructionUrl(tool) === path)?.slug ??
   (category ? `${category.id}-converter` : undefined);
 ---
-{import.meta.env.PROD && <script is:inline data-ga4={ga4MeasurementId} data-tool-id={toolId} define:vars={{measurementId:ga4MeasurementId}}>
+{import.meta.env.PROD && <script is:inline data-ga4={ga4MeasurementId} data-tool-id={toolId} define:vars={{measurementId:ga4MeasurementId,analyticsToolId:toolId ?? null}}>
  (() => {
   // Keep local development and Cloudflare preview visits out of production reports.
   if (location.protocol !== 'https:' || location.port || !['unitconverterbase.com', 'www.unitconverterbase.com'].includes(location.hostname) || window.__unitConverterGa4) return;
@@ -33,7 +33,8 @@ const toolId = path === '/' ? 'unit-converter' :
   gtag('event', 'page_view', {
    page_location: pageLocation,
    page_referrer: pageReferrer,
-   page_title: document.title
+   page_title: document.title,
+   ...(analyticsToolId ? {tool_id: analyticsToolId} : {})
   });
   const script = document.createElement('script');
   script.async = true;
