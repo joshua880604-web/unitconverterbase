@@ -333,7 +333,7 @@ export const toolContent: Record<string, ToolContent> = {
     aliases: ["lb to kg", "lbs to kgs", "pounds to kg", "pound to kg", "pounds to kilograms", "pound to kilogram", "pounds to kilos", "lbs to kilos", "convert lbs to kg", "convert pounds to kilograms", "lbs to kg converter", "lbs to kg calculator", "pounds to kilograms converter", "lbs to kg formula", "pounds to kilograms formula", "lbs and oz to kg", "lb oz to kg", "pounds and ounces to kg", "pounds and ounces to kilograms", "how to convert pounds to kilograms", "7 lbs 13 oz to kg", "7 lb 13 oz to kg"],
     pageTitle: "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base",
     heading: "Lbs to Kg Converter",
-    summary: "Convert decimal pounds or pounds + ounces to kilograms.",
+    summary: "1 lb = 0.45359237 kg. Convert decimal pounds or pounds + ounces to kilograms.",
     allowPoundsOunces: true,
     listValues: [10, 12, 50, 150],
     listNote:
@@ -348,7 +348,7 @@ export const toolContent: Record<string, ToolContent> = {
       "Read the kilogram result. In Pounds + ounces mode, the equation also shows the equivalent total decimal pounds.",
       "Choose decimal places and copy the result. For several separate readings, open Convert a list and enter one decimal-pound number per line.",
     ],
-    quickValues: [10, 12, 50, 100, 150, 200],
+    quickValues: [8, 10, 12, 50, 100, 150],
     cases: [
       {
         title: "A 150 lb weight record",
@@ -1402,6 +1402,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "miles-to-km": {
     primaryKeyword: "miles to km",
+    pageTitle: "Miles to km Converter (Miles to Kilometers) | Unit Converter Base",
+    heading: "Miles to Kilometers Converter",
+    summary: "1 mile = 1.609344 km. Enter a distance in miles to get kilometers; adjust decimal places or convert a list.",
     raceLabelGuide: true,
     interactiveTable: true,
     listValues: [1, 3, 13.1, 26.2],
@@ -1426,7 +1429,7 @@ export const toolContent: Record<string, ToolContent> = {
       "Enter the mile value and keep Kilometers as the destination.",
       "Read the kilometer result, then choose display precision suitable for the source distance.",
     ],
-    quickValues: [1, 3, 5, 10, 26.2, 100],
+    quickValues: [1, 3, 6, 10, 26.2, 100],
     cases: [
       {
         title: "A 3-mile walking route",

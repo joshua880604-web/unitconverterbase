@@ -148,7 +148,7 @@ export const tools: Tool[] = [
     from: "lb",
     to: "kg",
     description:
-      "Convert pounds to kilograms instantly. Use decimal pounds or pounds and ounces, adjust precision, and copy results. Includes a formula and conversion table.",
+      "Convert lbs to kg using 1 lb = 0.45359237 kg. Enter pounds and ounces or convert a list. Includes a formula and conversion table.",
     formula: "kilograms = pounds × 0.45359237",
     example: "150 lb equals 150 × 0.45359237 = 68.0388555 kg.",
     note: "The abbreviations lb and lbs refer to the same pound unit. For a weight limit, compare the unrounded value before rounding for display.",
@@ -629,9 +629,9 @@ export const tools: Tool[] = [
     name: "miles to km",
     from: "mi",
     to: "km",
-    tableValues: [1, 3, 5, 10, 13.1, 26.2, 50, 100],
+    tableValues: [1, 3, 5, 6, 10, 13.1, 26.2, 50, 100],
     description:
-      "Convert miles to kilometers, including lists and CSV. Compare 13.1 and 26.2 miles with standard race distances using the full international mile factor.",
+      "Convert miles to kilometers using 1 mile = 1.609344 km. Convert a list, copy CSV, and check road distances or rounded race labels.",
     formula: "kilometers = miles × 1.609344",
     example: "A distance of 10 miles equals 10 × 1.609344 = 16.09344 km.",
     note: "The Miles option uses the international statute mile, exactly 1.609344 km. A nautical mile is exactly 1.852 km and needs its own factor.",
