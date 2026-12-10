@@ -696,7 +696,10 @@ try {
   const staticPage = await noJs.newPage();
   for (const tool of tools) {
     await staticPage.goto(base + toolUrl(tool));
-    assert.equal(await staticPage.locator("#examples .case-study").count(), 2);
+    assert.equal(
+      await staticPage.locator("#examples .case-study").count(),
+      toolContent[tool.slug].cases.length,
+    );
     assert.ok(
       (await staticPage.locator("#formula .formula").textContent())?.trim(),
     );

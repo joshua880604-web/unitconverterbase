@@ -271,6 +271,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "kg-to-lbs": {
     primaryKeyword: "kg to lbs",
+    pageTitle: "Kg to Lbs Converter (Kilograms to Pounds) | Unit Converter Base",
+    heading: "Kg to Lbs Converter",
+    summary: "1 kg ≈ 2.2046226218 lb. Choose decimal pounds or pounds + ounces. For example, 2.5 lb = 2 lb 8 oz.",
     allowPoundsOuncesResult: true,
     interactiveTable: true,
     aliases: ["kg to lb", "kilograms to pounds", "convert kg to lbs", "kg to pounds and ounces", "kg to lbs and oz", "kg to lbs oz", "kilograms to pounds and ounces", "kg to lb and oz"],
@@ -294,7 +297,7 @@ export const toolContent: Record<string, ToolContent> = {
         context:
           "A bag has a measured mass of 23 kg. Express that reading in pounds.",
         explanation:
-          "Airlines set their own limits and weighing procedures. Check the stated limit in its original unit.",
+          "If your stated limit is 50 lb, a 23 kg reading is above it: 50 lb equals exactly 22.6796185 kg. Compare the measured value before display rounding, then follow the allowance and weighing procedure for your booking.",
       },
       {
         title: "An 80 kg weight record",
@@ -302,7 +305,15 @@ export const toolContent: Record<string, ToolContent> = {
         context:
           "A weight record is given as 80 kg. Convert it to pounds to compare records written in the other unit.",
         explanation:
-          "Use the same display precision across records. Converting units does not increase the accuracy of the original scale.",
+          "Use Decimal pounds when the receiving form asks for one numeric pound value. If it asks for separate lb and oz fields, choose Pounds + ounces. Keep the original 80 kg reading and use the precision requested by the form; conversion does not increase the accuracy of the scale.",
+      },
+      {
+        title: "A 12 kg packed parcel",
+        value: 12,
+        context:
+          "A scale reads 12 kg for a parcel including its box and packing. Convert that measured mass to pounds for a shipment record.",
+        explanation:
+          "This is the packed mass, not the net contents alone. If only the contents were weighed, weigh the packed parcel before comparing a shipping limit. The converter changes the mass unit; any dimensional-weight calculation, billing increment or carrier rule remains a separate step.",
       },
     ],
     extraFaq: [
