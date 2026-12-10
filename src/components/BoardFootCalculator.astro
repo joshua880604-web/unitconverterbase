@@ -34,6 +34,7 @@ import BoardFootRow from './BoardFootRow.astro';
   }
 </style>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import {
     calculateBoardFeet,
     formatBoardFootCost,
@@ -104,6 +105,7 @@ import BoardFootRow from './BoardFootRow.astro';
       };
     }
     function update() {
+      markToolCalculation(root);
       revision++;
       const list = rows();
       add.disabled = list.length >= 20;
@@ -221,7 +223,7 @@ import BoardFootRow from './BoardFootRow.astro';
           rows()[0].querySelector("input")!.focus();
         });
       });
-    copy.addEventListener("click", async () => {
+    copy.addEventListener("click", async (event) => {
       if (copy.disabled || !copyText) return;
       const text = copyText;
       const current = revision;
@@ -229,6 +231,7 @@ import BoardFootRow from './BoardFootRow.astro';
       try {
         await navigator.clipboard.writeText(text);
         if (current !== revision || request !== copyRequest) return;
+        reportToolAction("result_copy", event);
         message.textContent = "Lumber list copied.";
       } catch {
         if (current !== revision || request !== copyRequest) return;

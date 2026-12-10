@@ -1,7 +1,16 @@
 ---
 import {ga4MeasurementId} from '../data/analytics';
+import {tools, toolUrl} from '../data/tools';
+import {constructionTools, constructionUrl} from '../data/construction';
+import {categories} from '../data/units';
+const path = Astro.url.pathname;
+const category = categories.find(item => path === `/${item.id}/`);
+const toolId = path === '/' ? 'unit-converter' :
+  tools.find(tool => toolUrl(tool) === path)?.slug ??
+  constructionTools.find(tool => constructionUrl(tool) === path)?.slug ??
+  (category ? `${category.id}-converter` : undefined);
 ---
-{import.meta.env.PROD && <script is:inline data-ga4={ga4MeasurementId} define:vars={{measurementId:ga4MeasurementId}}>
+{import.meta.env.PROD && <script is:inline data-ga4={ga4MeasurementId} data-tool-id={toolId} define:vars={{measurementId:ga4MeasurementId}}>
  (() => {
   // Keep local development and Cloudflare preview visits out of production reports.
   if (location.protocol !== 'https:' || location.port || !['unitconverterbase.com', 'www.unitconverterbase.com'].includes(location.hostname) || window.__unitConverterGa4) return;
@@ -33,3 +42,7 @@ import {ga4MeasurementId} from '../data/analytics';
   document.head.appendChild(script);
  })();
 </script>}
+<script>
+ import {attachToolAnalytics} from '../lib/tool-analytics';
+ attachToolAnalytics();
+</script>

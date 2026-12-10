@@ -47,6 +47,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
  .list-rows :global(strong){color:var(--blue);font-weight:650;}
 </style>
 <script>
+ import {markToolCalculation,reportToolAction} from '../lib/tool-analytics';
  import {convertList,conversionListCSV,type ConversionListSettings} from '../lib/conversion-list';
  import {getCategory} from '../data/units';
  import {swapConversionList,type ListSwapMemory} from '../lib/conversion-swap';
@@ -69,6 +70,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
   let swapping=false;
   let revision=0;let exportRequest=0;
   function update(){
+   markToolCalculation(panel);
    revision++;
    settings.inchFormats=Boolean(inchFractions?.checked);
    if(inchOptions){inchOptions.hidden=settings.from!=='inch';inchOptions.disabled=settings.from!=='inch';}
@@ -102,8 +104,8 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
    catch(error){swapMemory=null;swapError=`List was not swapped: ${error instanceof Error?error.message:'Check the values.'} Edit the values in the displayed source unit or clear the list.`;}
   });
   root.addEventListener('conversionchange',event=>{const next=(event as CustomEvent<ConversionListSettings>).detail;if(!swapping&&(next.category!==settings.category||next.from!==settings.from||next.to!==settings.to)){swapMemory=null;swapError=null;}settings={...next};swapping=false;update();});
-  copy.addEventListener('click',async()=>{if(!csv)return;const snapshot=csv;const current=revision;const request=++exportRequest;try{await navigator.clipboard.writeText(snapshot);if(current===revision&&request===exportRequest)status.textContent='List copied as CSV.';}catch{if(current===revision&&request===exportRequest)status.textContent='Copy unavailable. Use Download CSV or select and copy the displayed values.';}});
-  download.addEventListener('click',()=>{
+  copy.addEventListener('click',async(event)=>{if(!csv)return;const snapshot=csv;const current=revision;const request=++exportRequest;try{await navigator.clipboard.writeText(snapshot);if(current===revision&&request===exportRequest){reportToolAction('result_copy',event);status.textContent='List copied as CSV.';}}catch{if(current===revision&&request===exportRequest)status.textContent='Copy unavailable. Use Download CSV or select and copy the displayed values.';}});
+  download.addEventListener('click',(event)=>{
    if(!csv)return;
    exportRequest++;
    let url:string|undefined;let link:HTMLAnchorElement|undefined;
@@ -113,7 +115,7 @@ const {values,note,allowInchFractions=false,from}=Astro.props;
     const to=category.units.find(unit=>unit.id===settings.to)!;
     url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'}));
     link=document.createElement('a');link.href=url;link.download=`${category.id}-${from.id}-to-${to.id}.csv`;link.hidden=true;
-    panel.append(link);link.click();status.textContent='CSV download started.';
+    panel.append(link);link.click();reportToolAction('csv_download',event);status.textContent='CSV download started.';
    }catch{status.textContent='Download unavailable. Use Copy CSV or select and copy the displayed values.';}
    finally{link?.remove();if(url){const completedURL=url;setTimeout(()=>URL.revokeObjectURL(completedURL),1000);}}
   });

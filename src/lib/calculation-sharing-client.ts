@@ -1,3 +1,4 @@
+import {reportToolAction} from "./tool-analytics";
 import { calculationURL, describeCalculation, embedCode, readCalculationFragment, shareFragmentPrefix, socialLinks, validateCalculation, type CalculationState, type ShareConfig } from "./calculation-share";
 
 export function attachCalculationSharing(root: HTMLElement, read: () => CalculationState, apply: (state: CalculationState) => void) {
@@ -43,18 +44,21 @@ export function attachCalculationSharing(root: HTMLElement, read: () => Calculat
       message("Ready to share this calculation.");
     } catch { message("Check the main input to prepare a calculation link."); }
   }
-  async function copyText(kind: "url" | "code") {
+  async function copyText(kind: "url" | "code", event: Event) {
     if (!snapshot) return;
     const text = snapshot[kind]; const currentRevision = revision; const currentRequest = ++request;
     try {
       await navigator.clipboard.writeText(text);
-      if (revision === currentRevision && request === currentRequest) message(kind === "url" ? "Link copied." : "Embed code copied.");
+      if (revision === currentRevision && request === currentRequest) {
+        if (kind === "url") reportToolAction("share_link_copy", event);
+        message(kind === "url" ? "Link copied." : "Embed code copied.");
+      }
     } catch {
       if (revision === currentRevision && request === currentRequest) message(kind === "url" ? "Copy unavailable. Select the calculation link above to copy it manually." : "Copy unavailable. Select the iframe code above to copy it manually.");
     }
   }
-  copy?.addEventListener("click", () => void copyText("url"));
-  copyEmbed?.addEventListener("click", () => void copyText("code"));
+  copy?.addEventListener("click", event => void copyText("url", event));
+  copyEmbed?.addEventListener("click", event => void copyText("code", event));
   native?.addEventListener("click", async () => {
     if (!snapshot || typeof navigator.share !== "function") return;
     const currentRevision = revision; const currentRequest = ++request;

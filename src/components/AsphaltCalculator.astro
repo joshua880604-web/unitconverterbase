@@ -37,6 +37,7 @@ import { densityUnits } from '../data/gravel';
   @media(max-width: 600px) { .copy-button { width: 100%; } }
 </style>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import { calculateAsphalt, defaultAsphaltOptions, type AsphaltOptions, type AsphaltSection } from '../lib/asphalt';
   import { densityToKgM3, densityFromKgM3 } from '../lib/gravel';
   import { formatResult } from '../lib/conversion';
@@ -89,6 +90,7 @@ import { densityUnits } from '../data/gravel';
       };
     }
     function update() {
+      markToolCalculation(root);
       revision++;
       copyText=''; copy.disabled=true;
       root!.querySelectorAll('[aria-invalid]').forEach(field=>field.removeAttribute('aria-invalid'));
@@ -176,9 +178,9 @@ import { densityUnits } from '../data/gravel';
         update();root!.scrollIntoView({block:'start'});rows()[0].querySelector('input')!.focus({preventScroll:true});
       });
     });
-    copy.addEventListener('click',async()=>{
+    copy.addEventListener('click',async(event)=>{
       if(!copyText)return;const text=copyText;const current=revision;const latest=++request;
-      try {await navigator.clipboard.writeText(text);if(current===revision&&latest===request)status.textContent='Estimate copied';}
+      try {await navigator.clipboard.writeText(text);if(current===revision&&latest===request){reportToolAction('result_copy',event);status.textContent='Estimate copied';}}
       catch {if(current===revision&&latest===request)status.textContent='Copy unavailable. Select and copy the result manually.';}
     });
     update();

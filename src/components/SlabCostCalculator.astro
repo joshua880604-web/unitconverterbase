@@ -226,6 +226,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
   }
 </style>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import { calculateConcrete } from "../lib/concrete";
   import {
     decodeSlabPlanFragment,
@@ -345,6 +346,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     const money = (value: number) =>
       value.toLocaleString("en-US", { style: "currency", currency: "USD" });
     function update() {
+      markToolCalculation(root);
       revision++;
       configure();
       root!
@@ -573,7 +575,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
     ])
       input(key).addEventListener("input", update);
     precision.addEventListener("change", update);
-    copy.addEventListener("click", async () => {
+    copy.addEventListener("click", async (event) => {
       if (copy.disabled || !copyText) return;
       const text = copyText;
       const current = revision;
@@ -581,6 +583,7 @@ import ConcreteSlabOptions from "./ConcreteSlabOptions.astro";
       try {
         await navigator.clipboard.writeText(text);
         if (current !== revision || request !== copyRequest) return;
+        reportToolAction("result_copy", event);
         message.textContent = "Estimate copied.";
       } catch {
         if (current !== revision || request !== copyRequest) return;

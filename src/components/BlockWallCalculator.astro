@@ -190,6 +190,7 @@ import { dimensionUnits } from "../data/geometry-units";
   }
 </style>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import { wallMeasurementDetails } from "../lib/wall-details";
   import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
   import { focusSlabForm } from "../lib/slab-form";
@@ -280,6 +281,7 @@ import { dimensionUnits } from "../data/geometry-units";
         : "Nominal module dimensions already include joints. Do not add a joint again. The starting example is a 16 in × 8 in face module.";
     }
     function update() {
+      markToolCalculation(root);
       revision++;
       copyLabel.textContent = "Copy total";
       root!
@@ -468,7 +470,7 @@ import { dimensionUnits } from "../data/geometry-units";
       .forEach((input) => input.addEventListener("input", update));
     root.querySelector("[data-block-unit]")!.addEventListener("change", update);
     precision.addEventListener("change", update);
-    copy.addEventListener("click", async () => {
+    copy.addEventListener("click", async (event) => {
       if (copy.disabled || !copyText) return;
       const text = copyText;
       const current = revision;
@@ -477,6 +479,7 @@ import { dimensionUnits } from "../data/geometry-units";
       try {
         await navigator.clipboard.writeText(text);
         if (current !== revision || request !== copyRequest) return;
+        reportToolAction("result_copy", event);
         copyLabel.textContent = "Copied";
         setTimeout(() => {
           if (current === revision && request === copyRequest) copyLabel.textContent = "Copy total";

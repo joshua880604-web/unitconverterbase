@@ -250,6 +250,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
   </noscript>
 </section>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import {installGravelStock} from '../scripts/gravel-stock';
   import { wallMeasurementDetails } from "../lib/wall-details";
   import { normalizeWallExample, fillWallSections } from "../lib/wall-example";
@@ -592,6 +593,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
           };
     }
     function update() {
+      markToolCalculation(root);
       revision++;
       stockController?.sync();
       if (stockController?.active) { copyText = stockController.update(); return; }
@@ -1130,7 +1132,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       update();
       sections.querySelector<HTMLElement>("input")?.focus();
     });
-    copy.addEventListener("click", async () => {
+    copy.addEventListener("click", async (event) => {
       if (copy.disabled || !copyText) return;
       const text = copyText;
       const current = revision;
@@ -1138,6 +1140,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       try {
         await navigator.clipboard.writeText(text);
         if (current !== revision || request !== copyRequest) return;
+        reportToolAction("result_copy", event);
         status.textContent = "Total copied to clipboard";
       } catch {
         if (current !== revision || request !== copyRequest) return;

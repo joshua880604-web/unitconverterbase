@@ -162,6 +162,7 @@ const fromCentimeters = tool.from === "cm";
   </noscript>
 </section>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import { attachCalculationSharing } from "../lib/calculation-sharing-client";
   import type { ShareConfig } from "../lib/calculation-share";
   import { convert, formatResult } from "../lib/conversion";
@@ -209,6 +210,7 @@ const fromCentimeters = tool.from === "cm";
         return value;
       }
       function update() {
+        markToolCalculation(root);
         resultRevision++;
         from.value = sourceUnit;
         to.value = sourceUnit === "cm" ? "ft" : "cm";
@@ -317,7 +319,7 @@ const fromCentimeters = tool.from === "cm";
             update();
           });
         });
-      copy.addEventListener("click", async () => {
+      copy.addEventListener("click", async (event) => {
         if (copy.disabled || !copyText) return;
         const textToCopy = copyText;
         const revision = resultRevision;
@@ -325,6 +327,7 @@ const fromCentimeters = tool.from === "cm";
         try {
           await navigator.clipboard.writeText(textToCopy);
           if (revision !== resultRevision || request !== copyRequest) return;
+          reportToolAction("result_copy", event);
           status.textContent = "Result copied to clipboard";
         } catch {
           if (revision !== resultRevision || request !== copyRequest) return;

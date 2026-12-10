@@ -308,6 +308,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   }
 </style>
 <script>
+  import { markToolCalculation, reportToolAction } from '../lib/tool-analytics';
   import { attachInchGridComparison } from "../lib/inch-grid-comparison";
   import { parsePoundRecord } from "../lib/pound-record";
   import { convertInchMeasurement, fractionalInches, plainMeasurement } from "../lib/inch-fractions";
@@ -415,6 +416,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
       transitionError = null;
     }
     function update() {
+      markToolCalculation(root);
       resultRevision++;
       if (recordStatus && recordInput?.getAttribute("aria-invalid") !== "true") recordStatus.textContent = "";
       copyLabel.textContent = "Copy result";
@@ -659,7 +661,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
           update();
         }),
       );
-    copy.addEventListener("click", async () => {
+    copy.addEventListener("click", async (event) => {
       if (copy.disabled || !copyText) return;
       const textToCopy = copyText;
       const revision = resultRevision;
@@ -667,6 +669,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
       try {
         await navigator.clipboard.writeText(textToCopy);
         if (revision !== resultRevision || request !== copyRequest) return;
+        reportToolAction("result_copy", event);
         status.textContent = "Result copied to clipboard";
         if (modes || resultModes || footModes || footResultModes || inchModes) { copyLabel.textContent = "Copied ✓"; copy.dataset.copyState = "copied"; }
       } catch {

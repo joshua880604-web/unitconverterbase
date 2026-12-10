@@ -1,3 +1,4 @@
+import {markToolCalculation,reportToolAction} from '../lib/tool-analytics';
 import { describeMillings, millingsDetailsNote } from '../lib/millings-details';
 import { calculateMillings, millingsMassUnits, millingsVolumeUnits, type MillingsInput, type MillingsOptions, type MillingsSection } from '../lib/millings';
 import { densityToKgM3, densityFromKgM3, kgPerShortTon } from '../lib/gravel';
@@ -62,6 +63,7 @@ if (root) {
     return {mode:'coverage',mass:read(root!,'[data-mass]','Available material weight')!,massUnit:field(root!,'[data-mass-unit]').value as Extract<MillingsInput,{mode:'coverage'}>['massUnit'],depth:read(root!,'[data-coverage-depth]','Layer thickness')!,depthUnit:field(root!,'[data-coverage-depth-unit]').value};
   }
   function update() {
+    markToolCalculation(root);
     revision++; copyText=''; copy.disabled=true;
     details.hidden=true;steps.replaceChildren();
     root!.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
@@ -205,9 +207,9 @@ if (root) {
   });
   find('[data-jump-result]').addEventListener('click',event=>{event.preventDefault();showResult();});
   find('[data-back-inputs]').addEventListener('click',event=>{event.preventDefault();task.focus({preventScroll:true});task.scrollIntoView({block:'start'});});
-  copy.addEventListener('click',async()=>{
+  copy.addEventListener('click',async(event)=>{
     if(!copyText)return;const text=copyText;const current=revision;const request=++copyRequest;
-    try{await navigator.clipboard.writeText(text);if(current===revision&&request===copyRequest)status.textContent='Millings estimate copied';}
+    try{await navigator.clipboard.writeText(text);if(current===revision&&request===copyRequest){reportToolAction('result_copy',event);status.textContent='Millings estimate copied';}}
     catch{if(current===revision&&request===copyRequest)status.textContent='Copy unavailable. Select and copy the result manually.';}
   });
   update();

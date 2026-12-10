@@ -1,3 +1,4 @@
+import {markToolCalculation,reportToolAction} from '../lib/tool-analytics';
 import {describeSand,sandDetailsNote} from '../lib/sand-details';
 import {calculateSand,defaultSandOptions,type SandInput,type SandOptions,type SandSection} from '../lib/sand';
 import {formatResult} from '../lib/conversion';
@@ -41,6 +42,7 @@ if(root){
   return{basis:field(root!,'[data-basis]').value as SandOptions['basis'],moisture:field(root!,'[data-moisture]').value as SandOptions['moisture'],allowancePercent,density,densityUnit:field(root!,'[data-density-unit]').value as SandOptions['densityUnit'],packaging:packaging==='bulk'?undefined:{kind:packaging as 'volume'|'weight',amount:read(root!,'[data-bag-amount]','Usable quantity per bag')!,unit:field(root!,packaging==='volume'?'[data-bag-volume-unit]':'[data-bag-weight-unit]').value},unitPrice:read(root!,'[data-price]','Material price',true,true),priceBasis:field(root!,'[data-price-basis]').value as SandOptions['priceBasis']};
  }
  function update(){
+  markToolCalculation(root);
   revision++;copyText='';copy.disabled=true;details.hidden=true;steps.replaceChildren();root!.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
   find('[data-dimension-task]').hidden=task.value!=='dimensions';find('[data-volume-task]').hidden=task.value!=='volume';
   const coverage=task.value==='coverage';find('[data-weight-task]').hidden=task.value!=='weight';find('[data-coverage-task]').hidden=!coverage;
@@ -108,6 +110,6 @@ if(root){
  const demo=find<HTMLButtonElement>('[data-sand-demo]');demo.disabled=false;demo.addEventListener('click',()=>{try{const examples=JSON.parse(demo.dataset.examples!) as {input:SandInput;options:SandOptions}[];const example=examples.find(example=>example.input.mode===task.value);if(!example)throw new Error();load(example,true);}catch{status.textContent='This example could not be loaded.';}});
  document.querySelectorAll<HTMLButtonElement>('[data-sand-example], [data-sand-reference]').forEach(button=>{button.disabled=false;button.addEventListener('click',()=>{try{load(JSON.parse(button.dataset.sandExample??button.dataset.sandReference!));}catch{status.textContent='This example could not be loaded.';}});});
  find('[data-jump-result]').addEventListener('click',event=>{event.preventDefault();showResult();});find('[data-back-inputs]').addEventListener('click',event=>{event.preventDefault();task.focus({preventScroll:true});task.scrollIntoView({block:'start'});});
- copy.addEventListener('click',async()=>{if(!copyText)return;const text=copyText;const current=revision;const latest=++copyRequest;try{await navigator.clipboard.writeText(text);if(current===revision&&latest===copyRequest)status.textContent='Sand estimate copied';}catch{if(current===revision&&latest===copyRequest)status.textContent='Copy unavailable. Select and copy the result manually.';}});
+ copy.addEventListener('click',async(event)=>{if(!copyText)return;const text=copyText;const current=revision;const latest=++copyRequest;try{await navigator.clipboard.writeText(text);if(current===revision&&latest===copyRequest){reportToolAction('result_copy',event);status.textContent='Sand estimate copied';}}catch{if(current===revision&&latest===copyRequest)status.textContent='Copy unavailable. Select and copy the result manually.';}});
  remember();update();
 }
