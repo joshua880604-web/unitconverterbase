@@ -1195,10 +1195,14 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "square-feet-to-square-meters": {
     primaryKeyword: "square feet to square meters",
+    pageTitle: "Square Feet to Square Meters Converter | Unit Converter Base",
+    heading: "Square Feet to Square Meters Converter",
+    summary: "1 ft² = 0.09290304 m². Enter a total area in square feet (sq ft or sqft) to convert it to square meters.",
     interactiveTable: true,
     aliases: [
       "sq ft to sq m",
       "sqft to sqm",
+      "sqft into sqmeter",
       "ft2 to m2",
       "ft² to m²",
       "square feet to square metres",
@@ -1212,7 +1216,7 @@ export const toolContent: Record<string, ToolContent> = {
     introduction:
       "Express a floor or land area recorded in square feet in square meters. If your starting information is a room’s length and width, find the square-foot area first using dimensions measured in feet.",
     inputHint:
-      "Enter an area in square feet, such as 100. Length × width gives a rectangular area.",
+      "Enter an area, not a side length: 100 means 100 ft². A 10 ft × 12 ft room has an area of 120 ft².",
     steps: [
       "Confirm the source measurement is an area in square feet. For a rectangle, multiply its length and width in feet.",
       "Enter the square-foot value and keep Square meters as the destination.",
@@ -1257,6 +1261,9 @@ export const toolContent: Record<string, ToolContent> = {
   },
   "square-meters-to-square-feet": {
     primaryKeyword: "square meters to square feet",
+    pageTitle: "Square Meters to Square Feet Converter | Unit Converter Base",
+    heading: "Square Meters to Square Feet Converter",
+    summary: "1 m² ≈ 10.7639104167 ft². Enter a total area in square meters (m² or sqm) to convert it to square feet.",
     interactiveTable: true,
     aliases: [
       "square metres to square feet",

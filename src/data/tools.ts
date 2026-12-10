@@ -530,7 +530,7 @@ export const tools: Tool[] = [
     to: "m2",
     tableValues: [1, 10, 100, 250, 500, 1000, 2000],
     description:
-      "Convert square feet to square meters with a live calculator, loadable area table and CSV. See measured floor examples, the squared factor and when to round totals.",
+      "Convert square feet to square meters with 1 ft² = 0.09290304 m². Use area lists and CSV, or find the linked calculator for length and width.",
     formula: "square meters = square feet × 0.09290304",
     example: "An area of 100 ft² equals 100 × 0.09290304 = 9.290304 m².",
     note: "The factor is the square of the international foot-to-meter factor, 0.3048. For a rectangular room, first multiply its length and width in feet to obtain square feet.",
@@ -555,7 +555,7 @@ export const tools: Tool[] = [
     to: "ft2",
     tableValues: [1, 5, 10, 20, 50, 100, 200],
     description:
-      "Convert square meters to square feet with a live calculator, area lists and loadable table. Compare floor-area records and avoid rounding room totals too early.",
+      "Convert square meters to square feet with a live calculator, area lists and CSV. Use recorded floor areas, compare units and round only the final result.",
     formula: "square feet = square meters ÷ 0.09290304",
     example:
       "A 20 m² room has an area of 20 ÷ 0.09290304 = approximately 215.278208 ft².",

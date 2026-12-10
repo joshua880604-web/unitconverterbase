@@ -83,6 +83,13 @@ const schema = {
       <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
       <h1>{content.heading ?? `${tool.seoName ?? tool.name} converter`}</h1>
       <p>{content.summary ?? tool.description}</p>
+      {content.areaUnitGuide && (
+        <p class="area-dimensions-help">
+          <a href="/construction/square-footage-calculator/">
+            Have length and width? Calculate area first →
+          </a>
+        </p>
+      )}
     </header>
     {tool.presentation === "height" ? (
       <HeightConverter
@@ -293,6 +300,9 @@ const schema = {
   />
 </Layout>
 <style>
+  .page-heading .area-dimensions-help{font-size:14px;margin:8px 0 0;}
+  .area-dimensions-help a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:var(--blue);text-decoration:underline;text-underline-offset:3px;}
+  .area-dimensions-help a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:3px;}
   .reference-help{font-size:13px;line-height:1.7;}
   .reference-value{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;min-width:64px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--accent-text);font:inherit;font-weight:600;cursor:pointer;}
   .reference-value:hover:not(:disabled){background:var(--tint-bg);border-color:var(--blue);}
