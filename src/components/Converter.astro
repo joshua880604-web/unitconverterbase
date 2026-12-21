@@ -1,4 +1,5 @@
 ---
+import { convert, displayRelation, formatResult } from "../lib/conversion";
 import ConversionList from "./ConversionList.astro";
 import QuickValues from "./QuickValues.astro";
 import CalculationShare from "./CalculationShare.astro";
@@ -46,6 +47,10 @@ const selected = getCategory(category);
 const fromId = from ?? selected.defaults[0];
 const toId = to ?? selected.defaults[1];
 const sourceSymbol = selected.units.find(unit => unit.id === fromId)!.symbol;
+const targetSymbol = selected.units.find(unit => unit.id === toId)!.symbol;
+const initialValue = 1;
+const initialRaw = convert(initialValue, category, fromId, toId);
+const initialResult = formatResult(initialRaw);
 const hasPoundFormats = allowPoundsOunces || allowPoundsOuncesResult;
 const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
 ---
@@ -72,7 +77,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         <button
           type="button"
           class:list={{ active: item.id === category }}
-          data-category-tab={item.id}
+          disabled data-category-tab={item.id}
           aria-pressed={item.id === category}
         >
           {item.name}
@@ -105,7 +110,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         data-value
         type={inchFormats ? "text" : "number"}
         step="any"
-        value="1"
+        value={initialValue} disabled
         inputmode={inchFormats && fromId === "inch" ? "text" : "decimal"}
         autocomplete="off"
         aria-describedby={inputHint ? "value-hint" : undefined}
@@ -132,7 +137,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
       <label for="from" class="sr-only">
         From unit
       </label>
-      <select id="from" data-from>
+      <select id="from" disabled data-from>
         {selected.units.map((unit) => (
           <option value={unit.id} selected={unit.id === fromId}>
             {unit.name} ({unit.symbol})
@@ -142,7 +147,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     </div>
     <button
       class="swap"
-      data-swap
+      disabled data-swap
       type="button"
       aria-label="Swap units"
       title="Swap units"
@@ -152,7 +157,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
     <div class="field">
       <label for="to">Convert to</label>
       <div class="target-label">Choose your unit</div>
-      <select id="to" data-to>
+      <select id="to" disabled data-to>
         {selected.units.map((unit) => (
           <option value={unit.id} selected={unit.id === toId}>
             {unit.name} ({unit.symbol})
@@ -191,15 +196,15 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">RESULT</span>
     <div class="result-line">
-      <output data-result></output>
-      <span data-result-unit></span>
-      <button type="button" data-copy class="copy-button" disabled={hasCompoundFormats}>
+      <output data-result>{initialResult}</output>
+      <span data-result-unit>{targetSymbol}</span>
+      <button type="button" data-copy class="copy-button" disabled>
         <span data-copy-label aria-hidden={hasCompoundFormats ? "true" : undefined}>Copy result</span>
         <span aria-hidden="true">⧉</span>
         {hasCompoundFormats && <span class="sr-only">Copy result</span>}
       </button>
     </div>
-    <p data-equation></p>
+    <p data-equation>{initialValue} {sourceSymbol} {displayRelation(initialRaw, initialResult)} {initialResult} {targetSymbol}</p>
     {inchFormats && <p class="inch-rounding" data-inch-rounding hidden></p>}
   </div>
   {allowPoundsOuncesResult && <p class="input-hint" data-pound-result-note hidden>Decimal places applies to ounces. A rounded 16 oz carries into the next pound. Very small amounts may use scientific notation. List results and CSV stay in the selected single unit.</p>}
@@ -207,7 +212,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   <div class="calculator-footer">
     <label for="precision">
       Decimal places{" "}
-      <select id="precision" data-precision>
+      <select id="precision" disabled data-precision>
         {[0, 2, 4, 6, 8, 10].map((value) => (
           <option selected={value === 4} value={value}>
             {value}
@@ -216,7 +221,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
       </select>
     </label>
     <span data-status role="status">
-      Results update as you type
+      Example result
     </span>
   </div>
   {quickValues.length > 0 && hasCompoundFormats && <QuickValues values={quickValues} symbol={sourceSymbol} />}
@@ -237,8 +242,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   {listValues.length > 0 && <ConversionList values={listValues} note={listNote} allowInchFractions={inchFormats} from={fromId} />}
   <noscript>
     <p class="notice">
-      Enable JavaScript for live conversion. The formulas and reference tables
-      below work without it.
+      Enable JavaScript for live conversion. The result above shows the default example.
     </p>
   </noscript>
 </section>
@@ -315,7 +319,7 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
   import { attachCalculationSharing } from "../lib/calculation-sharing-client";
   import type { CalculationState, ShareConfig } from "../lib/calculation-share";
   import { categories, getCategory } from "../data/units";
-  import { convert, formatResult } from "../lib/conversion";
+  import { convert, displayRelation, formatResult } from "../lib/conversion";
   import { poundsOuncesToPounds, splitDecimalPounds, formatPoundsOunces, PoundsOuncesError } from "../lib/pounds-ounces";
   import { swapConversion, type SwapMemory } from "../lib/conversion-swap";
   import { feetInchesToFeet, splitDecimalFeet, formatFeetInches, FeetInchesError } from "../lib/feet-inches";
@@ -477,10 +481,10 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         equation.textContent = ruler ? `${input.value.trim()} ${fromUnit.symbol} ${ruler.exact ? "=" : "≈"} ${ruler.label} in (nearest 1/${ruler.denominator} in)` : inchFormats && from.value === "inch" && !plainMeasurement.test(input.value.trim()) ? `${input.value.trim()} in ${Number(formatted.replaceAll(",", "")) === result ? "=" : "≈"} ${formatted} ${toUnit.symbol}` : anyCompoundResult
           ? `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} ≈ ${mixedText}`
           : feetCompound
-          ? `${wholeFeet!.value} ft + ${extraInches!.value} in = ${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ft = ${formatted} ${toUnit.symbol}`
+          ? `${wholeFeet!.value} ft + ${extraInches!.value} in = ${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ft ${displayRelation(result, formatted)} ${formatted} ${toUnit.symbol}`
           : compound
-          ? `${wholePounds!.value} lb + ${extraOunces!.value} oz = ${value} lb = ${formatted} ${toUnit.symbol}`
-          : `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} = ${formatted} ${toUnit.symbol}`;
+          ? `${wholePounds!.value} lb + ${extraOunces!.value} oz = ${value} lb ${displayRelation(result, formatted)} ${formatted} ${toUnit.symbol}`
+          : `${value.toLocaleString("en-US", { maximumSignificantDigits: 15 })} ${fromUnit.symbol} ${displayRelation(result, formatted)} ${formatted} ${toUnit.symbol}`;
         if (ruler && inchRounding) {
           const places = Math.max(6, Number(precision.value));
           inchRounding.textContent = `Fraction represents ${formatResult(ruler.representedMillimeters, places)} mm. Difference (fraction − input): ${ruler.differenceMillimeters > 0 ? "+" : ""}${formatResult(ruler.differenceMillimeters, places)} mm. ${ruler.exact ? "Exact on this fraction grid." : "Approximation; check your allowed tolerance."}`;
@@ -679,6 +683,10 @@ const hasCompoundFormats = hasPoundFormats || feetInches || inchFormats;
         if (modes || resultModes || footModes || footResultModes || inchModes) { copyLabel.textContent = "Copy failed"; copy.dataset.copyState = "failed"; }
       }
     });
+    // Keep the rendered example fixed until the live controls are ready.
+    root.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>(
+      "[data-from], [data-to], [data-precision], [data-swap], [data-category-tab], [data-quick-value]",
+    ).forEach(control => { control.disabled = false; });
     update();
     if (root.dataset.shareConfig) {
       const config = JSON.parse(root.dataset.shareConfig) as ShareConfig;

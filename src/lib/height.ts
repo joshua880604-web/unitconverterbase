@@ -1,4 +1,4 @@
-import { convert, formatResult } from "./conversion";
+import { convert, displayRelation, formatResult } from "./conversion";
 
 const centimetersPerInch = convert(1, "length", "inch", "cm");
 const centimetersPerFoot = convert(1, "length", "ft", "cm");
@@ -40,4 +40,9 @@ export function formatHeight(centimeters: number, precision = 4): string {
   if (Number(inchText) >= 12)
     return `${(feet + 1).toLocaleString("en-US", { maximumFractionDigits: 0 })} ft 0 in`;
   return `${feet.toLocaleString("en-US", { maximumFractionDigits: 0 })} ft ${inchText} in`;
+}
+
+export function heightRelation(cm: number, fromCentimeters: boolean, precision = 4) {
+  const shown = fromCentimeters ? cmToFeetAndInches(cm).inches : cm;
+  return displayRelation(shown, formatResult(shown, precision));
 }

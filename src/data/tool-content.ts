@@ -783,6 +783,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "psi-to-bar": {
+    summary: "32 psi ≈ 2.20632 bar. Enter one reading or convert front and rear tire pressures as a list.",
     primaryKeyword: "psi to bar",
     interactiveTable: true,
     tirePressureGuide: true,
@@ -892,6 +893,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "psi-to-kpa": {
+    summary: "32 psi ≈ 220.632 kPa. A gauge reading stays a gauge reading when you change the unit.",
     primaryKeyword: "psi to kpa",
     interactiveTable: true,
     listValues: [30, 32, 35, 40],
@@ -950,6 +952,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "km-to-miles": {
+    summary: "5 km ≈ 3.10686 miles. Enter a measured route distance or compare 5K, 10K and marathon distances below.",
     primaryKeyword: "km to miles",
     raceDistanceGuide: true,
     interactiveTable: true,
@@ -1141,6 +1144,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "inches-to-mm": {
+    summary: "1/8 inch = 0.125 inch = 3.175 mm. Enter a decimal, a fraction or a mixed length such as 1 1/4.",
     inchFormats: true,
     primaryKeyword: "inches to mm",
     interactiveTable: true,
@@ -1539,6 +1543,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "cm-to-feet-and-inches": {
+    summary: "190.5 cm = 6 ft 3 in. Enter a height in centimeters to see whole feet and the remaining inches.",
     primaryKeyword: "cm to feet and inches",
     interactiveTable: true,
     heightFormatGuide: true,
@@ -1868,6 +1873,7 @@ export const toolContent: Record<string, ToolContent> = {
     ],
   },
   "grams-to-pounds": {
+    summary: "1,000 g ≈ 2.20462 lb. Choose decimal pounds or split the weight into 2 lb and about 3.274 oz.",
     primaryKeyword: "grams to pounds",
     allowPoundsOuncesResult: true,
     interactiveTable: true,

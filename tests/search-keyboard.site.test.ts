@@ -25,6 +25,31 @@ try {
   assert.equal(await status.textContent(), "");
   await noNavigation(() => input.press("Enter"));
   await input.fill("   "); await noNavigation(() => input.press("Enter")); assert.equal(await links.count(), 0);
+  for (const [query, href] of [
+    ["2 lbs to kg", "/weight/lbs-to-kg/"],
+    ["lbs in kg", "/weight/lbs-to-kg/"],
+    ["0.8lb to kg", "/weight/lbs-to-kg/"],
+    ["lb to kg converter", "/weight/lbs-to-kg/"],
+    ["7lbs13oz to kg", "/weight/lbs-to-kg/"],
+    ["convert 40kg to pounds", "/weight/kg-to-lbs/"],
+    ["100 g to lbs", "/weight/grams-to-pounds/"],
+    ["6lb in grams", "/weight/pounds-to-grams/"],
+    ["0.125in to mm", "/length/inches-to-mm/"],
+    ["1/8inch to mm", "/length/inches-to-mm/"],
+    ["5ft 6.5 inches in cm", "/length/feet-and-inches-to-cm/"],
+    ["5km to miles", "/length/km-to-miles/"],
+    ["2 miles to km", "/length/miles-to-km/"],
+    ["35psi to kpa", "/pressure/psi-to-kpa/"],
+    ["2.8 bar in psi", "/pressure/bar-to-psi/"],
+    ["unit converter", "/#categories"],
+  ]) {
+    await input.fill(query);
+    assert.equal(await links.first().getAttribute("href", { timeout: 2000 }), href, query);
+  }
+  await input.press("Enter");
+  await page.waitForURL("**/#categories");
+  assert.equal(await popup.isHidden(), true);
+  await page.goto(base + "/");
   await input.fill("kg to lbs"); assert.equal(await links.first().getAttribute("href"), "/weight/kg-to-lbs/");
   assert.match(await status.textContent() ?? "", /^\d+ matching tool/);
   assert.equal(await status.textContent(), await popup.locator("p").textContent());

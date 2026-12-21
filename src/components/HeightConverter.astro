@@ -1,4 +1,6 @@
 ---
+import { formatResult } from "../lib/conversion";
+import { feetAndInchesToCm, formatHeight, heightRelation } from "../lib/height";
 import type { Tool } from "../data/tools";
 import { formatToolNumber } from "../lib/tool-display";
 import CalculationShare from "./CalculationShare.astro";
@@ -11,6 +13,12 @@ interface Props {
 }
 const { tool, quickValues, reverseTool, sharing } = Astro.props;
 const fromCentimeters = tool.from === "cm";
+const initial = { cm: 180, feet: 5, inches: 6 };
+const originalHeight = fromCentimeters
+  ? `${initial.cm} cm`
+  : `${initial.feet} ft ${initial.inches} in`;
+const initialCm = fromCentimeters ? initial.cm : feetAndInchesToCm(initial.feet, initial.inches);
+const initialResult = fromCentimeters ? formatHeight(initialCm) : `${formatResult(initialCm)} cm`;
 ---
 
 <section
@@ -38,7 +46,7 @@ const fromCentimeters = tool.from === "cm";
   <div class="height-mode-row">
     <div class="field">
       <label for="height-from">From</label>
-      <select id="height-from" data-from>
+      <select id="height-from" disabled data-from>
         <option value="cm" selected={fromCentimeters}>
           Centimeters (cm)
         </option>
@@ -50,7 +58,7 @@ const fromCentimeters = tool.from === "cm";
     <button
       type="button"
       class="swap"
-      data-swap
+      disabled data-swap
       aria-label="Swap units"
       title="Swap units"
     >
@@ -58,7 +66,7 @@ const fromCentimeters = tool.from === "cm";
     </button>
     <div class="field">
       <label for="height-to">Convert to</label>
-      <select id="height-to" data-to>
+      <select id="height-to" disabled data-to>
         <option value="ft" selected={fromCentimeters}>
           Feet and inches
         </option>
@@ -78,7 +86,7 @@ const fromCentimeters = tool.from === "cm";
         min="0"
         step="any"
         inputmode="decimal"
-        value="180"
+        value={initial.cm} disabled
         autocomplete="off"
         aria-describedby="height-hint"
       />
@@ -98,7 +106,7 @@ const fromCentimeters = tool.from === "cm";
         min="0"
         step="1"
         inputmode="numeric"
-        value="5"
+        value={initial.feet} disabled
         autocomplete="off"
         aria-describedby="height-hint"
       />
@@ -112,7 +120,7 @@ const fromCentimeters = tool.from === "cm";
         min="0"
         step="any"
         inputmode="decimal"
-        value="6"
+        value={initial.inches} disabled
         autocomplete="off"
         aria-describedby="height-hint"
       />
@@ -126,17 +134,17 @@ const fromCentimeters = tool.from === "cm";
   <div class="result-box" aria-live="polite" aria-atomic="true">
     <span class="eyebrow">RESULT</span>
     <div class="result-line">
-      <output data-result></output>
+      <output data-result>{initialResult}</output>
       <button type="button" data-copy class="copy-button" disabled>
         Copy result <span aria-hidden="true">⧉</span>
       </button>
     </div>
-    <p data-equation></p>
+    <p data-equation>{originalHeight} {heightRelation(initialCm, fromCentimeters)} {initialResult}</p>
   </div>
   <div class="calculator-footer">
     <label for="height-precision">
       Decimal places{" "}
-      <select id="height-precision" data-precision>
+      <select id="height-precision" disabled data-precision>
         {[0, 2, 4, 6, 8, 10].map((value) => (
           <option value={value} selected={value === 4}>
             {value}
@@ -145,7 +153,7 @@ const fromCentimeters = tool.from === "cm";
       </select>
     </label>
     <span data-status role="status">
-      Results update as you type
+      Example result
     </span>
   </div>
   {reverseTool && (
@@ -156,8 +164,7 @@ const fromCentimeters = tool.from === "cm";
   {sharing && <CalculationShare config={sharing} />}
   <noscript>
     <p class="notice">
-      Enable JavaScript for live conversion. The formulas and reference tables
-      below work without it.
+      Enable JavaScript for live conversion. The result above shows the default example.
     </p>
   </noscript>
 </section>
@@ -170,6 +177,7 @@ const fromCentimeters = tool.from === "cm";
     feetAndInchesToCm,
     cmToFeetAndInches,
     formatHeight,
+    heightRelation,
   } from "../lib/height";
 
   document
@@ -236,7 +244,7 @@ const fromCentimeters = tool.from === "cm";
             sourceUnit === "cm"
               ? `${formatResult(value, places)} cm`
               : `${feet.value} ft ${inches.value} in`;
-          equation.textContent = `${original} = ${copyText}`;
+          equation.textContent = `${original} ${heightRelation(value, sourceUnit === "cm", places)} ${copyText}`;
           copy.disabled = false;
         } catch (error) {
           copyText = "";
@@ -335,6 +343,10 @@ const fromCentimeters = tool.from === "cm";
             "Copy unavailable. Select the result to copy it manually.";
         }
       });
+      // Keep the rendered example fixed until the live controls are ready.
+      root.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>(
+        "[data-from], [data-to], [data-precision], [data-swap], [data-cm], [data-feet], [data-inches]",
+      ).forEach(control => { control.disabled = false; });
       update();
       if (root.dataset.shareConfig) {
         const config = JSON.parse(root.dataset.shareConfig) as ShareConfig;

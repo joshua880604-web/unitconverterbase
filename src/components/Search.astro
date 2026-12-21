@@ -1,17 +1,15 @@
 ---
 import { pageIntents } from "../data/search-intents";
-const entries = pageIntents
-  .filter((page) => page.kind !== "home")
-  .map((page) => ({
-    name: page.label,
-    url: page.url,
-    keywords: [page.primaryKeyword, ...page.supportingKeywords].map((keyword) =>
-      keyword.toLowerCase(),
-    ),
-    text: [page.label, page.primaryKeyword, ...page.supportingKeywords].join(
-      " ",
-    ),
-  }));
+const entries = pageIntents.map((page) => ({
+  name: page.kind === "home" ? "Browse all conversion categories" : page.label,
+  url: page.kind === "home" ? "/#categories" : page.url,
+  keywords: [page.primaryKeyword, ...page.supportingKeywords].map((keyword) =>
+    keyword.toLowerCase(),
+  ),
+  text: [page.label, page.primaryKeyword, ...page.supportingKeywords].join(
+    " ",
+  ).toLowerCase(),
+}));
 ---
 
 <div class="search-wrap" data-search data-entries={JSON.stringify(entries)}>
@@ -40,14 +38,10 @@ const entries = pageIntents
   <noscript><p class="search-fallback">Live search needs JavaScript. <a href="#categories">Browse all tool categories</a>.</p></noscript>
 </div>
 <script>
+  import { searchTools, type SearchEntry } from "../lib/search";
   const root = document.querySelector<HTMLElement>("[data-search]");
   if (root) {
-    const entries: {
-      name: string;
-      url: string;
-      text: string;
-      keywords: string[];
-    }[] = JSON.parse(root.dataset.entries!);
+    const entries: SearchEntry[] = JSON.parse(root.dataset.entries!);
     const input = root.querySelector<HTMLInputElement>("input")!;
     const results = root.querySelector<HTMLElement>(".search-results")!;
     const list = results.querySelector("ul")!;
@@ -69,17 +63,7 @@ const entries = pageIntents
         close();
         return;
       }
-      const words = query.split(/\s+/);
-      const matches = entries
-        .filter((entry) =>
-          words.every((word) => entry.text.toLowerCase().includes(word)),
-        )
-        .sort(
-          (a, b) =>
-            Number(b.keywords.includes(query)) -
-            Number(a.keywords.includes(query)),
-        )
-        .slice(0, 8);
+      const matches = searchTools(entries, query);
       list.replaceChildren(
         ...matches.map((entry) => {
           const item = document.createElement("li");
@@ -97,6 +81,7 @@ const entries = pageIntents
       summary.textContent = message;
       if (status.textContent !== message) status.textContent = message;
     }
+    list.addEventListener("click", close);
     input.addEventListener("input", search);
     input.addEventListener("focus", search);
     input.addEventListener("click", search);

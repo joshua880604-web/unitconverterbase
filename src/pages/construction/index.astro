@@ -1,6 +1,7 @@
 ---
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
+import { constructionGroups } from "../../data/category-guide";
 import { constructionTools, constructionUrl } from "../../data/construction";
 ---
 
@@ -19,20 +20,24 @@ import { constructionTools, constructionUrl } from "../../data/construction";
         result.
       </p>
     </header>
-    <div class="category-grid construction-grid">
-      {constructionTools.map((tool) => (
-        <a class="category-card" href={constructionUrl(tool)}>
-          <span class="category-icon" aria-hidden="true">
-            {tool.mode === "board-foot" ? "BF" : tool.mode === "area" ? "ft²" : "yd³"}
-          </span>
-          <h2>{tool.name}</h2>
-          <p>{tool.description}</p>
-          <span class="card-link">
-            Open calculator <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      ))}
-    </div>
+    {constructionGroups.map(group => (
+      <section class="section project-group">
+        <h2>{group.title}</h2>
+        <p>{group.guide}</p>
+        <div class="category-grid construction-grid">
+          {group.tools.map(id => {
+            const tool = constructionTools.find(item => item.slug === id + "-calculator");
+            if (!tool) throw new Error("Unknown construction calculator " + id);
+            return (
+              <a class="category-card" href={constructionUrl(tool)}>
+                <h3>{tool.name} <span aria-hidden="true">→</span></h3>
+                <p>{tool.description}</p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
     <section class="section prose">
       <h2>Choose the right measurement</h2>
       <p>
@@ -86,3 +91,12 @@ import { constructionTools, constructionUrl } from "../../data/construction";
     </section>
   </div>
 </Layout>
+
+<style>
+  .project-group > p {
+    max-width: 75ch;
+    color: var(--label-text);
+    line-height: 1.6;
+    margin: 10px 0 18px;
+  }
+</style>

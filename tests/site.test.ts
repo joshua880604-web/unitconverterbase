@@ -33,6 +33,7 @@ const projectLinks: Record<string, string[]> = {
   "concrete-footing": ["concrete-slab-cost"],
   "concrete-slab-cost": ["gravel"],
 };
+const liveAnswers = new Map<string, string>();
 const titles = new Set<string>();
 const descriptions = new Set<string>();
 try {
@@ -101,6 +102,18 @@ try {
     }
     if (!isInformation && !isDirectory)
       assert.notEqual(await page.locator("[data-result]").textContent(), "");
+    if (await page.locator("[data-converter], [data-height-converter]").count()) {
+      const equation = await page.locator("[data-equation]").innerText();
+      assert.match(equation, / [=≈] /, route);
+      liveAnswers.set(route, equation);
+      assert.equal(await page.locator("[data-from]").isEnabled(), true, route);
+    }
+    if (isDirectory) {
+      const cards = await page.locator(".project-group .category-card").evaluateAll(
+        links => links.map(link => link.getAttribute("href")),
+      );
+      assert.deepEqual(cards.sort(), constructionTools.map(constructionUrl).sort());
+    }
     for (const width of [320, 375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(
@@ -738,8 +751,15 @@ try {
   );
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const staticPage = await noJs.newPage();
-  for (const tool of tools) {
-    await staticPage.goto(base + toolUrl(tool));
+  assert.equal(liveAnswers.size, tools.length + categories.length + 1);
+  for (const [route, answer] of liveAnswers) {
+    await staticPage.goto(base + route);
+    assert.equal(await staticPage.locator("[data-equation]").innerText(), answer, route);
+    assert.ok((await staticPage.locator("[data-result]").innerText()).trim(), route);
+    assert.equal(await staticPage.locator("[data-copy]").isDisabled(), true, route);
+    assert.equal(await staticPage.locator("[data-from]").isDisabled(), true, route);
+    const tool = tools.find(item => toolUrl(item) === route);
+    if (!tool) continue;
     assert.equal(
       await staticPage.locator("#examples .case-study").count(),
       toolContent[tool.slug].cases.length,

@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { categories } from "../src/data/units";
 import { tools } from "../src/data/tools";
-import { convert, formatResult } from "../src/lib/conversion";
+import { heightRelation } from "../src/lib/height";
+import { convert, displayRelation, formatResult } from "../src/lib/conversion";
 
 function close(actual: number, expected: number) {
   assert.ok(
@@ -159,4 +160,11 @@ test("standard pound, ounce and gram definitions agree", () => {
   close(convert(16, "weight", "oz", "g"), convert(1, "weight", "lb", "g"));
   close(convert(1, "weight", "lb", "g"), 453.59237);
   close(convert(1000, "weight", "g", "lb"), convert(1, "weight", "kg", "lb"));
+});
+
+test("default answers distinguish rounding from exact unit relationships", () => {
+  assert.equal(displayRelation(0.45359237, "0.4536"), "≈");
+  assert.equal(displayRelation(1000, "1,000"), "=");
+  assert.equal(heightRelation(180, true), "≈");
+  assert.equal(heightRelation(190.5, true), "=");
 });

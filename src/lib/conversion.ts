@@ -48,3 +48,9 @@ export function formatResult(value: number, precision = 4): string {
     return value.toExponential(precision);
   return formatted;
 }
+
+/** Mark a rounded display value without changing the underlying measurement. */
+export function displayRelation(value: number, formatted: string) {
+  const displayed = Number(formatted.replaceAll(",", ""));
+  return Math.abs(displayed - value) <= Math.abs(value) * Number.EPSILON * 4 ? "=" : "≈";
+}

@@ -2,6 +2,7 @@
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import Converter from "../../components/Converter.astro";
+import { categoryGuides } from "../../data/category-guide";
 import { categories } from "../../data/units";
 import { tools, toolUrl } from "../../data/tools";
 export function getStaticPaths() {
@@ -18,19 +19,7 @@ const descriptions: Partial<Record<typeof category.id, string>> = {
   area: "Convert area between square feet, square meters, acres and hectares. Choose units for a room or land parcel and set the decimal places.",
   pressure: "Convert pressure between psi, bar, kPa, Pa and standard atmospheres. Choose the units on your gauge and adjust the displayed precision.",
 };
-const guidance = {
-  length:
-    "Length units describe a single dimension. The international inch equals exactly 25.4 mm, and a foot equals exactly 0.3048 m. Enter decimal feet when combining feet and inches.",
-  weight:
-    "These units convert mass using the international avoirdupois system. A pound equals exactly 0.45359237 kg. Ounces here measure mass, while fluid ounces belong in the volume converter.",
-  volume:
-    "Choose the gallon system carefully. A US liquid gallon equals 3.785411784 L, while an Imperial gallon equals 4.54609 L. Cubic dimensions must use the same length unit before you multiply them.",
-  temperature:
-    "Temperature readings need both a scale factor and an offset. This calculator converts absolute readings and rejects values below absolute zero. Temperature differences use scale factors without offsets.",
-  area: "Area conversions square the corresponding length factor. A square foot equals exactly 0.09290304 m². To measure a rectangular floor, multiply its length by its width in the same unit before converting.",
-  pressure:
-    "Pressure is force per unit area. One bar equals exactly 100,000 Pa, and one standard atmosphere equals 101,325 Pa. Use the same reference basis when comparing gauge and absolute readings.",
-};
+const guide = categoryGuides[category.id];
 ---
 
 <Layout
@@ -42,15 +31,15 @@ const guidance = {
     <header class="page-heading">
       <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
       <h1>{category.name} converter</h1>
-      <p>
-        {category.description} Select your units and enter a value to get
-        started.
-      </p>
+      <p>{guide.intro}</p>
     </header>
     <Converter category={category.id} />
     <section class="section prose">
-      <h2>Working with {category.name.toLowerCase()} units</h2>
-      <p>{guidance[category.id]}</p>
+      <h2>{guide.heading}</h2>
+      <p>{guide.advice}</p>
+      {category.id === "weight" && (
+        <p>For a liquid label, <a href="/volume/us-fl-oz-to-ml/">convert US fluid ounces to milliliters</a>.</p>
+      )}
       <h3>Available units</h3>
       <div class="unit-chips">
         {category.units.map((unit) => (
