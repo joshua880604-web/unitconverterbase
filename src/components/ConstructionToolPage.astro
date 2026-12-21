@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "./Breadcrumbs.astro";
 import SlabCostCalculator from "./SlabCostCalculator.astro";
 import { calculateSlabCost } from "../lib/slab-cost";
 import BlockWallCalculator from "./BlockWallCalculator.astro";
@@ -69,13 +70,7 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
   description={tool.description}
 >
   <div class="container page-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span>/</span>
-      <a href="/construction/">Construction</a>
-      <span>/</span>
-      <span>{tool.name}</span>
-    </nav>
+    <Breadcrumbs parent="Construction" current={tool.name} />
     <header class="page-heading">
       <span class="eyebrow blue">CONSTRUCTION CALCULATOR</span>
       <h1>{tool.name}</h1>
@@ -111,6 +106,45 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
             Calculations run locally in your browser. Changing decimal places
             rounds the display while totals use the full input values.
           </p>
+          {tool.slug === "square-footage-calculator" && (
+            <div class="next-calculation">
+              <h3>From area to materials</h3>
+              <p>
+                For a patio bed, enter the area and layer depth in the{" "}
+                <a href="/construction/sand-calculator/">sand calculator</a>.
+                For a driveway, use the specified thickness and density for{" "}
+                <a href="/construction/asphalt-calculator/">hot mix asphalt</a> or{" "}
+                <a href="/construction/asphalt-millings-calculator/">asphalt millings</a>.
+              </p>
+              <p>
+                Pricing a rectangular pad? Keep the length and width for the{" "}
+                <a href="/construction/concrete-slab-cost-calculator/">concrete slab cost calculator</a>{" "}
+                and check whether the quote covers installation.
+              </p>
+            </div>
+          )}
+          {tool.slug === "cubic-yard-calculator" && (
+            <p class="next-calculation">
+              To convert cubic yards to weight, enter the volume in the{" "}
+              <a href="/construction/sand-calculator/">sand calculator</a> or the{" "}
+              <a href="/construction/asphalt-millings-calculator/">asphalt millings calculator</a>.
+              Use a supplier density that matches the loose or compacted volume you measured.
+            </p>
+          )}
+          {tool.estimator === "concrete-footing" && (
+            <p class="next-calculation">
+              If the project also includes a floor slab, use its own dimensions to{" "}
+              <a href="/construction/concrete-slab-cost-calculator/">estimate the slab cost</a>.
+              Check whether the quote already includes footings before adding their cost.
+            </p>
+          )}
+          {cost && (
+            <p class="next-calculation">
+              If the quote excludes the gravel base, use the base area and specified depth to{" "}
+              <a href="/construction/gravel-calculator/">estimate gravel quantity and cost</a>.
+              Include only the uncovered amount in other quoted costs.
+            </p>
+          )}
         </section>
         {tool.guidance && <section id="planning-guide" class="section"><h2>{tool.guidance.title}</h2>{tool.guidance.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>}
         <section id="formula" class="section">
@@ -270,3 +304,11 @@ const formattedTotal = (example: GeometryConstructionTool["cases"][number]) => {
     set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
   />
 </Layout>
+
+<style>
+  .next-calculation a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

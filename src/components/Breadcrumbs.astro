@@ -1,0 +1,28 @@
+---
+interface Props {
+  current: string;
+  parent?: string;
+}
+const { current, parent } = Astro.props;
+const ancestors = [{ name: "Home", href: "/" }];
+if (parent) {
+  ancestors.push({ name: parent, href: new URL("../", Astro.url).pathname });
+}
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+  {ancestors.map(({ name, href }, index) => (
+    <>
+      <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href={href}><span itemprop="name">{name}</span></a>
+        <meta itemprop="position" content={String(index + 1)} />
+      </span>
+      <span aria-hidden="true">/</span>
+    </>
+  ))}
+  <span aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+    <span itemprop="name">{current}</span>
+    <link itemprop="item" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta itemprop="position" content={String(ancestors.length + 1)} />
+  </span>
+</nav>

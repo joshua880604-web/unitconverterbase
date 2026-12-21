@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "./Breadcrumbs.astro";
 import Layout from '../layouts/Layout.astro';
 import MillingsCalculator from './MillingsCalculator.astro';
 import { millingsExampleOptions, millingsCoverageTable, type MillingsTool } from '../data/millings';
@@ -11,7 +12,7 @@ const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:tool.
 ---
 <Layout title="Asphalt Millings Calculator – Tons, Yards & Coverage" description={tool.description}>
   <div class="container page-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
+    <Breadcrumbs parent="Construction" current={tool.name} />
     <header class="page-heading"><span class="eyebrow blue">RECLAIMED MATERIAL QUANTITY</span><h1>{tool.name}</h1><p>{tool.description}</p></header>
     <MillingsCalculator />
     <nav class="article-nav" aria-label="On this page"><a href="#instructions">How to use</a><a href="#formula">Formulas</a><a href="#density-guide">Material & density</a><a href="#examples">Examples</a><a href="#reference-table">Coverage table</a><a href="#faq">FAQ</a></nav>

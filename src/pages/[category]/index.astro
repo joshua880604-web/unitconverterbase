@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import Converter from "../../components/Converter.astro";
 import { categories } from "../../data/units";
@@ -37,11 +38,7 @@ const guidance = {
   description={descriptions[category.id] ?? `Convert ${category.name.toLowerCase()} between ${category.units.map((unit) => unit.name.toLowerCase()).join(", ")}. Instant results with adjustable precision and clear unit definitions.`}
 >
   <div class="container page-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span>/</span>
-      <span>{category.name}</span>
-    </nav>
+    <Breadcrumbs current={category.name} />
     <header class="page-heading">
       <span class="eyebrow blue">{category.name.toUpperCase()} CONVERSION</span>
       <h1>{category.name} converter</h1>

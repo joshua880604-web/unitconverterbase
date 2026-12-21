@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Layout from "../../layouts/Layout.astro";
 import { constructionTools, constructionUrl } from "../../data/construction";
 ---
@@ -8,11 +9,7 @@ import { constructionTools, constructionUrl } from "../../data/construction";
   description="Estimate concrete, blocks, lumber, gravel, sand or asphalt for a project. Calculate square footage and cubic yards with worked examples."
 >
   <div class="container page-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span>/</span>
-      <span>Construction</span>
-    </nav>
+    <Breadcrumbs current="Construction" />
     <header class="page-heading">
       <span class="eyebrow blue">PLAN YOUR MEASUREMENTS</span>
       <h1>Construction calculators</h1>

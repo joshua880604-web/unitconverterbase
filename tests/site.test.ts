@@ -27,6 +27,12 @@ const routes = [
   "/construction/",
   ...constructionTools.map(constructionUrl),
 ];
+const projectLinks: Record<string, string[]> = {
+  "square-footage": ["sand", "asphalt", "asphalt-millings", "concrete-slab-cost"],
+  "cubic-yard": ["sand", "asphalt-millings"],
+  "concrete-footing": ["concrete-slab-cost"],
+  "concrete-slab-cost": ["gravel"],
+};
 const titles = new Set<string>();
 const descriptions = new Set<string>();
 try {
@@ -55,6 +61,44 @@ try {
       await page.locator('link[rel="canonical"]').getAttribute("href"),
       `https://unitconverterbase.com${route}`,
     );
+    const project = route.match(/^\/construction\/([a-z-]+)-calculator\/$/)?.[1];
+    if (project && projectLinks[project]) {
+      const links = await page.locator("#instructions .next-calculation a").evaluateAll(anchors =>
+        anchors.map(anchor => {
+          const before = anchor.previousSibling?.textContent ?? "";
+          const after = anchor.nextSibling?.textContent ?? "";
+          return {
+            href: anchor.getAttribute("href"),
+            spaced: /\s$/.test(before) && !/^[a-z]/i.test(after),
+          };
+        }),
+      );
+      assert.deepEqual(links, projectLinks[project].map(name => ({
+        href: `/construction/${name}-calculator/`,
+        spaced: true,
+      })), route);
+    }
+    const trail = page.locator('nav.breadcrumbs[itemscope][itemtype="https://schema.org/BreadcrumbList"]');
+    assert.equal(await trail.count(), route === "/" ? 0 : 1, route);
+    if (route !== "/") {
+      const items = await trail.locator('[itemprop="itemListElement"][itemscope][itemtype="https://schema.org/ListItem"]').evaluateAll(nodes =>
+        nodes.map(node => ({
+          name: node.querySelector('[itemprop="name"]')?.textContent?.trim(),
+          href: node.querySelector('[itemprop="item"]')?.getAttribute("href"),
+          position: node.querySelector('[itemprop="position"]')?.getAttribute("content"),
+          current: node.getAttribute("aria-current"),
+        })),
+      );
+      const parts = route.split("/").filter(Boolean);
+      const expected = ["/", ...(parts.length === 2 ? [`/${parts[0]}/`] : []), `https://unitconverterbase.com${route}`];
+      assert.deepEqual(items.map(item => item.href), expected, route);
+      assert.equal(items[0].name, "Home");
+      items.forEach((item, index) => {
+        assert.ok(item.name, route);
+        assert.equal(item.position, String(index + 1));
+        assert.equal(item.current, index === items.length - 1 ? "page" : null);
+      });
+    }
     if (!isInformation && !isDirectory)
       assert.notEqual(await page.locator("[data-result]").textContent(), "");
     for (const width of [320, 375, 768, 1440]) {

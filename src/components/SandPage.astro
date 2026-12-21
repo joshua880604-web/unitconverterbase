@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "./Breadcrumbs.astro";
 import Layout from '../layouts/Layout.astro';
 import SandCalculator from './SandCalculator.astro';
 import SandReferenceTables from './SandReferenceTables.astro';
@@ -11,7 +12,7 @@ const fmt=(value:number)=>formatResult(value,6);
 const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:tool.faqs.map(faq=>({'@type':'Question',name:faq.question,acceptedAnswer:{'@type':'Answer',text:faq.answer}}))};
 ---
 <Layout title="Sand Calculator: Volume, Weight & Bags | Unit Converter Base" description={tool.description}>
- <div class="container page-content"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
+ <div class="container page-content"><Breadcrumbs parent="Construction" current={tool.name} />
  <header class="page-heading"><span class="eyebrow blue">BULK & BAGGED SAND</span><h1>{tool.name}</h1><p>{tool.description}</p></header>
  <SandCalculator />
  <nav class="article-nav" aria-label="On this page"><a href="#instructions">How to use</a><a href="#formula">Formulas</a><a href="#material-guide">Density & bags</a><a href="#weight-reference">Weight table</a><a href="#coverage-reference">Coverage table</a><a href="#sandbox-guide">Sandbox guide</a><a href="#examples">Examples</a><a href="#reference-table">Bag table</a><a href="#faq">FAQ</a></nav>

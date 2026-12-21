@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Layout from "./Layout.astro";
 import { informationPages } from "../data/site";
 interface Props {
@@ -14,11 +15,7 @@ const information = informationPages.find(
   description={information.description}
 >
   <div class="container page-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span>/</span>
-      <span>{information.label}</span>
-    </nav>
+    <Breadcrumbs current={information.label} />
     <header class="page-heading">
       <h1>{information.title}</h1>
       <p>{information.description}</p>
