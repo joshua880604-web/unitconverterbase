@@ -17,11 +17,20 @@ async function noNavigation(action: () => Promise<unknown>) {
 }
 try {
   await page.goto(base + "/"); await input.focus();
-  assert.equal(await links.count(), 0); assert.equal(await input.getAttribute("aria-expanded"), "false");
+  const status = page.locator('[data-search] [role="status"]');
+  assert.equal(await links.count(), 0);
+  assert.equal(await input.getAttribute("aria-expanded"), null);
+  assert.equal(await input.getAttribute("aria-controls"), "search-results");
+  assert.equal(await popup.isHidden(), true);
+  assert.equal(await status.textContent(), "");
   await noNavigation(() => input.press("Enter"));
   await input.fill("   "); await noNavigation(() => input.press("Enter")); assert.equal(await links.count(), 0);
   await input.fill("kg to lbs"); assert.equal(await links.first().getAttribute("href"), "/weight/kg-to-lbs/");
+  assert.match(await status.textContent() ?? "", /^\d+ matching tool/);
+  assert.equal(await status.textContent(), await popup.locator("p").textContent());
+  assert.equal(await input.getAttribute("aria-expanded"), null);
   await input.press("Escape"); assert.equal(await input.inputValue(), "kg to lbs"); assert.equal(await popup.isHidden(), true);
+  assert.equal(await status.textContent(), "");
   await noNavigation(() => input.press("Enter"));
   await input.press("ArrowDown"); assert.equal(await popup.isVisible(), true); assert.equal(await focused(), "/weight/kg-to-lbs/");
   await page.keyboard.press("Escape"); assert.equal(await focused(), "tool-search"); assert.equal(await popup.isHidden(), true);
@@ -44,7 +53,7 @@ try {
   await input.click(); await page.locator(".hero h1").click(); assert.equal(await popup.isHidden(), true);
   await input.click(); assert.equal(await popup.isVisible(), true);
   await page.locator(".site-header .brand").focus(); assert.equal(await popup.isHidden(), true);
-  await input.fill("zzzzzzzzz"); assert.equal(await links.count(), 0); assert.match(await popup.locator('[role="status"]').innerText(), /No matching/);
+  await input.fill("zzzzzzzzz"); assert.equal(await links.count(), 0); assert.match(await status.innerText(), /No matching/);
   await noNavigation(() => input.press("Enter")); await input.press("ArrowDown"); assert.equal(await focused(), "tool-search");
   await input.fill("kg to lbs");
   await noNavigation(() => input.dispatchEvent("keydown", { key: "Enter", code: "Enter", isComposing: true, bubbles: true, cancelable: true }));

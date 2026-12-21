@@ -21,23 +21,36 @@ import InformationLayout from "../layouts/InformationLayout.astro";
   <section class="section">
     <h2>Definitions and calculation methods</h2>
     <p>
-      Conversions use standard unit definitions, including the international
-      inch and foot, the avoirdupois pound, and explicitly labeled US liquid and
-      Imperial gallons. Temperature tools account for differences between scale
-      zero points.
+      One international inch is exactly 2.54 centimeters. One avoirdupois
+      pound is exactly 0.45359237 kilograms. You can check the{" "}
+      <a href="/weight/lbs-to-kg/">pounds to kilograms converter</a> by entering
+      10 lb. The exact result is 4.5359237 kg. With four decimal places
+      selected, the calculator displays 4.5359 kg.
     </p>
     <p>
-      Calculation references include the{" "}
+      One US liquid gallon equals 3.785411784 liters, while one Imperial gallon
+      equals 4.54609 liters. If a container says only “gal,” check the label or
+      ask the supplier which system applies before selecting a unit.
+    </p>
+    <p>
+      Temperature scales have different zero points. A reading of 32 °F equals
+      0 °C, while a rise of 32 °F is a change of about 17.78 °C. Use the{" "}
+      <a href="/temperature/">temperature converter</a> for readings.
+      For a change in temperature, multiply the Fahrenheit difference by 5/9
+      to obtain the Celsius difference.
+    </p>
+    <p>
+      See Appendix B of the{" "}
       <a href="https://www.nist.gov/pml/special-publication-811">
         NIST Guide for the Use of the International System of Units
-      </a>
-      .
+      </a>{" "}
+      for unit conversion factors.
     </p>
     <p>
       The calculator uses the full stored conversion factor before rounding the
-      displayed result. Formulas may show a rounded factor for readability, with
-      that approximation identified on the page. Calculations use JavaScript
-      double-precision arithmetic.
+      displayed result. Formulas may show a rounded factor for readability.
+      Keep the original input if you need to repeat a calculation at higher
+      precision.
     </p>
   </section>
   <section class="section">

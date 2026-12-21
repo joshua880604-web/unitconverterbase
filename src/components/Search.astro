@@ -29,13 +29,14 @@ const entries = pageIntents
     enterkeyhint="search"
     aria-controls="search-results"
     aria-describedby="tool-search-help"
-    aria-expanded="false"
   />
   <p id="tool-search-help" class="sr-only">Use the up and down arrow keys to browse matching tools, Enter to open a result, and Escape to close results. Tab moves through the links normally.</p>
   <div id="search-results" class="search-results" role="region" aria-label="Matching tools" hidden>
     <ul></ul>
-    <p role="status"></p>
+    <p aria-hidden="true"></p>
   </div>
+  <!-- Keep the live region mounted when the results panel is hidden. -->
+  <p class="sr-only" role="status" aria-atomic="true"></p>
   <noscript><p class="search-fallback">Live search needs JavaScript. <a href="#categories">Browse all tool categories</a>.</p></noscript>
 </div>
 <script>
@@ -50,20 +51,21 @@ const entries = pageIntents
     const input = root.querySelector<HTMLInputElement>("input")!;
     const results = root.querySelector<HTMLElement>(".search-results")!;
     const list = results.querySelector("ul")!;
-    const status = results.querySelector("p")!;
+    const summary = results.querySelector("p")!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
     let composing = false;
     let compositionTimer: number | undefined;
     const isComposing = (event: KeyboardEvent) => composing || event.isComposing;
     function close() {
       results.hidden = true;
-      input.setAttribute("aria-expanded", "false");
+      status.textContent = "";
     }
     function links() { return [...list.querySelectorAll<HTMLAnchorElement>("a")]; }
     function search() {
       const query = input.value.trim().toLowerCase();
       if (!query) {
         list.replaceChildren();
-        status.textContent = "";
+        summary.textContent = "";
         close();
         return;
       }
@@ -89,10 +91,11 @@ const entries = pageIntents
         }),
       );
       results.hidden = false;
-      input.setAttribute("aria-expanded", "true");
-      status.textContent = matches.length
+      const message = matches.length
         ? `${matches.length} matching ${matches.length === 1 ? "tool" : "tools"}`
         : "No matching tools. Try a unit name such as liters.";
+      summary.textContent = message;
+      if (status.textContent !== message) status.textContent = message;
     }
     input.addEventListener("input", search);
     input.addEventListener("focus", search);

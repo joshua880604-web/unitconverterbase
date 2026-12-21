@@ -1545,7 +1545,7 @@ p {
   }
 }
 
-:root[data-theme="night"] input::placeholder {
+:root input::placeholder {
   color: var(--subtle-text);
   opacity: 1;
 }

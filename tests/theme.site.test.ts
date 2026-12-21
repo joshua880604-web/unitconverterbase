@@ -63,7 +63,7 @@ async function readable() {
     };
     const issues = [];
     const selectors =
-      "h1,h2,h3,.prose p,.prose summary,.formula,.table-card th,.table-card td,.breadcrumbs,.field label,.geometry-calculator label,.geometry-section legend,.input-hint,.geometry-help,.result-box p,.result-line output,.definition-source a,.local-label,.calculator-footer,.theme-switch button,.site-header nav a,.search-results a";
+      "h1,h2,h3,.prose p,.prose summary,.formula,.table-card th,.table-card td,.breadcrumbs,.field label,.geometry-calculator label,.geometry-section legend,.input-hint,.geometry-help,.result-box p,.result-line output,.definition-source a,.local-label,.calculator-footer,.theme-switch button,.site-header nav a,.search-results a,.result-box .eyebrow,.target-label,.footer-bottom,.category-icon";
     document.querySelectorAll(selectors).forEach((element) => {
       if (
         !element.innerText.trim() ||
@@ -83,6 +83,7 @@ async function readable() {
           element.tagName + "." + element.className + ": " + ratio.toFixed(2) + " " + element.innerText.slice(0, 55),
         );
     });
+    if (document.documentElement.dataset.theme !== "night") return issues;
     document
       .querySelectorAll(
         ".converter,.formula,.table-card th,input,select,.site-header,.site-footer",
@@ -103,6 +104,7 @@ try {
   await page.goto(base);
   assert.equal(await page.locator("html").getAttribute("data-theme"), "day");
   assert.equal(await day().getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await readable(), [], "Day contrast on homepage");
   assert.equal(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
