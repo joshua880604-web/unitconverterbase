@@ -12,7 +12,6 @@
     "keywords": "tsx scripts/export-keywords.ts"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "tailwindcss": "^4.3.5"
@@ -20,6 +19,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },

@@ -724,17 +724,24 @@ try {
   assert.equal(await page.locator("#search-results").isHidden(), true);
   const sitemap = await context.request.get(`${base}/sitemap.xml`);
   assert.equal(sitemap.status(), 200);
-  const map = await context.request.get(`${base}/sitemap-0.xml`);
-  const xml = await map.text();
-  for (const route of routes)
-    assert.ok(
-      xml.includes(`https://unitconverterbase.com${route}`),
-      `Sitemap ${route}`,
-    );
+  const locations = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    const root = doc.documentElement;
+    if (root.localName !== "urlset" || root.namespaceURI !== "http://www.sitemaps.org/schemas/sitemap/0.9")
+      throw new Error("Expected a valid sitemap urlset");
+    return Array.from(root.querySelectorAll("urlset > url > loc"), (loc) => loc.textContent);
+  }, await sitemap.text());
+  assert.deepEqual(
+    locations.sort(),
+    routes.map((route) => `https://unitconverterbase.com${route}`).sort(),
+  );
+  for (const oldMap of ["sitemap-0.xml", "sitemap-index.xml"])
+    assert.equal((await context.request.get(`${base}/${oldMap}`)).status(), 404);
   const robots = await context.request.get(`${base}/robots.txt`);
-  assert.match(
-    await robots.text(),
-    /Sitemap: https:\/\/unitconverterbase.com\/sitemap.xml/,
+  assert.equal(robots.status(), 200);
+  assert.deepEqual(
+    (await robots.text()).split(/\r?\n/).filter((line) => /^sitemap:/i.test(line)),
+    ["Sitemap: https://unitconverterbase.com/sitemap.xml"],
   );
   const missing = await context.request.get(`${base}/nonexistent/`);
   assert.equal(missing.status(), 404);

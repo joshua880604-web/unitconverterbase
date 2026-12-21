@@ -165,7 +165,7 @@ try {
   const nojs = await browser.newContext({ javaScriptEnabled: false }); const fallback = await nojs.newPage();
   await fallback.goto(base + "/length/cm-to-inches/"); assert.equal(await fallback.locator("[data-share-copy]").isDisabled(), true); assert.equal(await fallback.locator('[data-social="x"]').getAttribute("href"), null); await nojs.close();
 
-  const sitemap = await (await context.request.get(base + "/sitemap-0.xml")).text(); assert.doesNotMatch(sitemap, /\/embed\//);
+  const sitemap = await (await context.request.get(base + "/sitemap.xml")).text(); assert.doesNotMatch(sitemap, /\/embed\//);
   const headers = await readFile(resolve("public/_headers"), "utf8"); assert.match(headers, /\/embed\/\*/); assert.match(headers, /X-Robots-Tag: noindex, follow/);
   for (const category of await readdir(resolve("dist/embed"))) for (const slug of await readdir(resolve("dist/embed", category))) {
     const html = await readFile(resolve("dist/embed", category, slug, "index.html"), "utf8"); assert.doesNotMatch(html, /googletagmanager|data-ga4=/);
