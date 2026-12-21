@@ -1,4 +1,5 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import WallMeasurementGuide from "./WallMeasurementGuide.astro";
 import BlockCoverageDetails from "./BlockCoverageDetails.astro";
 import GeometryRow from "./GeometryRow.astro";
@@ -16,6 +17,7 @@ import { dimensionUnits } from "../data/geometry-units";
       <span></span>Calculated on your device
     </span>
   </div>
+  <MobileEstimate />
   <p class="geometry-help">
     Estimate blocks for a single-layer wall from net face area. Add
     non-overlapping door and window openings. Quantity repeats the wall and its

@@ -59,7 +59,7 @@ export const boardFootTool: BoardFootTool = {
     "board foot calculator chart",
   ],
   description:
-    "Calculate board feet for lumber from thickness, width, length and quantity. Combine board sizes, use mixed units, and estimate cost from your price per board foot.",
+    "Calculate board feet from lumber thickness, width, length and quantity. Combine sizes and estimate cost from your price per board foot.",
   introduction:
     "Build a lumber list and calculate its volume in board feet. One board foot is 144 cubic inches: the volume of a board 1 inch thick, 12 inches wide and 1 foot long. Enter the dimensions used for your measurement or supplier’s quote, then add other sizes to the same list.",
   steps: [

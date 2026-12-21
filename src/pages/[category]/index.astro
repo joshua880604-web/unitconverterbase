@@ -11,6 +11,12 @@ export function getStaticPaths() {
 }
 const { category } = Astro.props;
 const related = tools.filter((tool) => tool.category === category.id);
+const descriptions: Partial<Record<typeof category.id, string>> = {
+  length: "Convert length between metric and US units, from millimeters and inches to kilometers and miles. Set decimal places and copy the result.",
+  volume: "Convert liters, gallons, fluid ounces and cubic units. Choose US or Imperial measures, adjust precision and copy the result.",
+  area: "Convert area between square feet, square meters, acres and hectares. Choose units for a room or land parcel and set the decimal places.",
+  pressure: "Convert pressure between psi, bar, kPa, Pa and standard atmospheres. Choose the units on your gauge and adjust the displayed precision.",
+};
 const guidance = {
   length:
     "Length units describe a single dimension. The international inch equals exactly 25.4 mm, and a foot equals exactly 0.3048 m. Enter decimal feet when combining feet and inches.",
@@ -27,8 +33,8 @@ const guidance = {
 ---
 
 <Layout
-  title={`${category.name} Converter — Free Calculator | Unit Converter Base`}
-  description={`Convert ${category.name.toLowerCase()} between ${category.units.map((unit) => unit.name.toLowerCase()).join(", ")}. Instant results with adjustable precision and clear unit definitions.`}
+  title={category.id === "temperature" ? "Temperature Converter – Celsius, Fahrenheit & Kelvin" : `${category.name} Converter — Free Calculator | Unit Converter Base`}
+  description={descriptions[category.id] ?? `Convert ${category.name.toLowerCase()} between ${category.units.map((unit) => unit.name.toLowerCase()).join(", ")}. Instant results with adjustable precision and clear unit definitions.`}
 >
   <div class="container page-content">
     <nav class="breadcrumbs" aria-label="Breadcrumb">

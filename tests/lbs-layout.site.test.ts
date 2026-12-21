@@ -13,7 +13,7 @@ const copyLabel = page.locator("[data-copy-label]");
 const status = page.locator("[data-status]");
 try {
   await page.goto(base + "/weight/lbs-to-kg/");
-  assert.equal(await page.title(), "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base");
+  assert.equal(await page.title(), "Lbs to Kg Converter – Pounds and Ounces to Kilograms");
   assert.match(await page.locator('meta[name="description"]').getAttribute("content") ?? "", /Includes a formula and conversion table/);
   assert.equal(await page.locator(".input-tips").getAttribute("open"), null);
   assert.equal(await page.locator("[data-pound-mode-note]").isVisible(), false);

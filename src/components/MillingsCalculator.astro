@@ -1,4 +1,5 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import MillingsCalculationDetails from './MillingsCalculationDetails.astro';
 import GeometryRow from './GeometryRow.astro';
 import { millingsTool } from '../data/millings';
@@ -8,6 +9,7 @@ import { millingsVolumeUnits, millingsMassUnits } from '../lib/millings';
 ---
 <section class="converter geometry-calculator" data-millings aria-label="Asphalt millings material calculator">
   <div class="calculator-heading"><span class="eyebrow">MILLINGS QUANTITY & COVERAGE</span><span class="local-label"><span></span>Calculated on your device</span></div>
+  <MobileEstimate />
   <label>Calculation task<select id="millings-task" data-task disabled><option value="dimensions">Dimensions / area → quantity</option><option value="quantity">Volume ↔ weight</option><option value="coverage">Available weight → coverage</option></select></label>
   <div class="millings-quick-start">
     <div class="geometry-actions"><button type="button" class="geometry-button" data-millings-demo data-examples={JSON.stringify(millingsTool.cases.map(({input,options})=>({input,options})))} disabled>Try an illustrative example</button><a class="geometry-button" href="#millings-result" data-jump-result>View result ↓</a></div>

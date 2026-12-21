@@ -454,7 +454,7 @@ export const tools: Tool[] = [
     to: "psi",
     tableValues: [1, 1.5, 2, 2.2, 2.5, 3, 6, 10],
     description:
-      "Convert bar to psi with live results, lists and CSV. Load tire-label examples or common table values and keep cold-pressure conditions and gauge reference clear.",
+      "Convert bar to psi for a single reading or a list. Load tire pressure examples, check cold pressure guidance and export a CSV.",
     formula: "psi ≈ bar × 14.5037737730",
     example:
       "A pressure of 2.5 bar is approximately 2.5 × 14.5037737730 = 36.259434 psi.",
@@ -505,7 +505,7 @@ export const tools: Tool[] = [
     to: "mm",
     tableValues: [0.125, 0.25, 0.5, 1, 2, 6, 12],
     description:
-      "Convert inches to mm with decimal, fraction or mixed-number input. Type 1/8 or 1 1/4 directly, check the formula and tolerance examples, or export decimal lists.",
+      "Convert inches to mm using decimals, fractions or mixed numbers like 1 1/4. Check tolerance examples or export a list of decimal readings.",
     formula: "millimeters = inches × 25.4",
     example: "A 0.5 inch thickness equals 0.5 × 25.4 = 12.7 mm.",
     note: "One international inch is exactly 25.4 millimeters. The main input parses fractions directly; lists use decimal numbers. Retain sufficient precision for the specified tolerance.",
@@ -581,7 +581,7 @@ export const tools: Tool[] = [
     to: "ft2",
     tableValues: [0.1, 0.25, 0.5, 1, 2, 2.5, 5],
     description:
-      "Convert acres to square feet for lot sizes and land-area comparisons. Use the exact 43,560 ft² per acre definition with fractional-acre examples and a reference table.",
+      "Convert acres to square feet with the exact factor of 43,560 ft² per acre. Compare fractional lot sizes in a reference table.",
     formula: "square feet = acres × 43,560",
     example: "A quarter-acre area equals 0.25 × 43,560 = 10,890 ft².",
     note: "The acre used here is defined through the international foot. This unit conversion preserves the area supplied by the source record and does not determine a parcel’s shape or boundaries.",
@@ -656,7 +656,7 @@ export const tools: Tool[] = [
     to: "ft3",
     tableValues: [0.25, 0.5, 1, 1.5, 2, 3, 5, 10],
     description:
-      "Convert cubic yards to cubic feet for soil, mulch, concrete, and bag-volume comparisons. Includes the exact factor of 27, practical examples, and a common reference table.",
+      "Convert cubic yards to cubic feet using 1 yd³ = 27 ft³. Check common values for soil, mulch and concrete or compare bag volumes.",
     formula: "cubic feet = cubic yards × 27",
     example: "A volume of 2 yd³ equals 2 × 27 = 54 ft³.",
     note: "A cubic yard is the volume of a cube with sides of one yard. Since a yard is three feet, the volume factor is 3 × 3 × 3 = 27. The conversion applies to the stated volume of any material.",
@@ -785,7 +785,7 @@ export const tools: Tool[] = [
     to: "k",
     tableValues: [-273.15, -196.15, -40, 0, 20, 25, 37, 100],
     description:
-      "Convert Celsius to Kelvin with live results, lists and CSV. Add exactly 273.15, load laboratory readings, and compare absolute readings with temperature changes.",
+      "Convert Celsius to Kelvin by adding 273.15. Load lab examples, export lists to CSV and compare absolute readings with temperature changes.",
     formula: "K = °C + 273.15",
     example: "A reading of 25 °C equals 25 + 273.15 = 298.15 K.",
     note: "The Celsius–Kelvin offset is exactly 273.15. Use this offset for a temperature reading. A temperature difference of 10 °C is already a difference of 10 K and does not need an offset. This calculator converts absolute readings.",

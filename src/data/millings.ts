@@ -21,7 +21,7 @@ export const millingsTool: MillingsTool = {
   slug: 'asphalt-millings-calculator', name: 'Asphalt Millings Calculator', estimator: 'millings', mode: 'volume',
   primaryKeyword: 'asphalt millings calculator',
   aliases: ['asphalt milling calculator','millings calculator','crushed asphalt calculator','recycled asphalt calculator','calculate asphalt millings','milled asphalt calculator','crushed asphalt driveway calculator','recycled asphalt driveway calculator','asphalt millings calculator square feet','how much asphalt millings do i need','asphalt millings tons per cubic yard','asphalt millings weight per cubic yard','asphalt millings coverage','recycled asphalt cost calculator'],
-  description: 'Calculate asphalt millings needed, convert cubic yards and tons, or estimate coverage. Enter your material density and loose or compacted basis, with optional material quotes.',
+  description: 'Estimate asphalt millings coverage or convert cubic yards to tons. Use a density that matches your loose or compacted material.',
   introduction: 'Estimate reclaimed asphalt millings for a measured area, convert an existing material volume or weight, or find how much area an available load can cover. Recycled and crushed asphalt are related supplier descriptions; confirm the actual product and density rather than assuming every recycled material behaves the same way.',
   steps: [
     'Choose the task: dimensions or area to quantity, volume and weight, or weight to coverage. Use multiple non-overlapping sections for different sizes or thicknesses in quantity mode.',

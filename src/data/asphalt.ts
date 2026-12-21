@@ -13,7 +13,7 @@ export const asphaltTool: AsphaltTool = {
   slug: 'asphalt-calculator', name: 'Asphalt Calculator', estimator: 'asphalt', mode: 'volume',
   primaryKeyword: 'asphalt calculator',
   aliases: ['asphalt tonnage calculator', 'asphalt quantity calculator', 'asphalt driveway calculator', 'how much asphalt do I need', 'calculate asphalt tons', 'hot mix asphalt calculator'],
-  description: 'Estimate asphalt tonnage from dimensions or area and compacted thickness. Adjust mix density, combine paving sections, and compare US short tons, metric tonnes and material cost.',
+  description: 'Estimate hot mix asphalt tonnage and material cost from area, compacted thickness and density. Compare US short tons and metric tonnes.',
   introduction: 'Calculate the asphalt mix mass for a driveway, parking area or other measured paving section. Enter finished compacted dimensions and the density for that same compacted mix. The tool estimates material quantity; it does not select a pavement design or provide an installed paving quote.',
   steps: [
     'Enter length and width, or choose a known area. Give compacted thickness its own unit. Decimal measurements such as 2.5 inches are supported.',

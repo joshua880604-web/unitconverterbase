@@ -1,4 +1,5 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import GeometryMeasurementGuide from "./GeometryMeasurementGuide.astro";
 import ConcreteTubeDiagram from "./ConcreteTubeDiagram.astro";
 import WallMeasurementGuide from "./WallMeasurementGuide.astro";
@@ -76,6 +77,7 @@ const concrete = material?.startsWith("concrete-") ?? false;
       <span></span> Calculated on your device
     </span>
   </div>
+  <MobileEstimate />
   {material === "gravel" && <GravelStockFields />}
   <p class="geometry-help">
     {material === "concrete-wall"

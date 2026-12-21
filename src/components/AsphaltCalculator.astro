@@ -1,9 +1,11 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import GeometryRow from './GeometryRow.astro';
 import { densityUnits } from '../data/gravel';
 ---
 <section class="converter geometry-calculator" data-asphalt aria-label="Asphalt quantity calculator">
   <div class="calculator-heading"><span class="eyebrow">ASPHALT TONNAGE</span><span class="local-label"><span></span>Calculated on your device</span></div>
+  <MobileEstimate />
   <p class="geometry-help">Enter finished compacted dimensions. Add sections for different areas or layers using the same mix density.</p>
   <p class="input-hint">The starting dimensions and 145 lb/ft³ density are examples, not paving specifications. Replace them with your project measurements and supplier’s compacted mix density.</p>
   <div data-sections><GeometryRow mode="volume" initial asphalt /></div>

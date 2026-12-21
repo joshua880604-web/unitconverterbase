@@ -28,7 +28,7 @@ const examples = page.locator("[data-conversion-example]");
 
 try {
   await page.goto(base + route);
-  assert.equal(await page.title(), "Lbs to Kg Converter (Pounds to Kilograms) | Unit Converter Base");
+  assert.equal(await page.title(), "Lbs to Kg Converter – Pounds and Ounces to Kilograms");
   assert.equal(await page.locator("h1").innerText(), "Lbs to Kg Converter");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://unitconverterbase.com" + route);
   assert.match(await page.locator('meta[name="description"]').getAttribute("content") ?? "", /pounds and ounces/);

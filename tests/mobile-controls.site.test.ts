@@ -40,6 +40,31 @@ try {
       await page.setViewportSize({ width, height: 1000 }); await checkLayout(width <= 600);
     }
   }
+  await page.setViewportSize({ width: 375, height: 667 });
+  for (const path of ["/", "/length/cm-to-inches/", "/length/cm-to-feet-and-inches/", "/weight/pounds-to-grams/"]) {
+    await page.goto(base + path);
+    const result = await page.locator("[data-result]").boundingBox();
+    assert.ok(result && result.y + result.height <= 667, `First-screen result on ${path}`);
+  }
+  for (const tool of constructionTools) {
+    await page.goto(base + "/construction/" + tool.slug + "/");
+    const link = page.locator("[data-estimate-link]");
+    const box = await link.boundingBox();
+    assert.ok(box && box.y + box.height <= 667 && box.height >= 44, tool.slug);
+    const mainValue = await page.locator("[data-result]").innerText();
+    if (mainValue !== "—") assert.ok((await link.innerText()).includes(mainValue), tool.slug);
+  }
+  await page.goto(base + "/construction/concrete-slab-calculator/");
+  const summary = page.locator("[data-estimate-link]");
+  const length = page.locator("[data-length]").first();
+  await length.fill("10");
+  assert.equal(await summary.locator("strong").innerText(), "1.2346 yd³");
+  await summary.tap();
+  assert.ok(await page.locator(".result-box").evaluate(el => document.activeElement === el));
+  await length.fill("");
+  assert.equal(await summary.locator("strong").innerText(), "Check inputs");
+  await page.setViewportSize({ width: 768, height: 1000 });
+  assert.ok(await summary.isHidden());
   await page.setViewportSize({ width: 375, height: 1000 });
   await page.goto(base + "/length/cm-to-inches/");
   await page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copied = text; } } });");

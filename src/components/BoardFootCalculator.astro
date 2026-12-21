@@ -1,4 +1,5 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import BoardFootRow from './BoardFootRow.astro';
 ---
 <section class="converter geometry-calculator" data-board-foot aria-label="Lumber board foot calculator">
@@ -6,6 +7,7 @@ import BoardFootRow from './BoardFootRow.astro';
     <span class="eyebrow">LUMBER VOLUME & COST</span>
     <span class="local-label"><span></span>Calculated on your device</span>
   </div>
+  <MobileEstimate />
   <p class="geometry-help">Add board sizes to your lumber list. Each dimension has its own unit; prices are optional.</p>
   <p class="input-hint">Use decimal measurements, such as 1.25 in for 5/4 thickness. For physical volume use measured sizes; for pricing use your supplier’s dimension and tally basis. Nominal sizes are not changed automatically.</p>
   <div data-boards><BoardFootRow /></div>

@@ -8,7 +8,7 @@ interface Props { tool: BoardFootTool; }
 const { tool } = Astro.props;
 const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faqs.map(faq=>({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) };
 ---
-<Layout title="Board Foot Calculator: Lumber Volume & Cost | Unit Converter Base" description={tool.description}>
+<Layout title="Board Foot Calculator – Lumber Volume & Cost" description={tool.description}>
   <div class="container page-content">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
     <header class="page-heading"><span class="eyebrow blue">LUMBER CALCULATOR</span><h1>{tool.name}</h1><p>{tool.description}</p></header>

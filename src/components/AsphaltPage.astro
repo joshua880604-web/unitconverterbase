@@ -9,7 +9,7 @@ const {tool}=Astro.props;
 const fmt=(value:number)=>formatResult(value,6);
 const schema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:tool.faqs.map(faq=>({'@type':'Question',name:faq.question,acceptedAnswer:{'@type':'Answer',text:faq.answer}}))};
 ---
-<Layout title="Asphalt Calculator: Tonnage & Material Cost | Unit Converter Base" description={tool.description}>
+<Layout title="Asphalt Calculator – Hot Mix Tonnage & Cost" description={tool.description}>
   <div class="container page-content">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/construction/">Construction</a><span>/</span><span>{tool.name}</span></nav>
     <header class="page-heading"><span class="eyebrow blue">PAVING MATERIAL ESTIMATE</span><h1>{tool.name}</h1><p>{tool.description}</p></header>

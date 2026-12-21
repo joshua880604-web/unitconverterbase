@@ -75,7 +75,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "how to calculate circle square footage",
     ],
     description:
-      "Calculate square footage from room dimensions. Add rectangular, triangular, or circular areas, combine multiple spaces, and see totals in square feet and square meters.",
+      "Calculate square footage for rectangular, triangular or circular spaces. Combine multiple rooms and see totals in square feet and square meters.",
     introduction:
       "Measure a room or a flat surface and calculate its area. Split an irregular outline into simple, non-overlapping shapes, add each shape below, and combine the areas. Each area can use its own length unit and quantity.",
     guidance: geometryGuidance.area,
@@ -594,7 +594,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "6 inch concrete slab calculator",
     ],
     description:
-      "Calculate concrete for a rectangular slab or pad from length, width, and thickness. Add slabs, adjust volume allowance, and estimate bags using your product’s mixed yield.",
+      "Calculate concrete volume for one or more slabs from length, width and thickness. Add an allowance and estimate bags using your product’s yield.",
     introduction:
       "Estimate concrete quantity for flat rectangular slabs or pads using the dimensions specified for your project. Enter thickness separately from the footprint dimensions. Combine non-overlapping slabs, then choose ready-mix volume or packaged concrete mix with a stated yield per bag.",
     guidance: slabGuidance.quantity,
@@ -850,7 +850,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "concrete for round tubes",
     ],
     description:
-      "Calculate concrete for round tubes, cylindrical piers, and columns using inside diameter, filled height, and quantity. Estimate volume, allowance, and bags from product yield.",
+      "Calculate concrete for round tubes, piers or columns from inside diameter, fill height and quantity. Estimate bags using your product’s yield.",
     introduction:
       "Estimate the concrete needed to fill solid round forms. Enter the clear inside diameter and actual filled height for each group of identical cylinders. Add another group for a different diameter or height. Use the ready-mix option for volume only or a stated product yield to estimate packaged mix bags.",
     guidance: concreteFormGuidance.tube,
@@ -1094,7 +1094,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "rectangular perimeter footing calculator",
     ],
     description:
-      "Estimate concrete volume and bags for straight strip or rectangular perimeter footings. Enter specified width and thickness, choose separate units, and add footing groups.",
+      "Estimate concrete volume and bags for strip or perimeter footings. Enter width and thickness in separate units and combine footing groups.",
     introduction:
       "Calculate concrete quantity for specified strip-footing dimensions. Use straight runs with non-overlapping lengths, or choose rectangular perimeter mode and enter outside dimensions for a closed ring. Width and thickness each have their own unit selector. This tool estimates volume from a design you already have.",
     guidance: foundationGuidance.footing,
@@ -1331,7 +1331,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "stairs concrete calculator",
     ],
     description:
-      "Calculate concrete volume and bags for solid steps on a flat base. Enter filled tread count, flight width, tread depth and rise, with separate units and an optional allowance.",
+      "Calculate concrete volume and bags for solid steps on a flat base. Enter tread count, width, depth and rise, then add an optional allowance.",
     introduction:
       "Estimate the concrete needed for equal-width steps filled solid down to a flat base. Count the horizontal treads included in this pour, including the top tread. Each tread has the same depth and each successive tread is one rise taller. This model sums solid rectangular sections; it assumes no sloping underside, hollow core or fill material beneath the treads.",
     guidance: concreteFormGuidance.steps,
@@ -1561,7 +1561,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "how many bags of concrete per fence post calculator",
     ],
     description:
-      "Calculate concrete around posts in round holes. Subtract actual round or rectangular post displacement, set fill depth and quantity, and estimate volume and bags.",
+      "Estimate concrete bags for round holes. Enter fill depth and hole count, then subtract the space taken up by round or rectangular posts.",
     introduction:
       "Estimate concrete fill around posts using a cylindrical hole and the outside post profile. Subtract only the post segment inside the concrete. Concrete fill depth is the height of concrete after excluding a gravel layer or other unfilled space; it may be shorter than the excavated hole. Each group can use separate units for hole diameter, fill depth, post size and post depth.",
     guidance: foundationGuidance.postHole,
@@ -1804,7 +1804,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "concrete wall yardage calculator",
     ],
     description:
-      "Estimate poured concrete for walls from length, height and thickness. Subtract door and window openings, combine wall groups, and calculate volume, allowance and bags.",
+      "Estimate poured concrete volume and bags for multiple walls. Subtract doors and windows and add an optional allowance.",
     introduction:
       "Calculate the material volume of rectangular poured-concrete wall segments. Start with the wall face, subtract rectangular through-openings, and multiply by the uniform wall thickness. Add wall groups for different dimensions. This tool estimates concrete volume; it does not count masonry blocks or choose a structural wall design.",
     guidance: wallGuidance.poured,
@@ -2044,7 +2044,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "concrete block wall cost calculator",
     ],
     description:
-      "Estimate concrete blocks from net wall area, openings and block face dimensions. Use nominal modules or actual sizes plus joints, add allowance, and estimate block material cost.",
+      "Estimate concrete block count and material cost. Subtract openings and use nominal block sizes or actual dimensions plus mortar joints.",
     introduction:
       "Estimate the number of concrete masonry units for a single-layer rectangular wall. Subtract non-overlapping door and window openings, divide net face area by the block coverage module, and apply your project allowance before rounding up. Choose a nominal module that includes joints, or actual block face dimensions with a joint thickness added once. The estimate is based on area rather than an exact course-by-course layout.",
     guidance: wallGuidance.block,
@@ -2270,7 +2270,7 @@ export const geometryConstructionTools: GeometryConstructionTool[] = [
       "cost of concrete slab calculator",
     ],
     description:
-      "Estimate concrete slab cost from your quoted rates. Choose installed area pricing or itemized concrete and labor, then add excluded quote items and optional tax.",
+      "Estimate slab cost from an installed price per square foot or separate concrete and labor quotes. Include extra items and optional tax.",
     introduction:
       "Calculate a slab budget using prices from your own quote. Installed-rate mode multiplies measured slab area by a quoted price per square foot or square meter. Itemized mode separately prices ready-mix volume or whole bags and labor/finishing area. Other quoted costs and an optional added tax complete the estimate. No local material price or installation rate is assumed.",
     guidance: slabGuidance.cost,

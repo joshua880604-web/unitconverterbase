@@ -1,4 +1,5 @@
 ---
+import MobileEstimate from "./MobileEstimate.astro";
 import CalculationDetails from './CalculationDetails.astro';
 import {sandDetailsNote} from '../lib/sand-details';
 import GeometryRow from './GeometryRow.astro';
@@ -9,6 +10,7 @@ import {sandVolumeUnits,sandBagVolumeUnits,sandBagWeightUnits,sandPriceUnits,san
 ---
 <section class="converter geometry-calculator" data-sand aria-label="Sand volume weight and bags calculator">
  <div class="calculator-heading"><span class="eyebrow">SAND QUANTITY & BAGS</span><span class="local-label"><span></span>Calculated on your device</span></div>
+  <MobileEstimate />
  <label>Calculation task<select id="sand-task" data-task disabled><option value="dimensions">Dimensions / area → sand volume</option><option value="volume">Known sand volume</option><option value="weight">Known weight → volume</option><option value="coverage">Available sand → area covered</option></select></label>
  <div class="sand-quick"><div class="geometry-actions"><button type="button" class="geometry-button" data-sand-demo data-examples={JSON.stringify(sandTool.cases.map(({input,options})=>({input,options})))} disabled>Try an illustrative example</button><a class="geometry-button" href="#sand-result" data-jump-result>View result ↓</a></div><p class="input-hint">Examples replace the active measurements, density, bag settings and quote. Product sizes, density and prices are hypothetical.</p></div>
  <div data-dimension-task><p class="geometry-help">Add up to 20 non-overlapping sections. Starting dimensions are an example, not a depth recommendation.</p><div data-sections><GeometryRow mode="volume" initial sand /></div><template data-section-template><GeometryRow mode="volume" sand /></template><div class="geometry-actions"><button type="button" class="geometry-button geometry-add" data-add disabled>Add sand section</button></div></div>
